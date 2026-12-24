@@ -1,0 +1,29 @@
+name: 지난 주 AI 답 받기
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/collect_past.py", ".github/workflows/past.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: past
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: 지난 주 답 받기
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: python3 scripts/collect_past.py 8 450
+      - name: 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/weeks
+          git diff --cached --quiet && exit 0
+          git commit -qm "지난 주 AI 답 자료"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1

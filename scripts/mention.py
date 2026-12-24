@@ -168,3 +168,30 @@ def derive(results, goods, kinds):
             x["v"] = [[ai, *x["v"][ai]] for ai in in_order(x["v"])]
         x["q"] = sorted(x["q"], key=lambda r: -r[2])[:3]
     return {"week": max(q["week_start"] for q in results), "nq": len(results), "na": answers, "ais": in_order(ais), "lines": lines, "qs": qs}
+
+
+def fits(text, name, ids, kind):
+    """이 질문에서 이 제품군이 가리키는 상품 번호. 질문이 묻는 종류의 상품만 잇는다"""
+    want = None if re.search(SKIP, text) else next((k for p, k in TOPIC if re.search(p, text)), None)
+    return [i for i in ids[name] if want and re.search(want, kind[i])]
+
+
+def week_of(results, goods, kinds):
+    """한 주의 답에서 '어느 질문에 어느 AI가 답했고 어느 제품군을 말했는지'만 남긴다. 답의 글은 남기지 않는다.
+
+    {질문: {"on": [답한 AI 번호], "say": {제품군: [말한 AI 번호]}}}. AI 번호는 AIS 의 순서다.
+    """
+    kind = {g["goodId"]: kinds.get(g["goodSmlclsCode"], "") for g in goods}
+    ids = {n: [g["goodId"] for g in goods if any(s in g["goodName"] for s in subs)] for n, _, subs in LINES}
+    no = {n: i for i, (_, n) in enumerate(AIS)}
+    out = {}
+    for q in results:
+        text, said = q["question"]["text"], {}
+        for a in q.get("responses") or []:
+            if a.get("response_text") and ai_name(a["model_id"]) in no:
+                said[no[ai_name(a["model_id"])]] = clean(a["response_text"])
+        if not said:
+            continue
+        say = {name: sorted(i for i, t in said.items() if re.search(pat, t)) for name, pat, _ in LINES if fits(text, name, ids, kind)}
+        out[q["question"]["slug"]] = {"on": sorted(said), "say": {k: v for k, v in say.items() if v}}
+    return out
