@@ -31,6 +31,9 @@ KST = timezone(timedelta(hours=9))
 ANCHOR = "238"  # 거의 모든 조사일에 있는 상품(진라면 순한맛 5개입). 조사일인지 알아보는 데 쓴다
 
 
+END = time.time() + 25 * 60  # 여기까지만 받고, 나머지는 다음 실행 때 이어 받는다
+
+
 class Quota(Exception):
     pass
 
@@ -40,10 +43,12 @@ def call(op, **params):
     q = urllib.parse.urlencode({"serviceKey": key, "ServiceKey": key, **params})
     why = ""
     for n in range(5):
+        if time.time() > END:
+            raise Quota("받는 시간이 길어져 여기까지만 받고 다음에 이어 받습니다")
         if n:
             time.sleep(2 * n)
         try:
-            with urllib.request.urlopen(f"{BASE}{op}?{q}", timeout=60) as r:
+            with urllib.request.urlopen(f"{BASE}{op}?{q}", timeout=40) as r:
                 text = r.read().decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
             text = e.read().decode("utf-8", "replace")
