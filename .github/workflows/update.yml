@@ -1,0 +1,59 @@
+name: 자료 갱신과 배포
+on:
+  schedule:
+    - cron: "20 21 * * 0,3" # 월·목 아침 6시 20분(한국)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["web/**", "scripts/**", "data/**", "test/**", ".github/workflows/update.yml"]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: update
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install --quiet fonttools brotli pillow
+      - name: 새 자료 받기
+        if: github.event_name != 'push'
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          python3 scripts/collect_genrank.py || echo "::warning::GenRank 자료를 받지 못해 지난 자료를 씁니다"
+          python3 scripts/collect_price.py --dates 1 || echo "::warning::가격 자료를 받지 못해 지난 자료를 씁니다"
+      - name: 계산하고 페이지 만들기
+        run: |
+          python3 scripts/calc.py
+          sh scripts/fonts.sh
+          node scripts/build.mjs
+          python3 scripts/og.py
+          node --test test/*.test.mjs
+          python3 test/test_calc.py
+      - name: 바뀐 자료 저장
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || { git commit -qm "자료 갱신"; git pull -q --rebase; git push -q; }
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event.repository.private == false
+        with: { path: site }
+  deploy:
+    needs: build
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

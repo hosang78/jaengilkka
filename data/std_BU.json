@@ -1,0 +1,22 @@
+[
+{
+"code": "CS",
+"codeName": "편의점"
+},
+{
+"code": "DP",
+"codeName": "백화점"
+},
+{
+"code": "LM",
+"codeName": "대형마트"
+},
+{
+"code": "MF",
+"codeName": "제조사"
+},
+{
+"code": "SM",
+"codeName": "슈퍼마켓"
+}
+]

@@ -1,0 +1,1557 @@
+[
+{
+"code": "020100000",
+"codeName": "서울특별시",
+"highCode": "020000000"
+},
+{
+"code": "020101000",
+"codeName": "도봉구",
+"highCode": "020100000"
+},
+{
+"code": "020102000",
+"codeName": "노원구",
+"highCode": "020100000"
+},
+{
+"code": "020103000",
+"codeName": "강북구",
+"highCode": "020100000"
+},
+{
+"code": "020104000",
+"codeName": "은평구",
+"highCode": "020100000"
+},
+{
+"code": "020105000",
+"codeName": "성북구",
+"highCode": "020100000"
+},
+{
+"code": "020106000",
+"codeName": "종로구",
+"highCode": "020100000"
+},
+{
+"code": "020107000",
+"codeName": "중랑구",
+"highCode": "020100000"
+},
+{
+"code": "020108000",
+"codeName": "서대문구",
+"highCode": "020100000"
+},
+{
+"code": "020109000",
+"codeName": "동대문구",
+"highCode": "020100000"
+},
+{
+"code": "020110000",
+"codeName": "강서구",
+"highCode": "020100000"
+},
+{
+"code": "020111000",
+"codeName": "마포구",
+"highCode": "020100000"
+},
+{
+"code": "020112000",
+"codeName": "강동구",
+"highCode": "020100000"
+},
+{
+"code": "020113000",
+"codeName": "광진구",
+"highCode": "020100000"
+},
+{
+"code": "020114000",
+"codeName": "성동구",
+"highCode": "020100000"
+},
+{
+"code": "020115000",
+"codeName": "중구",
+"highCode": "020100000"
+},
+{
+"code": "020116000",
+"codeName": "영등포구",
+"highCode": "020100000"
+},
+{
+"code": "020117000",
+"codeName": "용산구",
+"highCode": "020100000"
+},
+{
+"code": "020118000",
+"codeName": "양천구",
+"highCode": "020100000"
+},
+{
+"code": "020119000",
+"codeName": "송파구",
+"highCode": "020100000"
+},
+{
+"code": "020120000",
+"codeName": "강남구",
+"highCode": "020100000"
+},
+{
+"code": "020121000",
+"codeName": "서초구",
+"highCode": "020100000"
+},
+{
+"code": "020122000",
+"codeName": "동작구",
+"highCode": "020100000"
+},
+{
+"code": "020123000",
+"codeName": "구로구",
+"highCode": "020100000"
+},
+{
+"code": "020124000",
+"codeName": "관악구",
+"highCode": "020100000"
+},
+{
+"code": "020125000",
+"codeName": "금천구",
+"highCode": "020100000"
+},
+{
+"code": "020200000",
+"codeName": "(구)광주광역시",
+"highCode": "020000000"
+},
+{
+"code": "020201000",
+"codeName": "광산구",
+"highCode": "020200000"
+},
+{
+"code": "020201100",
+"codeName": "광산구",
+"highCode": "021800000"
+},
+{
+"code": "020202000",
+"codeName": "북구",
+"highCode": "020200000"
+},
+{
+"code": "020202100",
+"codeName": "북구",
+"highCode": "021800000"
+},
+{
+"code": "020203000",
+"codeName": "서구",
+"highCode": "020200000"
+},
+{
+"code": "020203100",
+"codeName": "서구",
+"highCode": "021800000"
+},
+{
+"code": "020204000",
+"codeName": "동구",
+"highCode": "020200000"
+},
+{
+"code": "020204100",
+"codeName": "동구",
+"highCode": "021800000"
+},
+{
+"code": "020205000",
+"codeName": "남구",
+"highCode": "020200000"
+},
+{
+"code": "020205100",
+"codeName": "남구",
+"highCode": "021800000"
+},
+{
+"code": "020300000",
+"codeName": "대구광역시",
+"highCode": "020000000"
+},
+{
+"code": "020301000",
+"codeName": "동구",
+"highCode": "020300000"
+},
+{
+"code": "020302000",
+"codeName": "북구",
+"highCode": "020300000"
+},
+{
+"code": "020303000",
+"codeName": "달성군",
+"highCode": "020300000"
+},
+{
+"code": "020304000",
+"codeName": "서구",
+"highCode": "020300000"
+},
+{
+"code": "020305000",
+"codeName": "중구",
+"highCode": "020300000"
+},
+{
+"code": "020306000",
+"codeName": "수성구",
+"highCode": "020300000"
+},
+{
+"code": "020307000",
+"codeName": "달서구",
+"highCode": "020300000"
+},
+{
+"code": "020308000",
+"codeName": "남구",
+"highCode": "020300000"
+},
+{
+"code": "020400000",
+"codeName": "대전광역시",
+"highCode": "020000000"
+},
+{
+"code": "020401000",
+"codeName": "유성구",
+"highCode": "020400000"
+},
+{
+"code": "020402000",
+"codeName": "대덕구",
+"highCode": "020400000"
+},
+{
+"code": "020403000",
+"codeName": "동구",
+"highCode": "020400000"
+},
+{
+"code": "020404000",
+"codeName": "서구",
+"highCode": "020400000"
+},
+{
+"code": "020405000",
+"codeName": "중구",
+"highCode": "020400000"
+},
+{
+"code": "020500000",
+"codeName": "부산광역시",
+"highCode": "020000000"
+},
+{
+"code": "020501000",
+"codeName": "기장",
+"highCode": "020500000"
+},
+{
+"code": "020502000",
+"codeName": "금정",
+"highCode": "020500000"
+},
+{
+"code": "020503000",
+"codeName": "북구",
+"highCode": "020500000"
+},
+{
+"code": "020504000",
+"codeName": "해운",
+"highCode": "020500000"
+},
+{
+"code": "020505000",
+"codeName": "강서",
+"highCode": "020500000"
+},
+{
+"code": "020506000",
+"codeName": "동래",
+"highCode": "020500000"
+},
+{
+"code": "020507000",
+"codeName": "연제",
+"highCode": "020500000"
+},
+{
+"code": "020508000",
+"codeName": "부산",
+"highCode": "020500000"
+},
+{
+"code": "020509000",
+"codeName": "사상",
+"highCode": "020500000"
+},
+{
+"code": "020510000",
+"codeName": "수영",
+"highCode": "020500000"
+},
+{
+"code": "020511000",
+"codeName": "남구",
+"highCode": "020500000"
+},
+{
+"code": "020512000",
+"codeName": "동구",
+"highCode": "020500000"
+},
+{
+"code": "020513000",
+"codeName": "서구",
+"highCode": "020500000"
+},
+{
+"code": "020514000",
+"codeName": "사하",
+"highCode": "020500000"
+},
+{
+"code": "020515000",
+"codeName": "사하구",
+"highCode": "020500000"
+},
+{
+"code": "020516000",
+"codeName": "중구",
+"highCode": "020500000"
+},
+{
+"code": "020517000",
+"codeName": "영도구",
+"highCode": "020500000"
+},
+{
+"code": "020518000",
+"codeName": "강서구",
+"highCode": "020500000"
+},
+{
+"code": "020600000",
+"codeName": "울산광역시",
+"highCode": "020000000"
+},
+{
+"code": "020601000",
+"codeName": "울주",
+"highCode": "020600000"
+},
+{
+"code": "020602000",
+"codeName": "북구",
+"highCode": "020600000"
+},
+{
+"code": "020603000",
+"codeName": "중구",
+"highCode": "020600000"
+},
+{
+"code": "020604000",
+"codeName": "동구",
+"highCode": "020600000"
+},
+{
+"code": "020605000",
+"codeName": "남구",
+"highCode": "020600000"
+},
+{
+"code": "020700000",
+"codeName": "인천광역시",
+"highCode": "020000000"
+},
+{
+"code": "020701000",
+"codeName": "옹진군",
+"highCode": "020700000"
+},
+{
+"code": "020702000",
+"codeName": "강화군",
+"highCode": "020700000"
+},
+{
+"code": "020703000",
+"codeName": "검단구",
+"highCode": "020700000"
+},
+{
+"code": "020704000",
+"codeName": "계양구",
+"highCode": "020700000"
+},
+{
+"code": "020705000",
+"codeName": "영종구",
+"highCode": "020700000"
+},
+{
+"code": "020706000",
+"codeName": "부평구",
+"highCode": "020700000"
+},
+{
+"code": "020707000",
+"codeName": "제물포구",
+"highCode": "020700000"
+},
+{
+"code": "020708000",
+"codeName": "미추홀구",
+"highCode": "020700000"
+},
+{
+"code": "020709000",
+"codeName": "남동구",
+"highCode": "020700000"
+},
+{
+"code": "020710000",
+"codeName": "연수구",
+"highCode": "020700000"
+},
+{
+"code": "020711000",
+"codeName": "서해구",
+"highCode": "020700000"
+},
+{
+"code": "020800000",
+"codeName": "강원특별자치도",
+"highCode": "020000000"
+},
+{
+"code": "020801000",
+"codeName": "고성군",
+"highCode": "020800000"
+},
+{
+"code": "020802000",
+"codeName": "속초시",
+"highCode": "020800000"
+},
+{
+"code": "020803000",
+"codeName": "양양군",
+"highCode": "020800000"
+},
+{
+"code": "020804000",
+"codeName": "강릉시",
+"highCode": "020800000"
+},
+{
+"code": "020805000",
+"codeName": "홍천군",
+"highCode": "020800000"
+},
+{
+"code": "020806000",
+"codeName": "평창군",
+"highCode": "020800000"
+},
+{
+"code": "020807000",
+"codeName": "춘천시",
+"highCode": "020800000"
+},
+{
+"code": "020808000",
+"codeName": "횡성군",
+"highCode": "020800000"
+},
+{
+"code": "020809000",
+"codeName": "동해시",
+"highCode": "020800000"
+},
+{
+"code": "020810000",
+"codeName": "정선군",
+"highCode": "020800000"
+},
+{
+"code": "020811000",
+"codeName": "원주시",
+"highCode": "020800000"
+},
+{
+"code": "020812000",
+"codeName": "삼척시",
+"highCode": "020800000"
+},
+{
+"code": "020813000",
+"codeName": "영월군",
+"highCode": "020800000"
+},
+{
+"code": "020814000",
+"codeName": "태백시",
+"highCode": "020800000"
+},
+{
+"code": "020815000",
+"codeName": "인제군",
+"highCode": "020800000"
+},
+{
+"code": "020816000",
+"codeName": "철원군",
+"highCode": "020800000"
+},
+{
+"code": "020817000",
+"codeName": "양구군",
+"highCode": "020800000"
+},
+{
+"code": "020818000",
+"codeName": "화천군",
+"highCode": "020800000"
+},
+{
+"code": "020900000",
+"codeName": "경기도",
+"highCode": "020000000"
+},
+{
+"code": "020901000",
+"codeName": "김포시",
+"highCode": "020900000"
+},
+{
+"code": "020902000",
+"codeName": "화성시",
+"highCode": "020900000"
+},
+{
+"code": "020903000",
+"codeName": "파주시",
+"highCode": "020900000"
+},
+{
+"code": "020904000",
+"codeName": "가평군",
+"highCode": "020900000"
+},
+{
+"code": "020905000",
+"codeName": "남양주시",
+"highCode": "020900000"
+},
+{
+"code": "020906000",
+"codeName": "양주군",
+"highCode": "020900000"
+},
+{
+"code": "020907000",
+"codeName": "의정부시",
+"highCode": "020900000"
+},
+{
+"code": "020908000",
+"codeName": "고양시  일산",
+"highCode": "020900000"
+},
+{
+"code": "020909000",
+"codeName": "고양시  덕양",
+"highCode": "020900000"
+},
+{
+"code": "020910000",
+"codeName": "양평군",
+"highCode": "020900000"
+},
+{
+"code": "020911000",
+"codeName": "구리시",
+"highCode": "020900000"
+},
+{
+"code": "020912000",
+"codeName": "하남시",
+"highCode": "020900000"
+},
+{
+"code": "020913000",
+"codeName": "부천시  오정",
+"highCode": "020900000"
+},
+{
+"code": "020914000",
+"codeName": "광주시",
+"highCode": "020900000"
+},
+{
+"code": "020915000",
+"codeName": "부천시  원미",
+"highCode": "020900000"
+},
+{
+"code": "020916000",
+"codeName": "광명시",
+"highCode": "020900000"
+},
+{
+"code": "020917000",
+"codeName": "부천시  소사",
+"highCode": "020900000"
+},
+{
+"code": "020918000",
+"codeName": "성남시  수정",
+"highCode": "020900000"
+},
+{
+"code": "020919000",
+"codeName": "성남시  중원",
+"highCode": "020900000"
+},
+{
+"code": "020920000",
+"codeName": "시흥시",
+"highCode": "020900000"
+},
+{
+"code": "020921000",
+"codeName": "과천시",
+"highCode": "020900000"
+},
+{
+"code": "020922000",
+"codeName": "안양시  만안",
+"highCode": "020900000"
+},
+{
+"code": "020923000",
+"codeName": "안양시  동안",
+"highCode": "020900000"
+},
+{
+"code": "020924000",
+"codeName": "여주시",
+"highCode": "020900000"
+},
+{
+"code": "020925000",
+"codeName": "성남시  분당",
+"highCode": "020900000"
+},
+{
+"code": "020926000",
+"codeName": "의왕시",
+"highCode": "020900000"
+},
+{
+"code": "020927000",
+"codeName": "군포시",
+"highCode": "020900000"
+},
+{
+"code": "020928000",
+"codeName": "안산시",
+"highCode": "020900000"
+},
+{
+"code": "020929000",
+"codeName": "용인시",
+"highCode": "020900000"
+},
+{
+"code": "020930000",
+"codeName": "이천시",
+"highCode": "020900000"
+},
+{
+"code": "020931000",
+"codeName": "수원시  장안",
+"highCode": "020900000"
+},
+{
+"code": "020932000",
+"codeName": "수원시  팔달",
+"highCode": "020900000"
+},
+{
+"code": "020933000",
+"codeName": "수원시  권선",
+"highCode": "020900000"
+},
+{
+"code": "020934000",
+"codeName": "오산시",
+"highCode": "020900000"
+},
+{
+"code": "020935000",
+"codeName": "안성시",
+"highCode": "020900000"
+},
+{
+"code": "020936000",
+"codeName": "평택시",
+"highCode": "020900000"
+},
+{
+"code": "020937000",
+"codeName": "연천군",
+"highCode": "020900000"
+},
+{
+"code": "020938000",
+"codeName": "포천시",
+"highCode": "020900000"
+},
+{
+"code": "020939000",
+"codeName": "동두천시",
+"highCode": "020900000"
+},
+{
+"code": "020940000",
+"codeName": "수원시  영통",
+"highCode": "020900000"
+},
+{
+"code": "021000000",
+"codeName": "경상남도",
+"highCode": "020000000"
+},
+{
+"code": "021001000",
+"codeName": "거창군",
+"highCode": "021000000"
+},
+{
+"code": "021002000",
+"codeName": "합천군",
+"highCode": "021000000"
+},
+{
+"code": "021003000",
+"codeName": "함양군",
+"highCode": "021000000"
+},
+{
+"code": "021004000",
+"codeName": "창녕군",
+"highCode": "021000000"
+},
+{
+"code": "021005000",
+"codeName": "밀양시",
+"highCode": "021000000"
+},
+{
+"code": "021006000",
+"codeName": "산청군",
+"highCode": "021000000"
+},
+{
+"code": "021007000",
+"codeName": "양산군",
+"highCode": "021000000"
+},
+{
+"code": "021008000",
+"codeName": "의령군",
+"highCode": "021000000"
+},
+{
+"code": "021009000",
+"codeName": "양산시",
+"highCode": "021000000"
+},
+{
+"code": "021010000",
+"codeName": "함안군",
+"highCode": "021000000"
+},
+{
+"code": "021011000",
+"codeName": "김해시",
+"highCode": "021000000"
+},
+{
+"code": "021012000",
+"codeName": "창원시",
+"highCode": "021000000"
+},
+{
+"code": "021013000",
+"codeName": "진주시",
+"highCode": "021000000"
+},
+{
+"code": "021014000",
+"codeName": "하동군",
+"highCode": "021000000"
+},
+{
+"code": "021015000",
+"codeName": "마산시",
+"highCode": "021000000"
+},
+{
+"code": "021016000",
+"codeName": "마산시  회원구",
+"highCode": "021000000"
+},
+{
+"code": "021017000",
+"codeName": "마산시  합포구",
+"highCode": "021000000"
+},
+{
+"code": "021018000",
+"codeName": "진해시",
+"highCode": "021000000"
+},
+{
+"code": "021019000",
+"codeName": "사천시",
+"highCode": "021000000"
+},
+{
+"code": "021020000",
+"codeName": "고성군",
+"highCode": "021000000"
+},
+{
+"code": "021021000",
+"codeName": "거제시",
+"highCode": "021000000"
+},
+{
+"code": "021022000",
+"codeName": "통영시",
+"highCode": "021000000"
+},
+{
+"code": "021023000",
+"codeName": "남해군",
+"highCode": "021000000"
+},
+{
+"code": "021100000",
+"codeName": "경상북도",
+"highCode": "020000000"
+},
+{
+"code": "021101000",
+"codeName": "울릉군",
+"highCode": "021100000"
+},
+{
+"code": "021102000",
+"codeName": "울진군",
+"highCode": "021100000"
+},
+{
+"code": "021103000",
+"codeName": "봉화군",
+"highCode": "021100000"
+},
+{
+"code": "021104000",
+"codeName": "영주시",
+"highCode": "021100000"
+},
+{
+"code": "021105000",
+"codeName": "봉화군  봉화",
+"highCode": "021100000"
+},
+{
+"code": "021106000",
+"codeName": "영양군",
+"highCode": "021100000"
+},
+{
+"code": "021107000",
+"codeName": "문경시",
+"highCode": "021100000"
+},
+{
+"code": "021108000",
+"codeName": "예천군",
+"highCode": "021100000"
+},
+{
+"code": "021109000",
+"codeName": "안동시",
+"highCode": "021100000"
+},
+{
+"code": "021110000",
+"codeName": "영덕군",
+"highCode": "021100000"
+},
+{
+"code": "021111000",
+"codeName": "상주시",
+"highCode": "021100000"
+},
+{
+"code": "021112000",
+"codeName": "청송군",
+"highCode": "021100000"
+},
+{
+"code": "021113000",
+"codeName": "의성군",
+"highCode": "021100000"
+},
+{
+"code": "021114000",
+"codeName": "구미시",
+"highCode": "021100000"
+},
+{
+"code": "021115000",
+"codeName": "포항시",
+"highCode": "021100000"
+},
+{
+"code": "021116000",
+"codeName": "군위군",
+"highCode": "020300000"
+},
+{
+"code": "021117000",
+"codeName": "김천시",
+"highCode": "021100000"
+},
+{
+"code": "021118000",
+"codeName": "영천시",
+"highCode": "021100000"
+},
+{
+"code": "021119000",
+"codeName": "칠곡군",
+"highCode": "021100000"
+},
+{
+"code": "021120000",
+"codeName": "포항시  북구",
+"highCode": "021100000"
+},
+{
+"code": "021121000",
+"codeName": "경주시",
+"highCode": "021100000"
+},
+{
+"code": "021122000",
+"codeName": "성주군",
+"highCode": "021100000"
+},
+{
+"code": "021123000",
+"codeName": "포항시  남구",
+"highCode": "021100000"
+},
+{
+"code": "021124000",
+"codeName": "경산시",
+"highCode": "021100000"
+},
+{
+"code": "021125000",
+"codeName": "경주시  북구",
+"highCode": "021100000"
+},
+{
+"code": "021126000",
+"codeName": "청도군",
+"highCode": "021100000"
+},
+{
+"code": "021127000",
+"codeName": "고령군",
+"highCode": "021100000"
+},
+{
+"code": "021128000",
+"codeName": "영주시",
+"highCode": "021100000"
+},
+{
+"code": "021200000",
+"codeName": "(구)전라남도",
+"highCode": "020000000"
+},
+{
+"code": "021201000",
+"codeName": "장성군",
+"highCode": "021200000"
+},
+{
+"code": "021201100",
+"codeName": "장성군",
+"highCode": "021800000"
+},
+{
+"code": "021202000",
+"codeName": "담양군",
+"highCode": "021200000"
+},
+{
+"code": "021202100",
+"codeName": "담양군",
+"highCode": "021800000"
+},
+{
+"code": "021203000",
+"codeName": "영광군",
+"highCode": "021200000"
+},
+{
+"code": "021203100",
+"codeName": "영광군",
+"highCode": "021800000"
+},
+{
+"code": "021204000",
+"codeName": "구례군",
+"highCode": "021200000"
+},
+{
+"code": "021204100",
+"codeName": "구례군",
+"highCode": "021800000"
+},
+{
+"code": "021205000",
+"codeName": "곡성군",
+"highCode": "021200000"
+},
+{
+"code": "021205100",
+"codeName": "곡성군",
+"highCode": "021800000"
+},
+{
+"code": "021206000",
+"codeName": "함평군",
+"highCode": "021200000"
+},
+{
+"code": "021206100",
+"codeName": "함평군",
+"highCode": "021800000"
+},
+{
+"code": "021207000",
+"codeName": "신안군",
+"highCode": "021200000"
+},
+{
+"code": "021207100",
+"codeName": "신안군",
+"highCode": "021800000"
+},
+{
+"code": "021208000",
+"codeName": "화순군",
+"highCode": "021200000"
+},
+{
+"code": "021208100",
+"codeName": "화순군",
+"highCode": "021800000"
+},
+{
+"code": "021209000",
+"codeName": "순천시",
+"highCode": "021200000"
+},
+{
+"code": "021209100",
+"codeName": "순천시",
+"highCode": "021800000"
+},
+{
+"code": "021210000",
+"codeName": "광양시",
+"highCode": "021200000"
+},
+{
+"code": "021210100",
+"codeName": "광양시",
+"highCode": "021800000"
+},
+{
+"code": "021211000",
+"codeName": "무안군",
+"highCode": "021200000"
+},
+{
+"code": "021211100",
+"codeName": "무안군",
+"highCode": "021800000"
+},
+{
+"code": "021212000",
+"codeName": "나주시",
+"highCode": "021200000"
+},
+{
+"code": "021212100",
+"codeName": "나주시",
+"highCode": "021800000"
+},
+{
+"code": "021213000",
+"codeName": "보성군",
+"highCode": "021200000"
+},
+{
+"code": "021213100",
+"codeName": "보성군",
+"highCode": "021800000"
+},
+{
+"code": "021214000",
+"codeName": "영암군",
+"highCode": "021200000"
+},
+{
+"code": "021214100",
+"codeName": "영암군",
+"highCode": "021800000"
+},
+{
+"code": "021215000",
+"codeName": "여천시",
+"highCode": "021200000"
+},
+{
+"code": "021215100",
+"codeName": "여천시",
+"highCode": "021800000"
+},
+{
+"code": "021216000",
+"codeName": "여천군",
+"highCode": "021200000"
+},
+{
+"code": "021216100",
+"codeName": "여천군",
+"highCode": "021800000"
+},
+{
+"code": "021217000",
+"codeName": "장흥군",
+"highCode": "021200000"
+},
+{
+"code": "021217100",
+"codeName": "장흥군",
+"highCode": "021800000"
+},
+{
+"code": "021218000",
+"codeName": "목포시",
+"highCode": "021200000"
+},
+{
+"code": "021218100",
+"codeName": "목포시",
+"highCode": "021800000"
+},
+{
+"code": "021219000",
+"codeName": "고흥군",
+"highCode": "021200000"
+},
+{
+"code": "021219100",
+"codeName": "고흥군",
+"highCode": "021800000"
+},
+{
+"code": "021220000",
+"codeName": "여수시",
+"highCode": "021200000"
+},
+{
+"code": "021220100",
+"codeName": "여수시",
+"highCode": "021800000"
+},
+{
+"code": "021221000",
+"codeName": "강진군",
+"highCode": "021200000"
+},
+{
+"code": "021221200",
+"codeName": "강진군",
+"highCode": "021800000"
+},
+{
+"code": "021222000",
+"codeName": "해남군",
+"highCode": "021200000"
+},
+{
+"code": "021222200",
+"codeName": "해남군",
+"highCode": "021800000"
+},
+{
+"code": "021223000",
+"codeName": "진도군",
+"highCode": "021200000"
+},
+{
+"code": "021223100",
+"codeName": "진도군",
+"highCode": "021800000"
+},
+{
+"code": "021224000",
+"codeName": "완도군",
+"highCode": "021200000"
+},
+{
+"code": "021224100",
+"codeName": "완도군",
+"highCode": "021800000"
+},
+{
+"code": "021300000",
+"codeName": "전북특별자치도",
+"highCode": "020000000"
+},
+{
+"code": "021301000",
+"codeName": "익산시",
+"highCode": "021300000"
+},
+{
+"code": "021302000",
+"codeName": "완주군",
+"highCode": "021300000"
+},
+{
+"code": "021303000",
+"codeName": "군산시",
+"highCode": "021300000"
+},
+{
+"code": "021304000",
+"codeName": "무주군",
+"highCode": "021300000"
+},
+{
+"code": "021305000",
+"codeName": "진안군",
+"highCode": "021300000"
+},
+{
+"code": "021306000",
+"codeName": "김제시",
+"highCode": "021300000"
+},
+{
+"code": "021307000",
+"codeName": "전주시  덕진구",
+"highCode": "021300000"
+},
+{
+"code": "021308000",
+"codeName": "전주시",
+"highCode": "021300000"
+},
+{
+"code": "021309000",
+"codeName": "전주시  완산구",
+"highCode": "021300000"
+},
+{
+"code": "021310000",
+"codeName": "장수군",
+"highCode": "021300000"
+},
+{
+"code": "021311000",
+"codeName": "부안군",
+"highCode": "021300000"
+},
+{
+"code": "021312000",
+"codeName": "임실군",
+"highCode": "021300000"
+},
+{
+"code": "021313000",
+"codeName": "정읍시",
+"highCode": "021300000"
+},
+{
+"code": "021314000",
+"codeName": "고창군",
+"highCode": "021300000"
+},
+{
+"code": "021315000",
+"codeName": "남원시",
+"highCode": "021300000"
+},
+{
+"code": "021316000",
+"codeName": "순창군",
+"highCode": "021300000"
+},
+{
+"code": "021400000",
+"codeName": "충청남도",
+"highCode": "020000000"
+},
+{
+"code": "021401000",
+"codeName": "당진시",
+"highCode": "021400000"
+},
+{
+"code": "021402000",
+"codeName": "당진",
+"highCode": "021400000"
+},
+{
+"code": "021403000",
+"codeName": "서산",
+"highCode": "021400000"
+},
+{
+"code": "021404000",
+"codeName": "태안",
+"highCode": "021400000"
+},
+{
+"code": "021405000",
+"codeName": "서산시",
+"highCode": "021400000"
+},
+{
+"code": "021406000",
+"codeName": "천안",
+"highCode": "021400000"
+},
+{
+"code": "021407000",
+"codeName": "태안군",
+"highCode": "021400000"
+},
+{
+"code": "021408000",
+"codeName": "아산",
+"highCode": "021400000"
+},
+{
+"code": "021409000",
+"codeName": "예산",
+"highCode": "021400000"
+},
+{
+"code": "021410000",
+"codeName": "연기",
+"highCode": "021400000"
+},
+{
+"code": "021411000",
+"codeName": "공주",
+"highCode": "021400000"
+},
+{
+"code": "021412000",
+"codeName": "홍성",
+"highCode": "021400000"
+},
+{
+"code": "021413000",
+"codeName": "청양",
+"highCode": "021400000"
+},
+{
+"code": "021414000",
+"codeName": "홍성군",
+"highCode": "021400000"
+},
+{
+"code": "021415000",
+"codeName": "보령",
+"highCode": "021400000"
+},
+{
+"code": "021416000",
+"codeName": "보령시",
+"highCode": "021400000"
+},
+{
+"code": "021417000",
+"codeName": "부여",
+"highCode": "021400000"
+},
+{
+"code": "021418000",
+"codeName": "논산",
+"highCode": "021400000"
+},
+{
+"code": "021419000",
+"codeName": "금산",
+"highCode": "021400000"
+},
+{
+"code": "021420000",
+"codeName": "서천",
+"highCode": "021400000"
+},
+{
+"code": "021421000",
+"codeName": "계룡시",
+"highCode": "021400000"
+},
+{
+"code": "021500000",
+"codeName": "충청북도",
+"highCode": "020000000"
+},
+{
+"code": "021501000",
+"codeName": "충주시",
+"highCode": "021500000"
+},
+{
+"code": "021502000",
+"codeName": "단양군",
+"highCode": "021500000"
+},
+{
+"code": "021503000",
+"codeName": "음성군",
+"highCode": "021500000"
+},
+{
+"code": "021504000",
+"codeName": "진천군",
+"highCode": "021500000"
+},
+{
+"code": "021505000",
+"codeName": "괴산군",
+"highCode": "021500000"
+},
+{
+"code": "021506000",
+"codeName": "청원군",
+"highCode": "021500000"
+},
+{
+"code": "021507000",
+"codeName": "청주시",
+"highCode": "021500000"
+},
+{
+"code": "021508000",
+"codeName": "보은군",
+"highCode": "021500000"
+},
+{
+"code": "021509000",
+"codeName": "옥천군",
+"highCode": "021500000"
+},
+{
+"code": "021510000",
+"codeName": "영동군",
+"highCode": "021500000"
+},
+{
+"code": "021511000",
+"codeName": "제천시",
+"highCode": "021500000"
+},
+{
+"code": "021512000",
+"codeName": "증평군",
+"highCode": "021500000"
+},
+{
+"code": "021600000",
+"codeName": "제주특별자치도",
+"highCode": "020000000"
+},
+{
+"code": "021601000",
+"codeName": "북제주군",
+"highCode": "021600000"
+},
+{
+"code": "021602000",
+"codeName": "제주시",
+"highCode": "021600000"
+},
+{
+"code": "021603000",
+"codeName": "남제주군",
+"highCode": "021600000"
+},
+{
+"code": "021604000",
+"codeName": "서귀포시",
+"highCode": "021600000"
+},
+{
+"code": "021700000",
+"codeName": "세종특별자치시",
+"highCode": "020000000"
+},
+{
+"code": "021700010",
+"codeName": "세종시",
+"highCode": "021700000"
+},
+{
+"code": "021800000",
+"codeName": "전남광주통합특별시",
+"highCode": "020000000"
+}
+]

@@ -1,0 +1,984 @@
+[
+{
+"code": "030100000",
+"codeName": "신선식품"
+},
+{
+"code": "030101000",
+"codeName": "축산물(정육.난류)",
+"highCode": "030100000"
+},
+{
+"code": "030101001",
+"codeName": "계란",
+"highCode": "030101000"
+},
+{
+"code": "030101002",
+"codeName": "쇠고기",
+"highCode": "030101000"
+},
+{
+"code": "030101003",
+"codeName": "닭고기",
+"highCode": "030101000"
+},
+{
+"code": "030101004",
+"codeName": "돼지고기",
+"highCode": "030101000"
+},
+{
+"code": "030102000",
+"codeName": "채소류",
+"highCode": "030100000"
+},
+{
+"code": "030102001",
+"codeName": "배추",
+"highCode": "030102000"
+},
+{
+"code": "030102002",
+"codeName": "양파",
+"highCode": "030102000"
+},
+{
+"code": "030102003",
+"codeName": "무",
+"highCode": "030102000"
+},
+{
+"code": "030102004",
+"codeName": "포기김치",
+"highCode": "030207000"
+},
+{
+"code": "030102005",
+"codeName": "콩나물",
+"highCode": "030102000"
+},
+{
+"code": "030102006",
+"codeName": "단무지",
+"highCode": "030207000"
+},
+{
+"code": "030102007",
+"codeName": "시금치",
+"highCode": "030102000"
+},
+{
+"code": "030102008",
+"codeName": "당근",
+"highCode": "030102000"
+},
+{
+"code": "030102009",
+"codeName": "감자",
+"highCode": "030102000"
+},
+{
+"code": "030102010",
+"codeName": "고구마",
+"highCode": "030102000"
+},
+{
+"code": "030102011",
+"codeName": "버섯",
+"highCode": "030102000"
+},
+{
+"code": "030102012",
+"codeName": "오이",
+"highCode": "030102000"
+},
+{
+"code": "030102013",
+"codeName": "풋고추",
+"highCode": "030102000"
+},
+{
+"code": "030102014",
+"codeName": "호박",
+"highCode": "030102000"
+},
+{
+"code": "030102015",
+"codeName": "대파",
+"highCode": "030102000"
+},
+{
+"code": "030102016",
+"codeName": "마늘",
+"highCode": "030102000"
+},
+{
+"code": "030102017",
+"codeName": "깻잎",
+"highCode": "030102000"
+},
+{
+"code": "030102018",
+"codeName": "상추",
+"highCode": "030102000"
+},
+{
+"code": "030102020",
+"codeName": "양배추",
+"highCode": "030102000"
+},
+{
+"code": "030102021",
+"codeName": "쪽파",
+"highCode": "030102000"
+},
+{
+"code": "030102022",
+"codeName": "가지",
+"highCode": "030102000"
+},
+{
+"code": "030102023",
+"codeName": "쌀(현미)",
+"highCode": "030104000"
+},
+{
+"code": "030103000",
+"codeName": "수산물",
+"highCode": "030100000"
+},
+{
+"code": "030103001",
+"codeName": "갈치",
+"highCode": "030103000"
+},
+{
+"code": "030103002",
+"codeName": "조기",
+"highCode": "030103000"
+},
+{
+"code": "030103003",
+"codeName": "고등어",
+"highCode": "030103000"
+},
+{
+"code": "030103004",
+"codeName": "오징어",
+"highCode": "030103000"
+},
+{
+"code": "030103005",
+"codeName": "삼치",
+"highCode": "030103000"
+},
+{
+"code": "030103006",
+"codeName": "연어",
+"highCode": "030103000"
+},
+{
+"code": "030103008",
+"codeName": "새우",
+"highCode": "030103000"
+},
+{
+"code": "030104000",
+"codeName": "곡물",
+"highCode": "030100000"
+},
+{
+"code": "030200000",
+"codeName": "가공식품"
+},
+{
+"code": "030201000",
+"codeName": "곡물가공품",
+"highCode": "030200000"
+},
+{
+"code": "030201001",
+"codeName": "빵",
+"highCode": "030201000"
+},
+{
+"code": "030201004",
+"codeName": "즉석덮밥",
+"highCode": "030201000"
+},
+{
+"code": "030201005",
+"codeName": "냉동만두",
+"highCode": "030201000"
+},
+{
+"code": "030201007",
+"codeName": "밀가루",
+"highCode": "030201000"
+},
+{
+"code": "030201008",
+"codeName": "두부",
+"highCode": "030201000"
+},
+{
+"code": "030201009",
+"codeName": "국수",
+"highCode": "030201000"
+},
+{
+"code": "030201010",
+"codeName": "시리얼",
+"highCode": "030201000"
+},
+{
+"code": "030201011",
+"codeName": "라면",
+"highCode": "030201000"
+},
+{
+"code": "030201012",
+"codeName": "부침가루",
+"highCode": "030201000"
+},
+{
+"code": "030201014",
+"codeName": "즉석밥",
+"highCode": "030201000"
+},
+{
+"code": "030201015",
+"codeName": "당면",
+"highCode": "030201000"
+},
+{
+"code": "030201019",
+"codeName": "스프",
+"highCode": "030201000"
+},
+{
+"code": "030201020",
+"codeName": "즉석죽",
+"highCode": "030201000"
+},
+{
+"code": "030201021",
+"codeName": "견과류",
+"highCode": "030201000"
+},
+{
+"code": "030201024",
+"codeName": "컵라면",
+"highCode": "030201000"
+},
+{
+"code": "030201025",
+"codeName": "컵밥",
+"highCode": "030201000"
+},
+{
+"code": "030201026",
+"codeName": "국.탕",
+"highCode": "030201000"
+},
+{
+"code": "030201027",
+"codeName": "과일가공품",
+"highCode": "030207000"
+},
+{
+"code": "030201028",
+"codeName": "파스타면",
+"highCode": "030201000"
+},
+{
+"code": "030201029",
+"codeName": "참깨",
+"highCode": "030104000"
+},
+{
+"code": "030201030",
+"codeName": "냉면",
+"highCode": "030201000"
+},
+{
+"code": "030201031",
+"codeName": "떡볶이",
+"highCode": "030201000"
+},
+{
+"code": "030201032",
+"codeName": "볶음밥",
+"highCode": "030201000"
+},
+{
+"code": "030201033",
+"codeName": "우동",
+"highCode": "030201000"
+},
+{
+"code": "030201034",
+"codeName": "유부초밥",
+"highCode": "030201000"
+},
+{
+"code": "030201035",
+"codeName": "핫도그",
+"highCode": "030201000"
+},
+{
+"code": "030201036",
+"codeName": "마라탕",
+"highCode": "030201000"
+},
+{
+"code": "030201037",
+"codeName": "빵가루",
+"highCode": "030201000"
+},
+{
+"code": "030202000",
+"codeName": "수산물가공품",
+"highCode": "030200000"
+},
+{
+"code": "030202002",
+"codeName": "어묵",
+"highCode": "030202000"
+},
+{
+"code": "030202003",
+"codeName": "맛살",
+"highCode": "030202000"
+},
+{
+"code": "030202004",
+"codeName": "참치캔",
+"highCode": "030202000"
+},
+{
+"code": "030202005",
+"codeName": "맛김",
+"highCode": "030202000"
+},
+{
+"code": "030202008",
+"codeName": "젓갈",
+"highCode": "030202000"
+},
+{
+"code": "030202009",
+"codeName": "미역",
+"highCode": "030202000"
+},
+{
+"code": "030202010",
+"codeName": "이유식",
+"highCode": "030207000"
+},
+{
+"code": "030203000",
+"codeName": "축산물가공품",
+"highCode": "030200000"
+},
+{
+"code": "030203002",
+"codeName": "마가린",
+"highCode": "030203000"
+},
+{
+"code": "030203003",
+"codeName": "소시지",
+"highCode": "030203000"
+},
+{
+"code": "030203004",
+"codeName": "햄",
+"highCode": "030203000"
+},
+{
+"code": "030203005",
+"codeName": "우유",
+"highCode": "030203000"
+},
+{
+"code": "030203006",
+"codeName": "분유",
+"highCode": "030203000"
+},
+{
+"code": "030203007",
+"codeName": "치즈",
+"highCode": "030203000"
+},
+{
+"code": "030203008",
+"codeName": "발효유",
+"highCode": "030203000"
+},
+{
+"code": "030203009",
+"codeName": "베이컨",
+"highCode": "030203000"
+},
+{
+"code": "030203010",
+"codeName": "훈제오리",
+"highCode": "030203000"
+},
+{
+"code": "030203011",
+"codeName": "버터",
+"highCode": "030203000"
+},
+{
+"code": "030203012",
+"codeName": "냉동돈가스",
+"highCode": "030203000"
+},
+{
+"code": "030203013",
+"codeName": "치킨너겟",
+"highCode": "030203000"
+},
+{
+"code": "030203014",
+"codeName": "가공유",
+"highCode": "030203000"
+},
+{
+"code": "030203015",
+"codeName": "건포류",
+"highCode": "030203000"
+},
+{
+"code": "030204000",
+"codeName": "양념.소스류",
+"highCode": "030200000"
+},
+{
+"code": "030204001",
+"codeName": "식초",
+"highCode": "030204000"
+},
+{
+"code": "030204002",
+"codeName": "꿀",
+"highCode": "030204000"
+},
+{
+"code": "030204004",
+"codeName": "참기름",
+"highCode": "030204000"
+},
+{
+"code": "030204005",
+"codeName": "식용유",
+"highCode": "030204000"
+},
+{
+"code": "030204006",
+"codeName": "소금",
+"highCode": "030204000"
+},
+{
+"code": "030204007",
+"codeName": "설탕",
+"highCode": "030204000"
+},
+{
+"code": "030204008",
+"codeName": "혼합조미료",
+"highCode": "030204000"
+},
+{
+"code": "030204009",
+"codeName": "고추장",
+"highCode": "030204000"
+},
+{
+"code": "030204010",
+"codeName": "된장",
+"highCode": "030204000"
+},
+{
+"code": "030204011",
+"codeName": "간장",
+"highCode": "030204000"
+},
+{
+"code": "030204012",
+"codeName": "마요네즈",
+"highCode": "030204000"
+},
+{
+"code": "030204013",
+"codeName": "케첩",
+"highCode": "030204000"
+},
+{
+"code": "030204014",
+"codeName": "카레",
+"highCode": "030204000"
+},
+{
+"code": "030204015",
+"codeName": "잼",
+"highCode": "030204000"
+},
+{
+"code": "030204016",
+"codeName": "쌈장",
+"highCode": "030204000"
+},
+{
+"code": "030204019",
+"codeName": "드레싱",
+"highCode": "030204000"
+},
+{
+"code": "030204020",
+"codeName": "고춧가루",
+"highCode": "030204000"
+},
+{
+"code": "030204021",
+"codeName": "물엿",
+"highCode": "030204000"
+},
+{
+"code": "030204022",
+"codeName": "까나리액젓",
+"highCode": "030204000"
+},
+{
+"code": "030204023",
+"codeName": "고추냉이",
+"highCode": "030204000"
+},
+{
+"code": "030204024",
+"codeName": "멸치액젓",
+"highCode": "030204000"
+},
+{
+"code": "030204025",
+"codeName": "청국장",
+"highCode": "030204000"
+},
+{
+"code": "030204028",
+"codeName": "샐러드",
+"highCode": "030207000"
+},
+{
+"code": "030204029",
+"codeName": "밀키트",
+"highCode": "030207000"
+},
+{
+"code": "030205000",
+"codeName": "과자·빙과류",
+"highCode": "030200000"
+},
+{
+"code": "030205001",
+"codeName": "사탕",
+"highCode": "030205000"
+},
+{
+"code": "030205002",
+"codeName": "크래커",
+"highCode": "030205000"
+},
+{
+"code": "030205003",
+"codeName": "스낵과자",
+"highCode": "030205000"
+},
+{
+"code": "030205005",
+"codeName": "초코파이류",
+"highCode": "030205000"
+},
+{
+"code": "030205006",
+"codeName": "초콜릿",
+"highCode": "030205000"
+},
+{
+"code": "030205007",
+"codeName": "껌",
+"highCode": "030205000"
+},
+{
+"code": "030205008",
+"codeName": "아이스크림",
+"highCode": "030205000"
+},
+{
+"code": "030205009",
+"codeName": "빙과류",
+"highCode": "030205000"
+},
+{
+"code": "030205011",
+"codeName": "에너지바",
+"highCode": "030205000"
+},
+{
+"code": "030205012",
+"codeName": "초코바",
+"highCode": "030205000"
+},
+{
+"code": "030205013",
+"codeName": "전통과자",
+"highCode": "030205000"
+},
+{
+"code": "030205014",
+"codeName": "젤리",
+"highCode": "030205000"
+},
+{
+"code": "030205015",
+"codeName": "쌀(백미)",
+"highCode": "030104000"
+},
+{
+"code": "030206000",
+"codeName": "차.음료.주류",
+"highCode": "030200000"
+},
+{
+"code": "030206001",
+"codeName": "비타민음료",
+"highCode": "030206000"
+},
+{
+"code": "030206002",
+"codeName": "캔커피",
+"highCode": "030206000"
+},
+{
+"code": "030206003",
+"codeName": "커피믹스",
+"highCode": "030206000"
+},
+{
+"code": "030206004",
+"codeName": "차",
+"highCode": "030206000"
+},
+{
+"code": "030206005",
+"codeName": "콜라",
+"highCode": "030206000"
+},
+{
+"code": "030206006",
+"codeName": "사이다",
+"highCode": "030206000"
+},
+{
+"code": "030206007",
+"codeName": "생수",
+"highCode": "030206000"
+},
+{
+"code": "030206008",
+"codeName": "주스",
+"highCode": "030206000"
+},
+{
+"code": "030206011",
+"codeName": "두유",
+"highCode": "030206000"
+},
+{
+"code": "030206012",
+"codeName": "맥주",
+"highCode": "030206000"
+},
+{
+"code": "030206013",
+"codeName": "소주",
+"highCode": "030206000"
+},
+{
+"code": "030206016",
+"codeName": "막걸리",
+"highCode": "030206000"
+},
+{
+"code": "030206019",
+"codeName": "이온음료",
+"highCode": "030206000"
+},
+{
+"code": "030206021",
+"codeName": "에너지음료",
+"highCode": "030206000"
+},
+{
+"code": "030206022",
+"codeName": "탄산수",
+"highCode": "030206000"
+},
+{
+"code": "030206024",
+"codeName": "단백질음료",
+"highCode": "030206000"
+},
+{
+"code": "030206025",
+"codeName": "숙취해소제",
+"highCode": "030206000"
+},
+{
+"code": "030206026",
+"codeName": "캡슐커피",
+"highCode": "030206000"
+},
+{
+"code": "030206027",
+"codeName": "코코아",
+"highCode": "030206000"
+},
+{
+"code": "030207000",
+"codeName": "기타 가공식품",
+"highCode": "030200000"
+},
+{
+"code": "030300000",
+"codeName": "생활용품"
+},
+{
+"code": "030301000",
+"codeName": "위생용품",
+"highCode": "030300000"
+},
+{
+"code": "030301001",
+"codeName": "로션",
+"highCode": "030301000"
+},
+{
+"code": "030301002",
+"codeName": "바디워시",
+"highCode": "030301000"
+},
+{
+"code": "030301004",
+"codeName": "화장지",
+"highCode": "030301000"
+},
+{
+"code": "030301006",
+"codeName": "비누",
+"highCode": "030301000"
+},
+{
+"code": "030301007",
+"codeName": "치약",
+"highCode": "030301000"
+},
+{
+"code": "030301010",
+"codeName": "샴푸",
+"highCode": "030301000"
+},
+{
+"code": "030301012",
+"codeName": "종이기저귀",
+"highCode": "030301000"
+},
+{
+"code": "030301013",
+"codeName": "생리대",
+"highCode": "030301000"
+},
+{
+"code": "030301017",
+"codeName": "면도날",
+"highCode": "030301000"
+},
+{
+"code": "030301020",
+"codeName": "염색약",
+"highCode": "030301000"
+},
+{
+"code": "030301021",
+"codeName": "손세정제",
+"highCode": "030301000"
+},
+{
+"code": "030301024",
+"codeName": "칫솔",
+"highCode": "030301000"
+},
+{
+"code": "030301026",
+"codeName": "마스크",
+"highCode": "030301000"
+},
+{
+"code": "030301028",
+"codeName": "성인용기저귀",
+"highCode": "030301000"
+},
+{
+"code": "030301029",
+"codeName": "트리트먼트",
+"highCode": "030301000"
+},
+{
+"code": "030302000",
+"codeName": "가사용품",
+"highCode": "030300000"
+},
+{
+"code": "030302001",
+"codeName": "건전지",
+"highCode": "030302000"
+},
+{
+"code": "030302002",
+"codeName": "위생백",
+"highCode": "030302000"
+},
+{
+"code": "030302003",
+"codeName": "섬유탈취제",
+"highCode": "030302000"
+},
+{
+"code": "030302005",
+"codeName": "섬유유연제",
+"highCode": "030302000"
+},
+{
+"code": "030302006",
+"codeName": "주방세제",
+"highCode": "030302000"
+},
+{
+"code": "030302007",
+"codeName": "키친타월",
+"highCode": "030302000"
+},
+{
+"code": "030302008",
+"codeName": "고무장갑",
+"highCode": "030302000"
+},
+{
+"code": "030302009",
+"codeName": "랩",
+"highCode": "030302000"
+},
+{
+"code": "030302010",
+"codeName": "호일",
+"highCode": "030302000"
+},
+{
+"code": "030302011",
+"codeName": "청소용세제",
+"highCode": "030302000"
+},
+{
+"code": "030302012",
+"codeName": "습기제거제",
+"highCode": "030302000"
+},
+{
+"code": "030302013",
+"codeName": "살균소독제",
+"highCode": "030302000"
+},
+{
+"code": "030302014",
+"codeName": "표백제",
+"highCode": "030302000"
+},
+{
+"code": "030302015",
+"codeName": "부탄가스",
+"highCode": "030302000"
+},
+{
+"code": "030302016",
+"codeName": "살충제",
+"highCode": "030302000"
+},
+{
+"code": "030302017",
+"codeName": "세탁세제(가루형)",
+"highCode": "030302000"
+},
+{
+"code": "030302018",
+"codeName": "세탁세제(액체형)",
+"highCode": "030302000"
+},
+{
+"code": "030302019",
+"codeName": "청소포",
+"highCode": "030302000"
+},
+{
+"code": "030304009",
+"codeName": "구강청결제",
+"highCode": "030301000"
+},
+{
+"code": "030304029",
+"codeName": "물티슈",
+"highCode": "030301000"
+},
+{
+"code": "030304030",
+"codeName": "반창고",
+"highCode": "030301000"
+},
+{
+"code": "030304031",
+"codeName": "립밤",
+"highCode": "030301000"
+},
+{
+"code": "030304032",
+"codeName": "미용티슈",
+"highCode": "030301000"
+},
+{
+"code": "030304033",
+"codeName": "선크림",
+"highCode": "030301000"
+},
+{
+"code": "030304034",
+"codeName": "세탁비누(고형)",
+"highCode": "030301000"
+},
+{
+"code": "030305000",
+"codeName": "기타용품",
+"highCode": "030300000"
+},
+{
+"code": "030305001",
+"codeName": "반려동물 사료",
+"highCode": "030302000"
+},
+{
+"code": "030305002",
+"codeName": "반려견패드",
+"highCode": "030302000"
+}
+]
