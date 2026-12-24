@@ -50,6 +50,56 @@ def clean(t):
     return re.sub(r"https?://[^\s)\]]+", "", t or "")
 
 
+# 가성비가 좋다고 한 말만 모은다. 비싸다, 할인할 때만, 다른 물건과 견준 말은 뺀다
+CHEAP = r"가성비|가격 ?대비 ?(만족|가치)|경제적|합리적인 가격|저렴하게 언급"
+NOT = r"떨어|비싸|비싼|높으나|들쭉|정가|할인|행사|쿠폰|에 비해|\]\(|\]\s*$|덜 경제|피크|지역/특화"
+# 조사 상품과 이름만 같고 다른 물건. 이 말이 함께 있으면 잇지 않는다
+OTHER = {"핫식스": r"킹|제로", "하기스": r"보송|베베|네이처|맥스|[가-힣]*라인", "온더바디": r"로션", "해피바스": r"로션", "도브": r"도브[^,.]{0,12}(?:로션|비누)", "미쟝센": r"세럼|트리트먼트",
+         "서울우유": r"버터|요거트|요구르트|순수무가당|위탁|가공유", "순창 장류": r"해표", "빅토리아 탄산수": r"과일맛|청포도", "종가 김치": r"노리면"}
+
+
+# "가성비만 보면 가, 무난한 것은 나"에서 가성비가 좋다고 한 것은 가뿐이다
+IF = r"가성비[가-힣]{0,2} ?(?:보면|생각하면|따지면|고려하면|중시한다면|중시하면)"
+
+
+def quote(t, name, at):
+    """화면에 옮길 짧은 한마디. 이름과 가성비라는 말이 함께 보이게 자른다"""
+    t = re.sub(r"\[\d+\]|\[강조 표시 (시작|끝)\]|[*#`_]+|➡️", "", t)
+    t = re.sub(r"^\s*(?:[-•|]|\d+\.)\s*", "", t.strip()).strip(" |-")
+    t = re.sub(r"\s{2,}", " ", re.sub(r"\s*\|\s*", ", ", t))
+    if len(t) <= 54:
+        return t
+    w = re.search(at, t)
+    n = min(re.finditer(name, t), key=lambda m: abs(m.start() - w.start()))
+    lo, hi = min(n.start(), w.start()), max(n.end(), w.end())
+
+    def cut(i, j):
+        i = 0 if i <= 3 else (t.rfind(" ", 0, i) + 1)
+        j = len(t) if j >= len(t) - 3 else max(t.rfind(" ", 0, j), hi)
+        return ("…" if i else "") + t[i:j].strip(" ,·") + ("…" if j < len(t) else "")
+    if hi - lo <= 40:
+        return cut(lo, lo + 52)
+    return t[n.start():n.end()] + "… " + cut(w.start(), w.start() + 32).lstrip("…")
+
+
+def claims(said, name, pat):
+    """이 답들에서 가성비가 좋다고 말한 AI와 그 말"""
+    out = {}
+    for ai, t in said:
+        for line in t.replace("**", "").split("\n"):
+            for s in re.split(r"(?<=[다요음됨함]\.)\s+|(?<=[!?])\s+", line):
+                if not (re.search(CHEAP, s) and re.search(pat, s)) or re.search(NOT, s) or (name in OTHER and re.search(OTHER[name], s)):
+                    continue
+                c = re.search(IF, s)
+                if c and not re.search(pat, re.split(r"[,.]", s[c.end():])[0]):
+                    continue
+                x = quote(s, pat, CHEAP)
+                good = lambda q: (bool(re.search(pat, q)), "…" not in q, -len(q))  # noqa: E731
+                if ai not in out or good(x) > good(out[ai]):
+                    out[ai] = x
+    return out
+
+
 def derive(results, goods, kinds):
     """results: /questions/results 의 결과 묶음 → 화면에 쓸 만큼만"""
     kind = {g["goodId"]: kinds.get(g["goodSmlclsCode"], "") for g in goods}
@@ -72,10 +122,18 @@ def derive(results, goods, kinds):
                 x["a"] += len(who)
                 x["m"] = in_order(x["m"] + who)
                 x["q"].append([slug, text, len(who)])
+                for ai, t in claims(said, name, pat).items():
+                    if re.search(r"액체", t) and "가루" in k:
+                        continue
+                    old = x.setdefault("v", {}).get(ai)
+                    if not old or ("가성비" in text and "가성비" not in old[2]) or ("…" in old[0] and "…" not in t):
+                        x["v"][ai] = [t, slug, text]
             if fit:
                 items.append({"line": name, "n": len(who), "g": fit})
         if len(items) >= 2:
             qs.append({"s": slug, "t": text, "c": (q["question"].get("categories") or [q.get("from")])[0], "n": len(said), "i": sorted(items, key=lambda i: -i["n"])})
     for x in (k for v in lines.values() for k in v.values()):
+        if "v" in x:
+            x["v"] = [[ai, *x["v"][ai]] for ai in in_order(x["v"])]
         x["q"] = sorted(x["q"], key=lambda r: -r[2])[:3]
     return {"week": max(q["week_start"] for q in results), "nq": len(results), "na": answers, "ais": in_order(ais), "lines": lines, "qs": qs}

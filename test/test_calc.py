@@ -51,6 +51,18 @@ class Mention(unittest.TestCase):
         self.assertEqual(list(x["lines"]["크리넥스 화장지·티슈"]), ["키친타월"])
         self.assertEqual(x["ais"], ["ChatGPT"])
 
+    def test_value_claims(self):
+        goods = [{"goodId": "1", "goodName": "아이시스(2L)", "goodSmlclsCode": "a"}, {"goodId": "2", "goodName": "크리넥스 울트라클린 3겹(30롤)", "goodSmlclsCode": "b"}]
+        kinds = {"a": "생수", "b": "화장지"}
+
+        def v(text, line, kind, q):
+            x = derive([{"question": {"slug": "s", "text": q}, "week_start": "2026-12-20", "responses": [{"model_id": "openai/x", "response_text": text}]}], goods, kinds)
+            return x["lines"].get(line, {}).get(kind, {}).get("v")
+        self.assertTrue(v("가성비는 아이시스가 좋아요.", "아이시스", "생수", "가성비 좋은 생수 뭐 있어?"))
+        # 가성비는 다른 물건이고 아이시스는 무난하다는 말이다
+        self.assertFalse(v("가성비만 보면 노브랜드, 무난한 것을 원하면 아이시스 추천해요.", "아이시스", "생수", "가성비 좋은 생수 뭐 있어?"))
+        self.assertFalse(v("크리넥스는 가성비가 떨어진다는 결과가 있었습니다.", "크리넥스 화장지·티슈", "화장지", "가성비 좋은 화장지 브랜드 뭐야?"))
+
 
 if __name__ == "__main__":
     unittest.main()

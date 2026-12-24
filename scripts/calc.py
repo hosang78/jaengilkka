@@ -95,7 +95,10 @@ def mentions(goods, kind):
         for g in goods if by else []:
             x = by.get(kind.get(g["goodSmlclsCode"], {}).get("codeName", ""))
             if x and any(s in g["goodName"] for s in subs):
-                out[g["goodId"]] = {"line": name, **x}
+                x = dict(x)
+                # 매운맛을 말한 답을 순한맛에 붙이지 않는다
+                v = [q for q in x.pop("v", []) if not ("순한맛" in g["goodName"] and "매운맛" in q[1])]
+                out[g["goodId"]] = {"line": name, **x, **({"v": v} if v else {})}
     return out, A
 
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { verdict, reason, brief, word, sortPicks, questionHtml, plan, noteRow, esc, daily, chart, lowText, oneStop, WORD, tally, proof, ask } from '../web/core.js';
+import { verdict, reason, brief, word, sortPicks, questionHtml, plan, noteRow, esc, daily, chart, lowText, oneStop, WORD, tally, proof, ask, worth, record, audit } from '../web/core.js';
 import { KIND, PROPS } from '../web/art.js';
 const days = Array.from({ length: 16 }, (_, i) => new Date(Date.UTC(2026, 0, 2 + i * 14)).toISOString().slice(0, 10));
 const j = (k, o) => ({ u: 10000, l: 10000, d: days[15], n: 16, w: 30, min: 5000, p: days.map(() => 10000), k, ...o });
@@ -84,4 +84,16 @@ test('반년 넘게 할인이 없으면 기다리라고 하지 않는다', () =>
   assert.equal(verdict(q, '가', 10000).kind, 'need');
   assert.equal(verdict(q, '가', 5000).kind, 'stock');
   assert.match(reason(D, q, '가', verdict(q, '가', 10000)), /7개월 전/);
+});
+
+test('AI가 말한 가성비: 같은 양의 값으로 가장 쌀 때만 맞다', () => {
+  const R = JSON.parse(readFileSync('site/data.json', 'utf8')), A = audit(R);
+  assert.ok(A.n > 20 && A.ok < A.n);
+  for (const { g, at } of A.a) for (const { m, w } of at) {
+    assert.equal(worth(R, g, m, w.lim).ok, true, `${g.n} ${m}: 경계 값에서는 맞아야 한다`);
+    assert.equal(worth(R, g, m, w.lim + 20).ok, false);
+    assert.equal(w.foe.g.c, g.c); assert.ok(w.foe.g.m[m]); assert.notEqual(w.foe.g.ai?.line, g.ai.line);
+    const r = record(R, g, m); assert.ok(r.yes <= r.n);
+    assert.ok(g.ai.v.every(v => v[1].length <= 80 && v[2]), '한마디는 짧게, 질문 주소와 함께');
+  }
 });

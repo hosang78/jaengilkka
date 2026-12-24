@@ -1,4 +1,4 @@
-import { word, brief, ask, proof, goal, plan, altHtml, aiHtml, histHtml, chart, chartY, lowText, marts, questionHtml, questionList, daily, martName, won, noteRow, oneStop, kinds, names, verdict, reason, mi, esc, day, range, zone, gUrl, qUrl } from './core.js';
+import { worth, worthHtml, tenK, limText, verdictOf, eun, word, brief, ask, proof, goal, plan, altHtml, aiHtml, histHtml, chart, chartY, lowText, marts, questionHtml, questionList, daily, martName, won, noteRow, oneStop, kinds, names, verdict, reason, mi, esc, day, range, zone, gUrl, qUrl } from './core.js';
 import { stage, picUrl, setBase, pic, dress, icon, kind, KIND, help } from './art.js';
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s), root = document.documentElement, main = $('main'), { up, site, page } = main.dataset;
 // 저장이 막힌 브라우저에서도 화면은 그대로 쓸 수 있다
@@ -65,7 +65,16 @@ function show(P, x, y) {
     again($('#say'), 'up');
     $('#alt').innerHTML = altHtml(D, g, mart, v);
   }
+  truth(P);
   now = v.kind;
+}
+/** 값을 밀면 AI가 말한 가성비가 맞는지도 함께 바뀐다 */
+function truth(P) {
+  const w = worth(D, g, mart, P), tf = $('#tf'), s = $('.worth');
+  if (tf) { const t = verdictOf(w); tf.hidden = !w; if (tf.textContent !== t) { tf.textContent = t; tf.className = `tf ${w?.ok ? 'ok' : 'no'}`; again(tf, 'pop'); } }
+  if (!w || !s) return;
+  $('#tenk').innerHTML = tenK(D, g, w, P); $('#lim').innerHTML = limText(w);
+  if (s.dataset.ok !== String(+w.ok)) { s.dataset.ok = +w.ok; $('#seal').textContent = w.ok ? '맞아요' : '아니에요'; again($('#seal'), 'pop'); }
 }
 const keepText = () => { const on = at(g) >= 0, b = $('[data-keep]'); b.innerHTML = on ? `${icon('ok')}담았어요` : '목록에 담기'; b.setAttribute('aria-pressed', on); };
 function setPrice(n, from, x, y) {
@@ -88,6 +97,7 @@ function pick(id, m = mart, top = true) {
   $$('.stage .it,.stage .aside').forEach(i => dress(i, g));
   $('#hist').innerHTML = histHtml(D, g, mart, j.l);
   $('#race').innerHTML = marts(D, g, mart);
+  $('#worth').innerHTML = worthHtml(D, g, mart, j.l).replace('href="value.html"', `href="${up}value.html"`);
   $('#ai').innerHTML = aiHtml(D, g);
   const was = now; now = was && top ? was : null;
   if (now === null) $('.stage').dataset.k = '';
@@ -152,7 +162,7 @@ function drawQuiz() {
   if (!q) return drawScore(ok);
   wipe('need');
   $('#after').innerHTML = '';
-  $('#quiz').innerHTML = `${steps(ok, i, qs.length)}<p class="what">${friend != null && !i ? `친구는 ${friend}개 맞혔어요. ` : ''}AI ${q.g.ai.m.length}개가 말한 <b>${esc(q.g.n)}</b> <small>${esc(q.g.z)}</small></p><h1 class="big">${won(q.P)}, 사 둘까?</h1><p class="sub">${day(D.days[q.i])} ${martName(D, q.m)}</p>
+  $('#quiz').innerHTML = `${steps(ok, i, qs.length)}<p class="what">${friend != null && !i ? `친구는 ${friend}개 맞혔어요. ` : ''}<a href="https://www.genrank.com/ko-kr/q/${q.g.ai.q[0][0]}">AI ${q.g.ai.m.length}개</a>가 말한 <b>${esc(q.g.n)}</b> <small>${esc(q.g.z)}</small></p><h1 class="big">${won(q.P)}, 사 둘까?</h1><p class="sub">${day(D.days[q.i])} ${martName(D, q.m)}</p>
 <div class="duel">${stage(q.g, 'ask')}</div>
 <div class="choice"><button type="button" class="s" data-say="stock">사 둔다</button><button type="button" class="b" data-say="wait">기다린다</button></div><div id="out"></div>`;
   again($('#quiz'), 'enter');
@@ -233,8 +243,10 @@ async function send(text, url, p) {
 }
 function tell() {
   const v = verdict(g, mart, typed()), j = g.m[mart], m = martName(D, mart), w = word(g, v.kind);
-  const t = j.k === 'flat' ? `${g.n}, ${m}에서는 미리 사 둘 필요 없대요. ${j.n}번 조사하는 동안 할인이 없었어요.` : j.t ? `${g.n}, ${m}에서 ${won(j.t)} 이하일 때 ${word(g, 'stock').includes('많이') ? '많이 사 두래요' : '사면 좋대요'}. 보통은 ${won(j.u)}이에요.` : `${g.n} ${won(v.P)}, ${m}에서는 “${w}”래요.`;
-  send(t, `${site}g/${g.id}.html#m${mi(D, mart)}`, v.kind === 'none' ? null : [v.kind, g.c, `${g.n}, ${m} ${won(v.P)}`, w, brief(v)]);
+  let t = j.k === 'flat' ? `${g.n}, ${m}에서는 미리 사 둘 필요 없대요. ${j.n}번 조사하는 동안 할인이 없었어요.` : j.t ? `${g.n}, ${m}에서 ${won(j.t)} 이하일 때 ${word(g, 'stock').includes('많이') ? '많이 사 두래요' : '사면 좋대요'}. 보통은 ${won(j.u)}이에요.` : `${g.n} ${won(v.P)}, ${m}에서는 “${w}”래요.`;
+  const q = worth(D, g, mart, v.P);
+  if (q) t = `${eun(g.ai.v[0][0])} ${g.ai.line.split('·')[0]} 가성비 좋다는데, ${m} ${won(v.P)}이면 ${q.ok ? `정말 같은 양으로 ${q.of}개 중 가장 싸대요.` : `같은 양으로 ${q.of}개 중 ${q.rank}번째래요. ${won(q.lim)} 아래여야 가장 싸대요.`}`;
+  send(t, `${site}g/${g.id}.html#m${mi(D, mart)}`, v.kind === 'none' ? null : [v.kind, g.c, `${g.n}, ${m} ${won(v.P)}`, w, q ? `AI가 말한 가성비, ${verdictOf(q)}` : brief(v)]);
 }
 
 document.addEventListener('click', e => {
@@ -252,14 +264,14 @@ document.addEventListener('click', e => {
   else if (d.m) { $('#pick').close(); if (page === 'price') pick(g.id, d.m, true); else { mart = d.m; mem.set('mart', mart); page === 'find' ? find() : question(); } }
   else if (d.step) { weeks = Math.min(26, Math.max(1, weeks + +d.step)); show(typed()); $(`[data-step="${d.step}"]`)?.focus(); }
   else if (d.left) { left = Math.min(50, Math.max(0, left + +d.left)); show(typed()); $(`[data-left="${d.left}"]`)?.focus(); }
-  else if ('keep' in d) { const i = at(g); i >= 0 ? note.splice(i, 1) : note.push({ g: g.id, m: mart }); save(); keepText(); again($('.bk'), 'bump'); if (i < 0) again($('.nav .noteN'), 'hop'); }
+  else if ('keep' in d) { const i = at(g); i >= 0 ? note.splice(i, 1) : note.push({ g: g.id, m: mart, p: g.m[mart].l, d: g.m[mart].d }); save(); keepText(); again($('.bk'), 'bump'); if (i < 0) again($('.nav .noteN'), 'hop'); }
   else if (d.say) answerQuiz(d.say, e.clientX || undefined, e.clientY || undefined);
   else if ('next' in d) { quiz.open = false; drawQuiz(); scrollTo(0, 0); }
   else if ('today' in d) { history.replaceState(null, '', location.pathname); openQuiz(today()); scrollTo(0, 0); }
   else if ('dare' in d) { const n = quiz.a.filter((x, k) => x === quiz.qs[k].a).length; send(`마트 가격표 다섯 개, 나는 ${n}개 맞혔어. 사 둘까, 기다릴까?\n${quiz.a.map((x, k) => x === quiz.qs[k].a ? '●' : '○').join('')}`, `${site}quiz.html#d${quiz.date.replaceAll('-', '')}s${n}`, [root.dataset.v, quiz.qs[0].g.c, `${day(quiz.date)} 문제`, `5개 중 ${n}개`, $('.type').textContent]); }
   else if ('tell' in d) tell();
   else if ('send' in d) send(`장보기 목록 ${note.length}개. 물건마다 얼마일 때 많이 사야 하는지 적혀 있어요.`, `${site}list.html#l${code(note)}`);
-  else if ('take' in d) { sent.forEach(x => { if (!note.some(y => y.g === x.g && y.m === x.m)) note.push(x); }); sent = null; $('#head').innerHTML = ''; history.replaceState(null, '', location.pathname); save(); list(); scrollTo(0, 0); }
+  else if ('take' in d) { sent.forEach(x => { if (!note.some(y => y.g === x.g && y.m === x.m)) note.push({ ...x, p: good(x.g).m[x.m].l, d: good(x.g).m[x.m].d }); }); sent = null; $('#head').innerHTML = ''; history.replaceState(null, '', location.pathname); save(); list(); scrollTo(0, 0); }
   else if (b.id === 'name') openGoods();
   else if (b.id === 'mart') openMarts();
 });
@@ -286,6 +298,7 @@ function start() {
   if (page === 'price') { const id = h.match(/^#g(\d+)/)?.[1]; pick(id && good(id) ? id : main.dataset.g, mart, false); showHow(); }
   else if (page === 'find') { find(); watch(); }
   else if (page === 'question') question();
+  else if (page === 'value') return;
   else if (page === 'list') { sent = /^#l/.test(h) ? h.slice(2).split('.').map(x => x.match(/^(\d+)m(\d)$/)).filter(Boolean).map(x => ({ g: x[1], m: D.marts[x[2]]?.[0] })).filter(x => good(x.g, x.m)) : null; if (!sent?.length) sent = null; list(); }
   else { const q = h.match(/^#d(20\d\d)(\d\d)(\d\d)s([0-5])$/), d = q && `${q[1]}-${q[2]}-${q[3]}`, fine = d && !isNaN(Date.parse(d)) && d <= today(); openQuiz(fine ? d : today(), fine ? +q[4] : null); }
 }
@@ -298,3 +311,6 @@ function load() {
 }
 addEventListener('hashchange', () => { if (D && /^#[gld]/.test(location.hash)) start(); });
 load();
+// 한 번 열면 신호가 약한 곳에서도 열린다
+if ('serviceWorker' in navigator) navigator.serviceWorker.register(`${up}sw.js`).catch(() => {});
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); const b = $('#put'); if (!b) return; b.hidden = false; b.onclick = () => { b.hidden = true; e.prompt(); }; });
