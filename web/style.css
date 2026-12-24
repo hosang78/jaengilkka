@@ -36,11 +36,13 @@ header{display:flex;align-items:center;min-height:56px;gap:10px}
 .from{font-size:12px;font-weight:600;text-decoration:none;opacity:.75;white-space:nowrap}
 header .q{margin:0 -10px 0 -8px}
 .picks{display:flex;gap:8px}
-.pill{display:flex;align-items:center;gap:6px;min-height:52px;padding:4px 10px 4px 14px;border-radius:26px;background:#fff;flex:none;max-width:100%;transition:transform .2s var(--pop)}
+.pill{display:flex;align-items:center;gap:6px;min-height:52px;padding:4px 10px 4px 14px;border-radius:14px;background:#fff;flex:none;max-width:100%;transition:transform .2s var(--pop)}
 .pill:active,.go:active,.round:active,.choice button:active{transform:scale(.96)}
 .pill .ic{width:20px;height:20px}
 .pill b{font-weight:800;font-size:15px;line-height:1.25}
-#name{flex:1;min-width:0;padding-left:6px}
+#name{flex:1;min-width:0;padding:4px 6px 4px 8px;gap:6px}
+#mart{padding:4px 8px 4px 12px;gap:4px}
+.paper .pill{background:#F2F4F9}
 #name .pic{width:42px;height:42px;flex:none}
 #name span{flex:1;min-width:0}
 #name b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
