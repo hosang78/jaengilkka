@@ -41,7 +41,15 @@ class Mention(unittest.TestCase):
         goods = [{"goodId": "1", "goodName": "맥심 티오피 마스터 라떼(275ml)", "goodSmlclsCode": "a"}]
         say = lambda t: [{"question": {"slug": "s", "text": "컵커피 추천"}, "week_start": "2026-12-20", "responses": [{"model_id": "m", "response_text": t}]}]  # noqa: E731
         self.assertNotIn("맥심 티오피", derive(say("에티오피아 원두"), goods, {"a": "캔커피"})["lines"])
-        self.assertIn("맥심 티오피", derive(say("맥심 티오피가 좋아요"), goods, {"a": "캔커피"})["lines"])
+        x = derive(say("맥심 티오피가 좋아요"), goods, {"a": "캔커피"})
+        self.assertEqual(x["lines"]["맥심 티오피"]["캔커피"]["m"], ["m"])
+
+    def test_only_same_kind(self):
+        goods = [{"goodId": "1", "goodName": "크리넥스 울트라클린 3겹(30롤)", "goodSmlclsCode": "a"}, {"goodId": "2", "goodName": "크리넥스 안심 키친타월(6롤)", "goodSmlclsCode": "b"}]
+        q = [{"question": {"slug": "s", "text": "도톰한 키친타월 추천"}, "week_start": "2026-12-20", "responses": [{"model_id": "openai/gpt-6-luna", "response_text": "크리넥스 키친타월이 좋아요"}]}]
+        x = derive(q, goods, {"a": "화장지", "b": "키친타월"})
+        self.assertEqual(list(x["lines"]["크리넥스 화장지·티슈"]), ["키친타월"])
+        self.assertEqual(x["ais"], ["ChatGPT"])
 
 
 if __name__ == "__main__":

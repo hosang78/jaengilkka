@@ -70,11 +70,18 @@ test('오늘의 문제는 같은 날이면 같고, 정답은 기록과 맞는다
   }
 });
 
-test('첫 화면: AI가 권한 물건만 세고, 셋을 더하면 전체와 같다', () => {
+test('첫 화면: AI가 말한 물건만 세고, 셋을 더하면 전체와 같다', () => {
   const R = JSON.parse(readFileSync('site/data.json', 'utf8')), t = tally(R);
   assert.equal(t.all, R.goods.filter(g => g.ai).length);
   assert.ok(t.now.every(x => x.g.ai && x.v.kind === 'stock'));
   assert.match(proof(R, R.goods.find(g => g.ai)), /genrank\.com/);
   assert.ok(daily(R, '2026-12-24').every(x => x.g.ai));
-  assert.match(ask(R.goods.find(g => g.ai)), /^AI \d곳이 권한/);
+  assert.match(ask(R.goods.find(g => g.ai)), /^AI \d개가 말한/);
+});
+
+test('반년 넘게 할인이 없으면 기다리라고 하지 않는다', () => {
+  const q = { ...G, m: { 가: { ...G.m['가'], r: 30 } } };
+  assert.equal(verdict(q, '가', 10000).kind, 'need');
+  assert.equal(verdict(q, '가', 5000).kind, 'stock');
+  assert.match(reason(D, q, '가', verdict(q, '가', 10000)), /7개월 전/);
 });

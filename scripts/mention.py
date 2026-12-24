@@ -1,4 +1,8 @@
-"""GenRank 답변 원문에서 '어느 질문에서 AI 몇 곳이 이 제품군을 말했는지'만 뽑는다. 원문은 남기지 않는다."""
+"""GenRank 답변 원문에서 '어느 AI가 어느 질문에서 이 제품군을 말했는지'만 뽑는다. 원문은 남기지 않는다.
+
+그 종류를 물은 질문의 답만 센다. 키친타월을 물은 답에 나온 크리넥스를 화장지에 더하지 않는다.
+이름이 나왔는지만 보고, 좋게 말했는지는 가르지 않는다. 그래서 화면에는 '권한'이 아니라 '말한'이라고 쓴다.
+"""
 import re
 import sys
 from pathlib import Path
@@ -28,6 +32,20 @@ TOPIC = [
 SKIP = r"제로|저당|무가당|저칼로리|디카페인|락토프리|백김치|깍두기|캡슐 세탁|노워시|단백질 과자"
 
 
+# GenRank의 model_id → 화면에 쓰는 이름. 많이 쓰는 순서
+AIS = [("openai/", "ChatGPT"), ("google/", "Gemini"), ("anthropic/", "Claude"), ("naver-ai-overview", "네이버 AI 브리핑"), ("naver-ai-mode", "네이버 AI탭"),
+       ("google-ai-overview", "구글 AI 개요"), ("google-ai-mode", "구글 AI 모드"), ("copilot", "Copilot")]
+
+
+def ai_name(m):
+    return next((n for k, n in AIS if k in m), m.split("/")[-1])
+
+
+def in_order(names):
+    o = [n for _, n in AIS]
+    return sorted(set(names), key=lambda n: (o.index(n) if n in o else 99, n))
+
+
 def clean(t):
     return re.sub(r"https?://[^\s)\]]+", "", t or "")
 
@@ -36,27 +54,28 @@ def derive(results, goods, kinds):
     """results: /questions/results 의 결과 묶음 → 화면에 쓸 만큼만"""
     kind = {g["goodId"]: kinds.get(g["goodSmlclsCode"], "") for g in goods}
     ids = {n: [g["goodId"] for g in goods if any(s in g["goodName"] for s in subs)] for n, _, subs in LINES}
-    lines, qs, answers = {}, [], 0
+    lines, qs, answers, ais = {}, [], 0, set()
     for q in results:
         text, slug = q["question"]["text"], q["question"]["slug"]
-        said = [(a["model_id"], clean(a.get("response_text"))) for a in q["responses"] if a.get("response_text")]
+        said = [(ai_name(a["model_id"]), clean(a.get("response_text"))) for a in q["responses"] if a.get("response_text")]
         answers += len(said)
+        ais |= {m for m, _ in said}
         want = None if re.search(SKIP, text) else next((k for p, k in TOPIC if re.search(p, text)), None)
         items = []
         for name, pat, _ in LINES:
             who = [m for m, t in said if re.search(pat, t)]
             if not who:
                 continue
-            x = lines.setdefault(name, {"a": 0, "m": set(), "q": []})
-            x["a"] += len(who)
-            x["m"] |= set(who)
-            x["q"].append([slug, text, len(who)])
             fit = [i for i in ids[name] if want and re.search(want, kind[i])]
+            for k in sorted({kind[i] for i in fit}):
+                x = lines.setdefault(name, {}).setdefault(k, {"a": 0, "m": [], "q": []})
+                x["a"] += len(who)
+                x["m"] = in_order(x["m"] + who)
+                x["q"].append([slug, text, len(who)])
             if fit:
                 items.append({"line": name, "n": len(who), "g": fit})
         if len(items) >= 2:
             qs.append({"s": slug, "t": text, "c": (q["question"].get("categories") or [q.get("from")])[0], "n": len(said), "i": sorted(items, key=lambda i: -i["n"])})
-    for x in lines.values():
-        x["m"] = len(x["m"])
+    for x in (k for v in lines.values() for k in v.values()):
         x["q"] = sorted(x["q"], key=lambda r: -r[2])[:3]
-    return {"week": max(q["week_start"] for q in results), "nq": len(results), "na": answers, "lines": lines, "qs": qs}
+    return {"week": max(q["week_start"] for q in results), "nq": len(results), "na": answers, "ais": in_order(ais), "lines": lines, "qs": qs}

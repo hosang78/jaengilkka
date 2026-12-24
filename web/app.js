@@ -46,7 +46,7 @@ function roll(a, b, put, ms = 420) {
 }
 const seen = 'IntersectionObserver' in window && !calm ? new IntersectionObserver(a => a.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: .3 }) : null;
 /** 차트와 막대는 보일 때 그려진다 */
-const watch = () => { if (seen) $$('.chart:not(.in),.race:not(.in),.dots:not(.in)').forEach(e => { e.classList.add('ready'); seen.observe(e); }); };
+const watch = () => { if (seen) $$('.chart:not(.in),.race:not(.in)').forEach(e => { e.classList.add('ready'); seen.observe(e); }); };
 
 // ===== 가격표 =====
 function show(P, x, y) {
@@ -88,7 +88,7 @@ function pick(id, m = mart, top = true) {
   $$('.stage .it,.stage .aside').forEach(i => dress(i, g));
   $('#hist').innerHTML = histHtml(D, g, mart, j.l);
   $('#race').innerHTML = marts(D, g, mart);
-  $('#ai').innerHTML = aiHtml(g);
+  $('#ai').innerHTML = aiHtml(D, g);
   const was = now; now = was && top ? was : null;
   if (now === null) $('.stage').dataset.k = '';
   show(j.l); $('#alt').innerHTML = altHtml(D, g, mart, verdict(g, mart, j.l));
@@ -152,7 +152,7 @@ function drawQuiz() {
   if (!q) return drawScore(ok);
   wipe('need');
   $('#after').innerHTML = '';
-  $('#quiz').innerHTML = `${steps(ok, i, qs.length)}<p class="what">${friend != null && !i ? `친구는 ${friend}개 맞혔어요. ` : ''}AI ${q.g.ai.m}곳이 권한 <b>${esc(q.g.n)}</b> <small>${esc(q.g.z)}</small></p><h1 class="big">${won(q.P)}, 사 둘까?</h1><p class="sub">${day(D.days[q.i])} ${martName(D, q.m)}</p>
+  $('#quiz').innerHTML = `${steps(ok, i, qs.length)}<p class="what">${friend != null && !i ? `친구는 ${friend}개 맞혔어요. ` : ''}AI ${q.g.ai.m.length}개가 말한 <b>${esc(q.g.n)}</b> <small>${esc(q.g.z)}</small></p><h1 class="big">${won(q.P)}, 사 둘까?</h1><p class="sub">${day(D.days[q.i])} ${martName(D, q.m)}</p>
 <div class="duel">${stage(q.g, 'ask')}</div>
 <div class="choice"><button type="button" class="s" data-say="stock">사 둔다</button><button type="button" class="b" data-say="wait">기다린다</button></div><div id="out"></div>`;
   again($('#quiz'), 'enter');

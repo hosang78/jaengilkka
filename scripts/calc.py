@@ -80,19 +80,22 @@ def judge(days, h):
             out.update(t=max(pool), e=runs(on), g=max(2, round(weeks / runs(on))))
     if any(on):
         out["o"] = [days.index(d) for d, x in zip(seen, on) if x]
+    if any(sale):  # 마지막으로 내린 뒤 지난 주 수
+        out["r"] = round((date.fromisoformat(seen[-1]) - date.fromisoformat(max(d for d, x in zip(seen, sale) if x))).days / 7)
     out["min"] = min(p)
     return out
 
 
-def mentions(goods):
-    """data/ai.json(제품군별·질문별 언급)을 상품에 잇는다."""
+def mentions(goods, kind):
+    """data/ai.json(제품군과 종류마다 어느 AI가 말했는지)을 상품에 잇는다."""
     A = json.loads((D / "ai.json").read_text())
-    out, before = {}, (A.get("before") or {}).get("a", {})
+    out = {}
     for name, _, subs in LINES:
-        x = A["lines"].get(name)
-        for g in goods if x else []:
-            if any(s in g["goodName"] for s in subs):
-                out[g["goodId"]] = {"line": name, **x, **({"b": before.get(name, 0)} if before else {})}
+        by = A["lines"].get(name, {})
+        for g in goods if by else []:
+            x = by.get(kind.get(g["goodSmlclsCode"], {}).get("codeName", ""))
+            if x and any(s in g["goodName"] for s in subs):
+                out[g["goodId"]] = {"line": name, **x}
     return out, A
 
 
@@ -100,7 +103,7 @@ def build():
     goods = json.loads((D / "goods.json").read_text())
     kind = {a["code"]: a for a in json.loads((D / "std_AL.json").read_text())}
     days, hist = load_prices()
-    ai, A = mentions(goods)
+    ai, A = mentions(goods, kind)
     out = []
     for g in goods:
         i, m = g["goodId"], {}
@@ -119,7 +122,7 @@ def build():
                     "ai": ai.get(i), "m": m})
     have = {g["id"] for g in out}
     qs = [{**q, "i": [[g, i["n"]] for i in q["i"] for g in i["g"] if g in have]} for q in A["qs"]]
-    return {"days": days, "week": A["week"], "nq": A["nq"], "na": A["na"], "marts": MARTS, "goods": out, "qs": [q for q in qs if len(q["i"]) >= 2]}
+    return {"days": days, "week": A["week"], "nq": A["nq"], "na": A["na"], "ais": A["ais"], "marts": MARTS, "goods": out, "qs": [q for q in qs if len(q["i"]) >= 2]}
 
 
 if __name__ == "__main__":

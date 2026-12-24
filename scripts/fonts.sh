@@ -9,7 +9,8 @@ import glob, json, sys
 base = {chr(i) for i in range(32, 127)}
 code = "".join(open(f).read() for f in glob.glob("web/*.js") + ["scripts/build.mjs"])
 data = open("site/data.json").read()
-big = code + "".join(q["t"] for q in json.loads(data)["qs"])
+D = json.loads(data)
+big = code + "".join(q["t"] for q in D["qs"]) + "".join(n for _, n in D["marts"])
 for name, text in (("sign", big), ("body", code + data)):
     open(f"{sys.argv[1]}/{name}", "w").write("".join(sorted({c for c in text if ord(c) > 31} | base)))
 P

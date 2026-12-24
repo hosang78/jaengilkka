@@ -49,13 +49,7 @@ def main():
     goods = json.loads((D / "goods.json").read_text())
     kinds = {a["code"]: a["codeName"] for a in json.loads((D / "std_AL.json").read_text())}
     new = derive(got, goods, kinds)
-    f = D / "ai.json"
-    old = json.loads(f.read_text()) if f.exists() else {}
-    if old.get("week") and old["week"] < new["week"]:
-        new["before"] = {"week": old["week"], "a": {k: v["a"] for k, v in old["lines"].items()}}
-    elif old.get("before"):
-        new["before"] = old["before"]
-    f.write_text(json.dumps(new, ensure_ascii=False, indent=0))
+    (D / "ai.json").write_text(json.dumps(new, ensure_ascii=False, indent=0))
     print(new["week"], "질문", new["nq"], "답", new["na"], "이어진 제품군", len(new["lines"]), "질문 페이지", len(new["qs"]))
 
 
