@@ -1,12 +1,17 @@
 // site/data.json 과 web/ 로 정적 페이지를 만든다. 첫 HTML에 답과 목록이 그대로 들어 있어 스크립트 없이도 읽힌다.
 //   첫 화면, 오늘의 문제, 찾아보기, 장보기 목록, 상품별 g/<번호>.html, 질문별 q/<슬러그>.html, 404, sitemap.xml, robots.txt
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from 'node:fs';
 import { word, brief, ask, proof, goal, tally, dots, plan, altHtml, aiHtml, histHtml, marts, hot, questionHtml, questionList, secretHtml, secrets, sortPicks, reason, verdict, WORD, Q, C, esc, day, martName, won, mi, range, zone } from '../web/core.js';
 import { pic, stage, icon, help, setBase, KIND, PROPS, kind, tint } from '../web/art.js';
 const SITE = process.env.SITE || 'https://hosang78.github.io/jaengilkka/';
 const D = JSON.parse(readFileSync('site/data.json', 'utf8'));
 for (const d of ['site', 'site/g', 'site/q', 'site/img', 'site/img/goods']) mkdirSync(d, { recursive: true });
-for (const f of ['core.js', 'art.js', 'app.js', 'style.css', 'sign.woff2', 'body-r.woff2', 'body-b.woff2', 'body-eb.woff2']) copyFileSync(`web/${f}`, `site/${f}`);
+// 내용이 바뀌면 주소도 바뀌게 해서, 브라우저에 남은 옛 파일과 새 페이지가 섞이지 않게 한다
+const FILES = ['core.js', 'art.js', 'app.js', 'style.css', 'sign.woff2', 'body-r.woff2', 'body-b.woff2', 'body-eb.woff2'];
+const ver = createHash('sha1'); for (const f of [...FILES.map(f => `web/${f}`), 'site/data.json']) ver.update(readFileSync(f));
+const V = ver.digest('hex').slice(0, 8), stamp = t => t.replace(/\b(core\.js|art\.js|app\.js|style\.css|data\.json|[a-z-]+\.woff2)(?=["'`)])/g, `$1?v=${V}`);
+for (const f of FILES) if (f.endsWith('woff2')) copyFileSync(`web/${f}`, `site/${f}`); else writeFileSync(`site/${f}`, stamp(readFileSync(`web/${f}`, 'utf8')));
 for (const k of ['basket_back', 'basket_front', 'icon', ...KIND.map(k => `goods/${k[0]}`), ...PROPS.map(k => `goods/${k}`)]) copyFileSync(`web/img/${k}.webp`, `site/img/${k}.webp`);
 copyFileSync('web/img/icon.png', 'site/icon.png');
 const late = (Date.now() - Date.parse(D.days.at(-1))) / 864e5 > 45;
@@ -17,7 +22,7 @@ const head = ({ up, title, desc, path, og, v }) => `<!doctype html>
 <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="쟁일까, 버틸까">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}">
 <meta property="og:image" content="${SITE}${og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="${{ stock: '#FFD84A', wait: '#A9D6FF' }[v] || '#BDEBD3'}"><link rel="icon" href="${up}icon.png"><link rel="apple-touch-icon" href="${up}icon.png"><link rel="preload" href="${up}sign.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${up}style.css">
+<meta name="theme-color" content="${{ stock: '#FFD84A', wait: '#A9D6FF' }[v] || '#BDEBD3'}"><link rel="icon" href="${up}icon.png"><link rel="apple-touch-icon" href="${up}icon.png"><link rel="preload" href="${up}sign.woff2?v=${V}" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${up}style.css?v=${V}">
 <script>/* 화면 넘김 효과를 못 쓰면 효과만 건너뛴다 */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const v=e.viewTransition;v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p.catch(()=>{}))})</script></head>`;
 const top = (up, k = 'how') => `<header><a class="logo" href="${up}index.html"><img src="${up}img/icon.webp" width="96" height="96" alt="">쟁일까, 버틸까</a><a class="from" href="https://www.genrank.com/ko-kr">출처: GenRank.com</a>${help(k, '이 화면')}</header>`;
 const nav = (up, on) => `<nav class="nav" aria-label="메뉴"><div>${[['index', '가격표'], ['quiz', '문제'], ['find', '찾기'], ['list', '목록']].map(([k, t]) => `<a href="${up}${k}.html"${k === on ? ' aria-current="page"' : ''}><span>${icon(k)}${k === 'list' ? '<b class="noteN"></b>' : ''}</span>${t}</a>`).join('')}</div></nav>`;
@@ -49,7 +54,7 @@ const SHOW = { how: 'tag', dots: 'lens', why: 'tag', slide: 'tag', plan: 'coins'
 const dialogs = up => `<dialog id="help" aria-labelledby="helpT"><div class="grab"><h2 id="helpT"></h2><button type="button" class="q" data-close aria-label="닫기">${icon('x')}</button></div>${Object.entries(HELP).map(([k, [t, h]]) => `<section data-topic="${k}" data-t="${t}" hidden><img class="hp" src="${up}img/goods/${SHOW[k]}.webp" width="300" height="300" alt="" loading="lazy">${h}</section>`).join('')}</dialog>
 <dialog id="pick" aria-labelledby="pickT"><div class="grab"><h2 id="pickT"></h2><button type="button" class="q" data-close aria-label="닫기">${icon('x')}</button></div><div id="pickList"></div></dialog>`;
 const foot = (up, on) => `<footer><p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>, 한국소비자원 ${help('src', '자료와 한계')}</p><p><a href="https://github.com/hosang78/jaengilkka">만든 방법과 코드</a></p></footer></main>${dialogs(up)}${nav(up, on)}
-<script type="module" src="${up}app.js"></script></body></html>`;
+<script type="module" src="${up}app.js?v=${V}"></script></body></html>`;
 const shell = (o, attr, body, on, cls = '') => `${head(o)}
 <body${cls ? ` class="${cls}"` : ''}><main data-up="${o.up}" data-site="${SITE}" ${attr}>${body}${foot(o.up, on)}`;
 
