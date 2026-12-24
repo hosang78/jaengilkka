@@ -14,6 +14,9 @@ const V = ver.digest('hex').slice(0, 8), stamp = t => t.replace(/\b(core\.js|art
 for (const f of FILES) if (f.endsWith('woff2')) copyFileSync(`web/${f}`, `site/${f}`); else writeFileSync(`site/${f}`, stamp(readFileSync(`web/${f}`, 'utf8')));
 for (const k of ['basket_back', 'basket_front', 'icon', ...KIND.map(k => `goods/${k[0]}`), ...PROPS.map(k => `goods/${k}`)]) copyFileSync(`web/img/${k}.webp`, `site/img/${k}.webp`);
 copyFileSync('web/img/icon.png', 'site/icon.png');
+// 마트마다 공개가 늦을 수 있다. 다른 마트보다 뒤처진 곳은 언제 값인지 밝힌다
+const lag = Object.entries(Object.groupBy(D.marts.map(([k, n]) => [n, D.goods.reduce((a, g) => g.m[k]?.d > a ? g.m[k].d : a, '')]).filter(x => x[1] && x[1] < D.days.at(-1)), x => x[1]))
+  .map(([d, a]) => `${a.map(x => x[0]).join(', ')}: ${day(d)} 조사까지 나왔어요.`).join(' ');
 const late = (Date.now() - Date.parse(D.days.at(-1))) / 864e5 > 45;
 
 const head = ({ up, title, desc, path, og, v }) => `<!doctype html>
@@ -41,7 +44,7 @@ const HELP = {
   wait: ['기다릴 물건', '<p>큰 글씨가 지금 값, 아래가 지난 14개월 동안 실제로 있었던 할인 값이에요. 다음 할인 날짜는 정해져 있지 않아요.</p>'],
   same: ['아무 때나 살 물건', '<p>값이 거의 안 변했거나 할인이 드물었어요. 필요할 때 하나씩 사면 돼요.</p>'],
   chart: ['가격이 지나온 길', '<p>빨간 점선이 지금 넣은 값이에요. 그 아래 노란 골짜기는 지금보다 쌌던 때예요.</p><p>차트를 손가락으로 훑으면 날짜마다 값이 나와요. 조사는 약 2주에 한 번이에요.</p>'],
-  marts: ['마트별 가격', '<p>같은 물건을 마지막으로 조사한 값이에요. 누르면 그 마트로 다시 답해요.</p>'],
+  marts: ['마트별 가격', `<p>같은 물건을 마지막으로 조사한 값이에요. 누르면 그 마트로 다시 답해요.</p>${lag ? `<p>${lag}</p>` : ''}`],
   alt: ['급할 때 대신 살 것', '<p>같은 종류이면서 같은 양으로 따졌을 때 더 싼 물건이에요. AI가 많이 말한 것부터 보여 줘요.</p>'],
   ai: ['어떤 AI에게 물었나요', `<p>GenRank가 매주 AI ${D.ais.length}개에 같은 질문을 하고 답을 모아요. ${D.ais.join(', ')}예요.</p><p>체크한 AI의 답에 이 이름이 나왔어요. 좋게 말했는지까지는 가르지 않았으니, 질문을 눌러 GenRank에서 답을 직접 보세요.</p>`],
   quiz: ['문제는 이렇게 풀어요', '<p>AI가 말한 물건의 실제 마트 가격으로 만든 다섯 문제예요. 날마다 바뀌고, 같은 날이면 누구에게나 같아요.</p><p>그 뒤 두 달 안에 12% 넘게 싸졌으면 기다린 쪽이, 줄곧 8% 넘게 비쌌으면 사 둔 쪽이 맞아요.</p>'],
@@ -52,7 +55,7 @@ const HELP = {
   still: ['값이 그대로인 물건', '<p>지난 14개월 동안 조사한 마트 모두에서 값이 한 번도 안 바뀌었어요. 할인을 기다릴 까닭이 없어요.</p>'],
   list: ['목록 쓰는 법', '<p>마트에서 진열대 가격표를 노란 값과 견줘 보세요. 그보다 싸면 넉넉히 사고, 비싸면 다음에 사요.</p><p>목록은 이 휴대폰에만 저장돼요.</p>'],
   onestop: ['한 곳에서 다 살 때', '<p>하나씩 산 값을 더했어요. 목록의 물건이 모두 조사된 마트만 견줘요.</p>'],
-  src: ['자료와 한계', `<p><a href="https://www.genrank.com/ko-kr">GenRank.com</a> AI 답: ${day(D.week)} 주 측정, 질문 ${D.nq}개와 답 ${D.na}편. 매주 새로 받아요.</p><p><a href="https://www.data.go.kr/data/15083256/fileData.do">한국소비자원 생필품 가격 정보</a>: ${day(D.days[0])}부터 ${day(D.days.at(-1))}까지 ${D.days.length}번 조사.</p><p>조사한 지점들의 가운데 값이라 지점과 날짜에 따라 달라요. 카드 할인과 1+1 행사는 대부분 빠져 있어요. 그 무렵 보통 값보다 8% 넘게 싸면 내린 것으로 봐요.</p>`],
+  src: ['자료와 한계', `<p><a href="https://www.genrank.com/ko-kr">GenRank.com</a> AI 답: ${day(D.week)} 주 측정, 질문 ${D.nq}개와 답 ${D.na}편. 매주 새로 받아요.</p><p><a href="https://www.data.go.kr/data/15083256/fileData.do">한국소비자원 생필품 가격 정보</a>: ${day(D.days[0])}부터 ${day(D.days.at(-1))}까지 ${D.days.length}번 조사.${lag ? ` ${lag}` : ''}</p><p>조사한 지점들의 가운데 값이라 지점과 날짜에 따라 달라요. 카드 할인과 1+1 행사는 대부분 빠져 있어요. 그 무렵 보통 값보다 8% 넘게 싸면 내린 것으로 봐요.</p>`],
 };
 const SHOW = { how: 'tag', worth: 'coins', value: 'lens', three: 'lens', wait: 'coins', same: 'piggy', why: 'tag', slide: 'tag', plan: 'coins', chart: 'lens', marts: 'shelf', alt: 'shelf', ai: 'lens', quiz: 'calendar', find: 'lens', depart: 'shelf', half: 'coins', gap: 'coins', still: 'piggy', list: 'note', onestop: 'shelf', src: 'lens' };
 const dialogs = up => `<dialog id="help" aria-labelledby="helpT"><div class="grab"><h2 id="helpT"></h2><button type="button" class="q" data-close aria-label="닫기">${icon('x')}</button></div>${Object.entries(HELP).map(([k, [t, h]]) => `<section data-topic="${k}" data-t="${t}" hidden><img class="hp" src="${up}img/goods/${SHOW[k]}.webp" width="300" height="300" alt="" loading="lazy">${h}</section>`).join('')}</dialog>
@@ -93,8 +96,11 @@ ${near.length ? `<section class="sec"><h2>비슷한 질문</h2><ul class="asks">
 const ogs = [], urls = ['', 'quiz.html', 'find.html'];
 // 첫 화면: AI가 가성비라고 했는데 지금 값으로는 아니고, 되풀이되는 할인 값이면 맞는 물건. 할인 때와 차이가 가장 큰 것을 고른다
 const T = tally(D);
-const [first, fm] = D.goods.filter(g => g.ai).flatMap(g => Object.keys(g.m).map(m => [g, m, verdict(g, m, g.m[m].l)]))
-  .filter(([g, m, v]) => v.kind === 'wait' && v.why === 'full' && v.j.e >= 4 && v.j.r <= 10 && worth(D, g, m, v.P)?.ok === false && worth(D, g, m, v.j.t).ok).sort((x, y) => y[2].gap - x[2].gap)[0] || D.goods.filter(g => g.ai).map(g => [g, Object.keys(g.m)[0]])[0];
+const AT = D.goods.filter(g => g.ai).flatMap(g => Object.keys(g.m).map(m => [g, m, verdict(g, m, g.m[m].l)]));
+// 1) 지금 값으로는 AI 말이 틀리고 할인 때 맞는 것 2) 지금 할인이라 맞지만 보통 값이면 틀리는 것
+const [first, fm] = AT.filter(([g, m, v]) => v.kind === 'wait' && v.why === 'full' && v.j.e >= 4 && v.j.r <= 10 && worth(D, g, m, v.P)?.ok === false && worth(D, g, m, v.j.t).ok).sort((x, y) => y[2].gap - x[2].gap)[0]
+  || AT.filter(([g, m, v]) => v.kind === 'stock' && v.j.e >= 4 && worth(D, g, m, v.P)?.ok && worth(D, g, m, v.j.u).ok === false).sort((x, y) => (y[2].j.u - y[2].P) - (x[2].j.u - x[2].P))[0]
+  || D.goods.filter(g => g.ai).map(g => [g, Object.keys(g.m)[0]])[0];
 const A = audit(D);
 setBase('');
 const extra = `<section class="sec wide" id="tally"><h2><span>AI가 말한 물건 ${T.all}개,<br>지금 사도 될까?</span>${help('three', '세 가지 답')}</h2>${three(D, 'find.html')}</section>`;

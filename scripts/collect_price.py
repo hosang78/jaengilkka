@@ -2,10 +2,12 @@
 
   DATA_GO_KR_KEY=... python3 scripts/collect_price.py --dates 2
 조사일은 2주에 한 번 금요일이고 약 일주일 뒤 공개된다. 최근 조사일부터 아직 없는 날을 받는다.
+마트 하나가 통째로 늦게 공개되기도 해서, 덜 나온 날은 두 달 동안 다시 물어보고 나오면 새로 받는다.
 한 줄: 상품,판매점,가격,할인(Y/N/빈칸),1+1(Y/N/빈칸),할인시작,할인끝
 키는 환경 변수로만 읽고, 오류가 나도 주소를 찍지 않는다.
 """
 import argparse
+import collections
 import csv
 import gzip
 import http.client
@@ -28,6 +30,7 @@ DATA = ROOT / "data"
 PRICE = DATA / "price"
 BASE = "https://apis.data.go.kr/B551919/ProductPriceInfoService/"
 KST = timezone(timedelta(hours=9))
+MARTS = ("이마트", "롯데슈퍼", "GS더프레시", "농협", "현대백화점")
 ANCHOR = "238"  # 거의 모든 조사일에 있는 상품(진라면 순한맛 5개입). 조사일인지 알아보는 데 쓴다
 
 
@@ -103,6 +106,27 @@ def survey_days(first):
     return sorted((k for k, v in known.items() if v and k >= first.isoformat()), reverse=True)
 
 
+def gaps(day, chain):
+    """지난 조사들보다 지점이 절반도 안 되는 마트. 공개가 덜 된 것이다."""
+    def count(d):
+        seen = {r[1] for r in csv.reader(gzip.open(PRICE / f"{d}.csv.gz", "rt"))}
+        return collections.Counter(chain[s] for s in seen if chain.get(s))
+    past = [count(d) for d in sorted(p.name[:10] for p in PRICE.glob("*.csv.gz")) if d < day][-4:]
+    now = count(day)
+    return [m for m in MARTS if past and now[m] < max(c[m] for c in past) / 2]
+
+
+def refill(day, chain):
+    """덜 공개됐던 마트가 이제 나왔는지 상품 하나로 물어본다."""
+    miss = gaps(day, chain)
+    if not miss:
+        return False
+    r = call("getProductPriceInfoSvc", goodInspectDay=day.replace("-", ""), goodId=ANCHOR)
+    now = collections.Counter(chain.get(x.get("entpId")) for x in r)
+    print(f"{day}: 덜 나온 마트 {miss}, 지금 {[now[m] for m in miss]}곳", flush=True)
+    return any(now[m] >= 3 for m in miss)
+
+
 def one_day(day, ids):
     """상품별로 받는다. 중간에 멈추면 받은 만큼 data/partial 에 두고 다음에 이어 받는다."""
     part = DATA / "partial" / f"{day}.json.gz"
@@ -132,6 +156,11 @@ def one_day(day, ids):
     rows = [[g, *r] for g in got for r in got[g]]
     if len(rows) < 20000:
         raise RuntimeError(f"{day}: {len(rows)}줄뿐이라 저장하지 않습니다")
+    old = PRICE / f"{day}.csv.gz"
+    if old.exists() and len(rows) <= sum(1 for _ in gzip.open(old, "rt")):
+        part.unlink(missing_ok=True)
+        print(f"{day}: 늘어난 값이 없어 그대로 둡니다", flush=True)
+        return
     b = io.StringIO()
     csv.writer(b, lineterminator="\n").writerows(sorted(rows, key=lambda r: (int(r[0]), int(r[1]))))
     write(PRICE / f"{day}.csv.gz", gzip.compress(b.getvalue().encode(), 9, mtime=0))
@@ -143,7 +172,14 @@ def main(n, first):
     if not (DATA / "goods.json").exists():
         base_lists()
     ids = [g["goodId"] for g in json.loads((DATA / "goods.json").read_text())]
-    todo = [d for d in survey_days(first) if not (PRICE / f"{d}.csv.gz").exists()]
+    chain = {}
+    for s in json.loads((DATA / "stores.json").read_text()):
+        name = s["entpName"].replace(" ", "")
+        chain[s["entpId"]] = next((m for m in MARTS if m in name), None)
+    days = survey_days(first)
+    todo = [d for d in days if not (PRICE / f"{d}.csv.gz").exists()]
+    old = (datetime.now(KST).date() - timedelta(60)).isoformat()
+    todo += [d for d in days if d not in todo and d > old and refill(d, chain)]
     print("남은 조사일", len(todo), flush=True)
     for d in todo[:n]:
         one_day(d, ids)

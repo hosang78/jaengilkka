@@ -1,9 +1,12 @@
+import gzip
 import sys
+import tempfile
 import unittest
 from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import collect_price as cp  # noqa: E402
 from calc import judge  # noqa: E402
 from mention import derive  # noqa: E402
 
@@ -62,6 +65,22 @@ class Mention(unittest.TestCase):
         # 가성비는 다른 물건이고 아이시스는 무난하다는 말이다
         self.assertFalse(v("가성비만 보면 노브랜드, 무난한 것을 원하면 아이시스 추천해요.", "아이시스", "생수", "가성비 좋은 생수 뭐 있어?"))
         self.assertFalse(v("크리넥스는 가성비가 떨어진다는 결과가 있었습니다.", "크리넥스 화장지·티슈", "화장지", "가성비 좋은 화장지 브랜드 뭐야?"))
+
+
+class Gaps(unittest.TestCase):
+    def test_late_mart(self):
+        """마트 하나가 덜 공개된 조사일만 다시 받을 대상으로 본다"""
+        chain = {str(i): "이마트" if i < 10 else "GS더프레시" for i in range(20)}
+        old = cp.PRICE
+        with tempfile.TemporaryDirectory() as d:
+            cp.PRICE = Path(d)
+            for day, n in (("2026-01-02", 20), ("2026-01-16", 11), ("2026-01-30", 19)):
+                with gzip.open(cp.PRICE / f"{day}.csv.gz", "wt") as f:
+                    f.writelines(f"1,{i},100,,,,\n" for i in range(n))
+            try:
+                self.assertEqual([cp.gaps(x, chain) for x in ("2026-01-02", "2026-01-16", "2026-01-30")], [[], ["GS더프레시"], []])
+            finally:
+                cp.PRICE = old
 
 
 if __name__ == "__main__":

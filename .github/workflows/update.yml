@@ -28,7 +28,7 @@ jobs:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: |
           timeout 10m python3 scripts/collect_genrank.py || echo "::warning::GenRank 자료를 받지 못해 지난 자료를 씁니다"
-          timeout 32m python3 scripts/collect_price.py --dates 1 || echo "::warning::가격 자료를 받지 못해 지난 자료를 씁니다"
+          timeout 32m python3 scripts/collect_price.py --dates 2 || echo "::warning::가격 자료를 받지 못해 지난 자료를 씁니다"
       - name: 계산하고 페이지 만들기
         run: |
           python3 scripts/calc.py

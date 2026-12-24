@@ -111,7 +111,7 @@ function pick(id, m = mart, top = true) {
 }
 /** 처음 온 사람에게 손잡이를 한 번 밀어 보인다. 만지면 바로 멈춘다 */
 function showHow() {
-  const j = g.m[mart], a = j.l, b = j.t || Math.round(j.u * .9 / 10) * 10;
+  const j = g.m[mart], a = j.l, b = j.t && a <= j.t ? j.u : j.t || Math.round(j.u * .9 / 10) * 10; // 이미 할인 중이면 보통 값으로 올려 보인다
   if (calm || mem.get('how') || a === b) return;
   mem.set('how', 1);
   const rail = $('.rail'), t0 = performance.now() + 900, st = +slide.step;

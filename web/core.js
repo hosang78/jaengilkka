@@ -232,7 +232,7 @@ export function auditList(D, to) {
   const { a } = audit(D), part = x => { const n = x.at.filter(y => y.w.ok).length; return !n ? 0 : n < x.at.length ? 2 : 1; }; // 마트마다 답이 갈리는 것부터
   return `<ul class="aud">${[...a].sort((x, y) => part(y) - part(x) || y.g.ai.v.length - x.g.ai.v.length).map(({ g, at }) => `<li><a href="${to(g, (at.find(x => x.w.ok) || at[0]).m)}">${pic(g)}<span><b>${esc(g.n)}</b><small>${esc(g.z)}</small></span></a><p class="src">${g.ai.v.map(v => `<a href="${Q(v[2])}">${esc(v[0])}</a>`).join('')}</p><p>${at.map(x => `<a class="${x.w.ok ? 'on' : ''}" href="${to(g, x.m)}">${icon(x.w.ok ? 'ok' : 'x')}${martName(D, x.m).replace('하나로마트', '')}</a>`).join('')}</p></li>`).join('')}</ul>`;
 }
-export const limText = w => w.ok ? `같은 양이면 ${w.of}개 중 <b>가장 싸요</b>` : `<b>${won(w.lim)}</b> 아래여야 가장 싸요`;
+export const limText = w => w.ok ? `${w.of}개 중 <b>가장 싸요</b>. ${won(w.lim)} 넘으면 아니에요` : `<b>${won(w.lim)}</b> 아래여야 가장 싸요`;
 const stepper = (k, x, l) => `<span class="step"><button type="button" data-${k}="-1" aria-label="${l} 줄이기">${icon('minus')}</button><output>${x}</output><button type="button" data-${k}="1" aria-label="${l} 늘리기">${icon('plus')}</button></span>`;
 /** 몇 개 사 둘까. 많이 살 때만 나온다 */
 export function plan(g, v, weeks, left) {
@@ -255,8 +255,10 @@ export function histHtml(D, g, mart, P) {
 }
 /** 같은 물건의 마트별 값. 마지막 조사 값이 싼 순서 */
 export function marts(D, g, mart) {
-  const a = D.marts.filter(([k]) => g.m[k]).map(([k, n]) => ({ k, n, p: g.m[k].l })).sort((x, y) => x.p - y.p);
-  return a.length < 2 ? '' : `<section class="sec"><h2>${a[0].k === mart ? '여기가 가장 싸요' : `${a[0].n}가 더 싸요`.replace(/(점)가/, '$1이')}${help('marts', '마트별 가격')}</h2>${race(a, x => `button type="button" data-m="${x.k}"${x.k === mart ? ' aria-current="true"' : ''}`)}</section>`;
+  const a = D.marts.filter(([k]) => g.m[k]).map(([k, n]) => ({ k, n, p: g.m[k].l })).sort((x, y) => x.p - y.p || (y.k === mart) - (x.k === mart));
+  // 값이 같은 마트가 있으면 어느 한 곳이 더 싸다고 하지 않는다
+  const tie = a.filter(x => x.p === a[0]?.p).length;
+  return a.length < 2 ? '' : `<section class="sec"><h2>${tie === a.length ? '어느 마트나 값이 같아요' : a[0].k === mart ? tie > 1 ? '여기도 가장 싸요' : '여기가 가장 싸요' : `${a[0].n}가 더 싸요`.replace(/(점)가/, '$1이')}${help('marts', '마트별 가격')}</h2>${race(a, x => `button type="button" data-m="${x.k}"${x.k === mart ? ' aria-current="true"' : ''}`)}</section>`;
 }
 /** 가로 막대. 길이는 0원부터 잰다 */
 const race = (a, tag) => { const hi = Math.max(...a.map(x => x.p)), lo = Math.min(...a.map(x => x.p)); return `<ul class="race">${a.map(x => `<li><${tag(x)}><b>${x.n}</b><span class="bar${x.p === lo ? ' best' : ''}" style="--w:${(x.p / hi * 100).toFixed(1)}%"></span><strong>${won(x.p)}</strong></${tag(x).split(' ')[0]}></li>`).join('')}</ul>`; };
