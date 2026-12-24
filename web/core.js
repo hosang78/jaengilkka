@@ -229,7 +229,7 @@ ${r.n > 5 ? `<p class="rec">${r.n}번 조사하는 동안 ${r.yes ? `<b>${r.yes}
 }
 /** 물건마다 마트별로 AI의 말이 맞는지 */
 export function auditList(D, to) {
-  const { a } = audit(D), part = x => x.at.filter(y => y.w.ok).length / x.at.length;
+  const { a } = audit(D), part = x => { const n = x.at.filter(y => y.w.ok).length; return !n ? 0 : n < x.at.length ? 2 : 1; }; // 마트마다 답이 갈리는 것부터
   return `<ul class="aud">${[...a].sort((x, y) => part(y) - part(x) || y.g.ai.v.length - x.g.ai.v.length).map(({ g, at }) => `<li><a href="${to(g, (at.find(x => x.w.ok) || at[0]).m)}">${pic(g)}<span><b>${esc(g.n)}</b><small>${esc(g.z)}</small></span></a><p class="src">${g.ai.v.map(v => `<a href="${Q(v[2])}">${esc(v[0])}</a>`).join('')}</p><p>${at.map(x => `<a class="${x.w.ok ? 'on' : ''}" href="${to(g, x.m)}">${icon(x.w.ok ? 'ok' : 'x')}${martName(D, x.m).replace('하나로마트', '')}</a>`).join('')}</p></li>`).join('')}</ul>`;
 }
 export const limText = w => w.ok ? `같은 양이면 ${w.of}개 중 <b>가장 싸요</b>` : `<b>${won(w.lim)}</b> 아래여야 가장 싸요`;

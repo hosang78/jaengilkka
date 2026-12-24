@@ -213,7 +213,7 @@ header .q{margin:0 -10px 0 -8px}
 .ban{display:flex;align-items:center;gap:12px;min-height:76px;padding:10px 12px;border-radius:14px;background:#BDEBD3;text-decoration:none}.ban .pic{width:54px;height:54px}.ban span{flex:1}.ban b{display:block;font-weight:800;font-size:16px}.ban small{font-size:14px;font-weight:600}.ban .ic{width:18px;height:18px}
 .aud li{padding:14px 0;border-bottom:1px solid var(--line)}.aud li>a{display:flex;align-items:center;gap:12px;text-decoration:none;min-height:52px}.aud .pic{width:52px;height:52px;flex:none}.aud b{display:block;font-weight:800;font-size:16px;line-height:1.35}.aud small{font-size:13px;color:var(--soft);font-weight:600}
 .aud p{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px}.aud .src{padding:0 0 0 64px;gap:0 12px}.aud .src a{padding:0;background:none;text-decoration:underline;text-underline-offset:3px;min-height:32px;font-size:13px}
-.aud p:not(.src) a{display:inline-flex;align-items:center;gap:3px;min-height:44px;padding:0 11px;border-radius:8px;background:#F2F4F9;color:#5E6980;font-size:14px;font-weight:700;text-decoration:none}.aud p .on{background:var(--yel);color:var(--ink)}.aud p .ic{width:15px;height:15px}
+.aud p:not(.src) a{display:inline-flex;align-items:center;gap:3px;min-height:44px;padding:0 11px;border-radius:8px;background:#F2F4F9;color:#5E6980;font-size:14px;font-weight:700;text-decoration:none}.aud p:not(.src) .on{background:var(--yel);color:var(--ink)}.aud p .ic{width:15px;height:15px}
 /* AI가 말한 물건을 세 가지 답으로 */
 .three{display:grid;gap:10px;padding-top:14px}
 .three a{display:flex;align-items:center;gap:10px;min-height:76px;padding:8px 10px 8px 12px;border-radius:14px;text-decoration:none;transition:transform .2s var(--pop)}
