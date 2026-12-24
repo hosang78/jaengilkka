@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: pip install --quiet fonttools brotli pillow
       - name: 새 자료 받기
@@ -39,11 +39,16 @@ jobs:
           python3 test/test_calc.py
       - name: 바뀐 자료 저장
         if: github.event_name != 'push'
+        continue-on-error: true # 저장을 못 해도 사이트는 새로 연다
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
-          git diff --cached --quiet || { git commit -qm "자료 갱신"; git pull -q --rebase; git push -q; }
+          git diff --cached --quiet && exit 0
+          git commit -qm "자료 갱신"
+          git checkout -q -- . # 글꼴처럼 만들면서 바뀐 파일이 남아 있으면 pull이 멈춘다
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
       - uses: actions/upload-pages-artifact@v3
         if: github.event.repository.private == false
         with: { path: site }
