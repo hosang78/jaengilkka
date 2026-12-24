@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mention import derive  # noqa: E402
+from mention import derive, week_of  # noqa: E402
 
 D = Path(__file__).resolve().parent.parent / "data"
 API = "https://www.genrank.com/api/v2"
@@ -50,6 +50,10 @@ def main():
     kinds = {a["code"]: a["codeName"] for a in json.loads((D / "std_AL.json").read_text())}
     new = derive(got, goods, kinds)
     (D / "ai.json").write_text(json.dumps(new, ensure_ascii=False, indent=0))
+    # 주마다 누가 무엇을 말했는지 따로 남겨 지난주와 견준다
+    (D / "asks.json").write_text(json.dumps({q["question"]["slug"]: q["question"]["text"] for q in got}, ensure_ascii=False, indent=0))
+    (D / "weeks").mkdir(exist_ok=True)
+    (D / "weeks" / f"{new['week']}.json").write_text(json.dumps(week_of([q for q in got if q["week_start"] == new["week"]], goods, kinds), ensure_ascii=False, separators=(",", ":")))
     print(new["week"], "질문", new["nq"], "답", new["na"], "이어진 제품군", len(new["lines"]), "질문 페이지", len(new["qs"]))
 
 

@@ -58,6 +58,9 @@ OTHER = {"핫식스": r"킹|제로", "하기스": r"보송|베베|네이처|맥�
          "서울우유": r"버터|요거트|요구르트|순수무가당|위탁|가공유", "순창 장류": r"해표", "빅토리아 탄산수": r"과일맛|청포도", "종가 김치": r"노리면"}
 
 
+SALE_WORD = r"할인|행사|세일|특가|타임딜|1\+1|2\+1"
+
+
 # "가성비만 보면 가, 무난한 것은 나"에서 가성비가 좋다고 한 것은 가뿐이다
 IF = r"가성비[가-힣]{0,2} ?(?:보면|생각하면|따지면|고려하면|중시한다면|중시하면)"
 
@@ -135,12 +138,15 @@ def derive(results, goods, kinds):
     """results: /questions/results 의 결과 묶음 → 화면에 쓸 만큼만"""
     kind = {g["goodId"]: kinds.get(g["goodSmlclsCode"], "") for g in goods}
     ids = {n: [g["goodId"] for g in goods if any(s in g["goodName"] for s in subs)] for n, _, subs in LINES}
-    lines, qs, answers, ais = {}, [], 0, set()
+    lines, qs, answers, ais, tip = {}, [], 0, set(), [0, 0]
     for q in results:
         text, slug = q["question"]["text"], q["question"]["slug"]
         said = [(ai_name(a["model_id"]), clean(a.get("response_text"))) for a in q["responses"] if a.get("response_text")]
         answers += len(said)
         ais |= {m for m, _ in said}
+        # 물건 이름을 말한 답과, 그 가운데 할인 이야기가 한마디라도 든 답
+        named = [t for _, t in said if any(re.search(p, t) for _, p, _ in LINES)]
+        tip = [tip[0] + len(named), tip[1] + sum(bool(re.search(SALE_WORD, t)) for t in named)]
         want = None if re.search(SKIP, text) else next((k for p, k in TOPIC if re.search(p, text)), None)
         items = []
         for name, pat, _ in LINES:
@@ -167,7 +173,7 @@ def derive(results, goods, kinds):
         if "v" in x:
             x["v"] = [[ai, *x["v"][ai]] for ai in in_order(x["v"])]
         x["q"] = sorted(x["q"], key=lambda r: -r[2])[:3]
-    return {"week": max(q["week_start"] for q in results), "nq": len(results), "na": answers, "ais": in_order(ais), "lines": lines, "qs": qs}
+    return {"week": max(q["week_start"] for q in results), "nq": len(results), "na": answers, "ais": in_order(ais), "tip": tip, "lines": lines, "qs": qs}
 
 
 def fits(text, name, ids, kind):
@@ -187,6 +193,8 @@ def week_of(results, goods, kinds):
     out = {}
     for q in results:
         text, said = q["question"]["text"], {}
+        if re.search(SKIP, text) or not any(re.search(p, text) for p, _ in TOPIC):
+            continue
         for a in q.get("responses") or []:
             if a.get("response_text") and ai_name(a["model_id"]) in no:
                 said[no[ai_name(a["model_id"])]] = clean(a["response_text"])

@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from lines import LINES  # noqa: E402
-from mention import same  # noqa: E402
+from mention import AIS, fits, same  # noqa: E402
 
 D = ROOT / "data"
 MARTS = [("이마트", "이마트"), ("롯데슈퍼", "롯데슈퍼"), ("GS더프레시", "GS더프레시"), ("농협", "농협하나로마트"), ("현대백화점", "현대백화점")]
@@ -107,7 +107,7 @@ def judge(days, h):
 def back_test(days, hist):
     """앞날을 모르는 채로 "기다려 보세요"라고 답했다고 치고, 그 뒤 네 번 조사(약 두 달) 안에 할인 값까지 내렸는지 센다.
 
-    기준(평균 15주에 한 번보다 잦은 할인, 반년 안에 할인)은 web/core.js 의 OFTEN, QUIET 과 같다.
+    두 달은 61일로 자른다. 기준(평균 15주에 한 번보다 잦은 할인, 반년 안에 할인)은 web/core.js 의 OFTEN, QUIET 과 같다.
     """
     n = ok = 0
     for h in hist.values():
@@ -117,7 +117,8 @@ def back_test(days, hist):
             j = judge(seen[:k + 1], dict(zip(seen[:k + 1], p)))
             if j and "t" in j and j["g"] <= 15 and j["r"] <= 26 and SALE * j["u"] < p[k] < 1.05 * j["u"]:
                 n += 1
-                ok += min(p[k + 1:k + 5]) <= j["t"] * 1.02
+                soon = [p[i] for i in range(k + 1, k + 5) if i < len(p) and (date.fromisoformat(seen[i]) - date.fromisoformat(seen[k])).days <= 61]
+                ok += bool(soon) and min(soon) <= j["t"] * 1.02
     return {"n": n, "ok": ok}
 
 
@@ -138,11 +139,51 @@ def mentions(goods, kind):
     return out, A
 
 
+def said_by_week(goods, kind):
+    """주마다 어느 AI가 이 제품군을 말했는지. 지난주와는 두 주 모두 답이 있는 질문과 AI끼리만 견준다."""
+    text = json.loads((D / "asks.json").read_text())
+    W = {f.stem: json.loads(f.read_text()) for f in sorted((D / "weeks").glob("*.json"))}
+    top = max((len(w) for w in W.values()), default=0)
+    W = {k: w for k, w in W.items() if sum(bool(x["on"]) for x in w.values()) >= .8 * top}
+    weeks = sorted(W)[-9:]
+    # 중간에 빠진 주가 있으면 그 앞은 쓰지 않는다
+    while any((date.fromisoformat(b) - date.fromisoformat(a)).days != 7 for a, b in zip(weeks, weeks[1:])):
+        weeks = weeks[1:]
+    names = {g["goodId"]: kind.get(g["goodSmlclsCode"], {}).get("codeName", "") for g in goods}
+    ids = {n: [g["goodId"] for g in goods if any(s in g["goodName"] for s in subs)] for n, _, subs in LINES}
+    out, change = {}, {"new": [], "gone": []}
+    for line in ids:
+        ask = {s: {names[i] for i in fits(t, line, ids, names)} for s, t in text.items()}
+        for k in sorted({names[i] for i in ids[line]}):
+            mine = [s for s in ask if k in ask[s]]
+            if not mine:
+                continue
+            row = []
+            for w in weeks:
+                on = [s for s in mine if W[w].get(s, {}).get("on")]
+                row.append(sum(1 << i for i in {i for s in on for i in W[w][s]["say"].get(line, [])}) if on else -1)
+            x = {"w": row}
+            if len(weeks) > 1 and any(row[-2:]):
+                a, b, now, was = W[weeks[-2]], W[weeks[-1]], set(), set()
+                for s in mine:
+                    both = set(a.get(s, {}).get("on", [])) & set(b.get(s, {}).get("on", []))
+                    was |= both & set(a[s]["say"].get(line, []) if s in a else [])
+                    now |= both & set(b[s]["say"].get(line, []) if s in b else [])
+                x["up"], x["dn"] = sorted(now - was), sorted(was - now)
+                if now and not was:
+                    change["new"].append([line, k])
+                if was and not now and not row[-1]:
+                    change["gone"].append([line, k, len(was)])
+            out[line, k] = x
+    return weeks, out, change
+
+
 def build():
     goods = json.loads((D / "goods.json").read_text())
     kind = {a["code"]: a for a in json.loads((D / "std_AL.json").read_text())}
     days, hist = load_prices()
     ai, A = mentions(goods, kind)
+    weeks, by, change = said_by_week(goods, kind)
     out = []
     for g in goods:
         i, m = g["goodId"], {}
@@ -158,10 +199,16 @@ def build():
         out.append({"id": i, "n": re.sub(r"\s*\(([^)]*)\)$", "", g["goodName"]), "z": (re.search(r"\(([^()]*(?:\([^)]*\))?[^()]*)\)$", g["goodName"]) or [0, ""])[1],
                     "c": k.get("codeName", ""), "h": top.get("codeName", ""),
                     "q": float(g.get("goodTotalCnt") or 0), "b": float(g.get("goodBaseCnt") or 0), "v": g.get("goodUnitDivCode", ""),
-                    "ai": ai.get(i), "m": m})
+                    "ai": {**ai[i], **by.get((ai[i]["line"], k.get("codeName", "")), {})} if i in ai else None, "m": m})
     have = {g["id"] for g in out}
     qs = [{**q, "i": [[g, i["n"]] for i in q["i"] for g in i["g"] if g in have]} for q in A["qs"]]
-    return {"days": days, "week": A["week"], "nq": A["nq"], "na": A["na"], "ais": A["ais"], "marts": MARTS, "bt": back_test(days, hist), "goods": out, "qs": [q for q in qs if len(q["i"]) >= 2]}
+    # 말이 바뀐 제품군마다 파는 마트가 많은 상품 하나를 대표로 보인다
+    def one(line, k):
+        subs = next(s for n, _, s in LINES if n == line)
+        a = [g for g in out if g["c"] == k and any(s in g["n"] for s in subs)]
+        return max(a, key=lambda g: len(g["m"]))["id"] if a else None
+    moved = {t: [[i, *x[2:]] for x in change[t] if (i := one(*x[:2]))] for t in change}
+    return {"weeks": weeks, "names": [n for _, n in AIS[:6]], "moved": moved, "tip": A.get("tip"), "days": days, "week": A["week"], "nq": A["nq"], "na": A["na"], "ais": A["ais"], "marts": MARTS, "bt": back_test(days, hist), "goods": out, "qs": [q for q in qs if len(q["i"]) >= 2]}
 
 
 if __name__ == "__main__":

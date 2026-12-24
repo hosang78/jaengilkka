@@ -10,6 +10,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  issues: write
 concurrency:
   group: update
 jobs:
@@ -49,6 +50,14 @@ jobs:
           git checkout -q -- . # 글꼴처럼 만들면서 바뀐 파일이 남아 있으면 pull이 멈춘다
           for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
           exit 1
+      # 자료가 오래 멈춰 있거나 만들다 실패하면 이슈를 하나 연다. GitHub이 저장소 주인에게 메일로 알린다. 다시 되면 닫는다
+      - name: 자료가 멈췄으면 알리기
+        if: always() && github.event_name != 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OK: ${{ job.status }}
+        run: python3 scripts/alarm.py
       - uses: actions/upload-pages-artifact@v3
         if: github.event.repository.private == false
         with: { path: site }

@@ -388,3 +388,44 @@ dialog{margin:auto;border-radius:32px;max-height:80dvh}
 .nav a{min-height:54px}.nav span{height:28px}
 footer{padding-bottom:40px}}
 @media(prefers-reduced-motion:reduce){*,::after,::before{animation:none!important;transition:none!important}}
+
+/* 꾹 눌러 버티기 */
+.hold{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;isolation:isolate}
+.hold i{position:absolute;inset:0;background:var(--red);transform-origin:0 50%;transform:scaleX(calc(var(--p,0%)/100%));z-index:-1;transition:transform .28s linear}
+@supports not (transform:scaleX(calc(50%/100%))){.hold i{transform:none;inset:0 auto 0 0;width:var(--p,0%)}}
+[data-hold] .bk{animation:shiver .16s linear infinite alternate}
+@keyframes shiver{from{translate:-1.5px 0}to{translate:1.5px .5px}}
+[data-hold] .price{pointer-events:none}
+.price[data-to=dn]{color:#12704A}.price[data-to=up]{color:#D13327}
+[data-hold] :is(.deal,.sub .q){visibility:hidden}
+.by button{min-height:32px;padding:4px 12px;margin-top:4px;border-radius:15px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;position:relative}.by button::after{content:"";position:absolute;inset:-6px 0}
+.two3{padding-top:8px}.two3 .soft{text-align:center;padding:0 8px}.soft[aria-pressed=true]{background:var(--mint)}
+.soft .ic{display:inline-block;vertical-align:-6px}
+/* AI가 말한 주와 그때 값 */
+.two2{font-weight:600;padding-top:6px;text-wrap:pretty}.two2 b{font-weight:800}
+.wks{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:0 3px;margin-top:14px;padding:12px 10px 8px;background:var(--fill);border-radius:20px}
+.wks li{display:flex;flex-direction:column;align-items:center;min-width:0}
+.lamps{display:grid;grid-template-columns:repeat(2,9px);gap:3px}.lamps i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #A9B3C6}.lamps .on{background:var(--red);box-shadow:none}
+.col{position:relative;width:100%;height:112px;margin-top:8px}
+.col::before{content:"";position:absolute;inset:auto 0 0;height:calc(var(--h)*.8);border-radius:5px 5px 0 0;background:#B9C3D4}.col.low::before{background:var(--yel)}
+.col em{position:absolute;left:50%;bottom:calc(var(--h)*.8 + 2px);transform:translateX(-50%);font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.wks small{font-size:12px;font-weight:600;color:var(--soft);padding-top:4px;white-space:nowrap;letter-spacing:-.03em}
+.diff{font-size:15px;font-weight:600;padding-top:12px}.diff b{font-weight:800}.diff a{font-weight:700;display:inline-block;padding:6px 0}
+/* 친구와 견주기 */
+.duo{padding-bottom:12px}.slips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slip{background:var(--fill);padding:10px 8px 16px;text-align:center;font-weight:700;--z:7px;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/calc(2*var(--z)) 51% repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - var(--z)) no-repeat}
+.slip small,.slip b,.slip em{display:block;font-size:13px;line-height:1.4}.slip small,.slip em{color:var(--soft);font-style:normal}.slip strong{display:block;font:400 25px/1.2 Sign,sans-serif}
+[data-win=fr] .fr,[data-win=me] .me{background:var(--yel)}[data-win=fr] .fr :is(small,em),[data-win=me] .me :is(small,em){color:var(--ink)}
+.duoT{font:400 20px/1.3 Sign,sans-serif;padding-top:8px}.duoT b{font-weight:400;color:var(--red)}.duoT:empty{display:none}
+.shops{font-size:14px;font-weight:600;color:var(--soft);padding-top:8px}.shops a{display:inline-block;padding:10px 6px;color:var(--ink);font-weight:700}
+.lim small{display:block;font-size:13px;color:var(--soft);font-weight:600}.save small{display:block;font-size:14px;font-weight:600;color:var(--soft)}
+.tf:empty{display:none}
+.stage.glad .lid{transform:translateY(-104%)!important}.stage.glad .mouth path{opacity:0}.stage.glad .m-stock{opacity:1}
+.seeking .paper .sec:not(:has(#seek)),.seeking #moved{display:none}
+#old{font-size:14px;font-weight:600}
+.deal{flex-wrap:wrap}.deal output{flex-basis:100%;margin-top:-4px}
+[data-held] .front .stage{width:min(70%,258px)}
+[data-duo] .front .stage{width:min(46%,170px)}
+.cal .soft{text-align:center}
+.wkey{display:flex;gap:14px;font-size:13px;font-weight:700;color:var(--soft);padding-top:12px}.wkey span{display:inline-flex;align-items:center;gap:5px}.wkey i{width:10px;height:10px;border-radius:50%;background:var(--red)}.wkey .v{border-radius:3px;height:14px;background:#B9C3D4}.wkey .lo{background:var(--yel)}
+.wkey+.wks{margin-top:8px}
