@@ -110,9 +110,9 @@ ${near.length ? `<section class="sec"><h2>비슷한 질문</h2><ul class="asks">
 const ogs = [], urls = ['', 'quiz.html', 'find.html'];
 const T = tally(D), H = holdAll(D);
 const AT = D.goods.filter(g => g.ai?.v).flatMap(g => Object.keys(g.m).map(m => ({ g, m, v: verdict(g, m, g.m[m].l), w: worth(D, g, m, g.m[m].l) }))).filter(x => x.w);
-// 첫 화면: AI가 말했고, 지금은 기다리거나 다른 마트로 갈 값이며, 버티니 싸졌던 때를 AI 답이 있는 주에서 보여 줄 수 있는 물건. 여러 AI가 말하고 값이 크게 움직인 것부터
+// 첫 화면: AI가 말했고, 지금은 기다리거나 다른 마트로 갈 값이며, 최근 9주 안에 버티니 싸졌던 때가 있는 물건. 여러 AI가 말하고 값이 크게 움직인 것부터
 const show1 = D.goods.filter(g => g.ai).flatMap(g => Object.keys(g.m).map(m => { const j = g.m[m], v = verdict(g, m, j.l), h = hold(D, g, m, j.l); return { g, m, v, h, r: h.at?.win ? 1 - j.p[h.at.win] / j.l : 0 }; }))
-  .filter(x => x.r && x.v.j.d === D.days.at(-1) && /^(wait|go)$/.test(x.v.kind) && x.v.why !== 'over' && x.h.ok === x.h.n && D.days[x.h.at.i] >= (D.weeks[1] ? D.weeks[0] : ''));
+  .filter(x => x.r && x.v.j.d === D.days.at(-1) && /^(wait|go)$/.test(x.v.kind) && x.v.why !== 'over' && x.h.ok === x.h.n && Date.parse(D.days.at(-1)) - Date.parse(D.days[x.h.at.i]) < 9 * 6048e5);
 const { g: first, m: fm } = show1.sort((x, y) => y.g.ai.m.length - x.g.ai.m.length || y.r - x.r)[0]
   || AT.filter(x => x.w.ok && worth(D, x.g, x.m, x.v.j.u)?.lv === 'more')[0] || AT[0] || { g: D.goods.find(g => g.ai), m: Object.keys(D.goods.find(g => g.ai).m)[0] };
 setBase('');

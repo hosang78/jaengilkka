@@ -1,6 +1,8 @@
 name: 지난 주 AI 답 받기
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "40 0 * * *" # 하루 한도가 새로 생긴 뒤, 빠진 주가 있을 때만 이어 받는다
   push:
     branches: [main]
     paths: ["scripts/collect_past.py", ".github/workflows/past.yml"]

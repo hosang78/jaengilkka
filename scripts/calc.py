@@ -149,6 +149,8 @@ def said_by_week(goods, kind):
     # 중간에 빠진 주가 있으면 그 앞은 쓰지 않는다
     while any((date.fromisoformat(b) - date.fromisoformat(a)).days != 7 for a, b in zip(weeks, weeks[1:])):
         weeks = weeks[1:]
+    # 이번 주에 잰 AI끼리만 견준다. 예전에는 AI가 여덟이던 주도 있다
+    now_ai = {i for x in W[weeks[-1]].values() for i in x["on"]} if weeks else set()
     names = {g["goodId"]: kind.get(g["goodSmlclsCode"], {}).get("codeName", "") for g in goods}
     ids = {n: [g["goodId"] for g in goods if any(s in g["goodName"] for s in subs)] for n, _, subs in LINES}
     out, change = {}, {"new": [], "gone": []}
@@ -161,12 +163,12 @@ def said_by_week(goods, kind):
             row = []
             for w in weeks:
                 on = [s for s in mine if W[w].get(s, {}).get("on")]
-                row.append(sum(1 << i for i in {i for s in on for i in W[w][s]["say"].get(line, [])}) if on else -1)
+                row.append(sum(1 << i for i in {i for s in on for i in W[w][s]["say"].get(line, [])} & now_ai) if on else -1)
             x = {"w": row}
             if len(weeks) > 1 and any(row[-2:]):
                 a, b, now, was = W[weeks[-2]], W[weeks[-1]], set(), set()
                 for s in mine:
-                    both = set(a.get(s, {}).get("on", [])) & set(b.get(s, {}).get("on", []))
+                    both = set(a.get(s, {}).get("on", [])) & set(b.get(s, {}).get("on", [])) & now_ai
                     was |= both & set(a[s]["say"].get(line, []) if s in a else [])
                     now |= both & set(b[s]["say"].get(line, []) if s in b else [])
                 x["up"], x["dn"] = sorted(now - was), sorted(was - now)
@@ -208,7 +210,7 @@ def build():
         a = [g for g in out if g["c"] == k and any(s in g["n"] for s in subs)]
         return max(a, key=lambda g: len(g["m"]))["id"] if a else None
     moved = {t: [[i, *x[2:]] for x in change[t] if (i := one(*x[:2]))] for t in change}
-    return {"weeks": weeks, "names": [n for _, n in AIS[:6]], "moved": moved, "tip": A.get("tip"), "days": days, "week": A["week"], "nq": A["nq"], "na": A["na"], "ais": A["ais"], "marts": MARTS, "bt": back_test(days, hist), "goods": out, "qs": [q for q in qs if len(q["i"]) >= 2]}
+    return {"weeks": weeks, "names": [n for _, n in AIS], "moved": moved, "tip": A.get("tip"), "days": days, "week": A["week"], "nq": A["nq"], "na": A["na"], "ais": A["ais"], "marts": MARTS, "bt": back_test(days, hist), "goods": out, "qs": [q for q in qs if len(q["i"]) >= 2]}
 
 
 if __name__ == "__main__":
