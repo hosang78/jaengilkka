@@ -1,4 +1,4 @@
-import { word, brief, plan, altHtml, aiHtml, histHtml, chart, chartY, lowText, marts, hot, questionHtml, questionList, daily, martName, won, noteRow, oneStop, kinds, names, verdict, reason, mi, esc, day, range, zone, gUrl, qUrl } from './core.js';
+import { word, brief, ask, proof, goal, plan, altHtml, aiHtml, histHtml, chart, chartY, lowText, marts, questionHtml, questionList, daily, martName, won, noteRow, oneStop, kinds, names, verdict, reason, mi, esc, day, range, zone, gUrl, qUrl } from './core.js';
 import { stage, picUrl, setBase, pic, dress, icon, kind, KIND, help } from './art.js';
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s), root = document.documentElement, main = $('main'), { up, site, page } = main.dataset;
 // 저장이 막힌 브라우저에서도 화면은 그대로 쓸 수 있다
@@ -46,7 +46,7 @@ function roll(a, b, put, ms = 420) {
 }
 const seen = 'IntersectionObserver' in window && !calm ? new IntersectionObserver(a => a.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: .3 }) : null;
 /** 차트와 막대는 보일 때 그려진다 */
-const watch = () => { if (seen) $$('.chart:not(.in),.race:not(.in)').forEach(e => { e.classList.add('ready'); seen.observe(e); }); };
+const watch = () => { if (seen) $$('.chart:not(.in),.race:not(.in),.dots:not(.in)').forEach(e => { e.classList.add('ready'); seen.observe(e); }); };
 
 // ===== 가격표 =====
 function show(P, x, y) {
@@ -84,6 +84,7 @@ function pick(id, m = mart, top = true) {
   Object.assign(slide, r); $('.rail').style.setProperty('--z', zone(j) + '%');
   $('#name').innerHTML = `${pic(g)}<span><b>${esc(g.n)}</b><small>${esc(g.z)}</small></span>${icon('down')}`;
   $('#mart b').textContent = martName(D, mart);
+  $('#ask').innerHTML = ask(g); $('#by').innerHTML = proof(D, g); $('#goal').textContent = goal(j);
   $$('.stage .it,.stage .aside').forEach(i => dress(i, g));
   $('#hist').innerHTML = histHtml(D, g, mart, j.l);
   $('#race').innerHTML = marts(D, g, mart);
@@ -151,7 +152,7 @@ function drawQuiz() {
   if (!q) return drawScore(ok);
   wipe('need');
   $('#after').innerHTML = '';
-  $('#quiz').innerHTML = `${steps(ok, i, qs.length)}<p class="what">${friend != null && !i ? `친구는 ${friend}개 맞혔어요. ` : ''}<b>${esc(q.g.n)}</b> <small>${esc(q.g.z)}</small></p><h1 class="big">${won(q.P)}, 사 둘까?</h1><p class="sub">${day(D.days[q.i])} ${martName(D, q.m)}</p>
+  $('#quiz').innerHTML = `${steps(ok, i, qs.length)}<p class="what">${friend != null && !i ? `친구는 ${friend}개 맞혔어요. ` : ''}AI ${q.g.ai.m}곳이 권한 <b>${esc(q.g.n)}</b> <small>${esc(q.g.z)}</small></p><h1 class="big">${won(q.P)}, 사 둘까?</h1><p class="sub">${day(D.days[q.i])} ${martName(D, q.m)}</p>
 <div class="duel">${stage(q.g, 'ask')}</div>
 <div class="choice"><button type="button" class="s" data-say="stock">사 둔다</button><button type="button" class="b" data-say="wait">기다린다</button></div><div id="out"></div>`;
   again($('#quiz'), 'enter');
@@ -187,7 +188,7 @@ function drawScore(ok) {
 }
 
 // ===== 찾기, 질문, 목록 =====
-function find() { $('#mart b').textContent = martName(D, mart); $('#hot').innerHTML = hot(D, mart, to); $('#qs').innerHTML = questionList(D, mart, x => qUrl(D, up, x, mart)); }
+function find() { $('#mart b').textContent = martName(D, mart); $('#qs').innerHTML = questionList(D, mart, x => qUrl(D, up, x, mart)); }
 function question() { $('#mart b').textContent = martName(D, mart); $('#picks').innerHTML = questionHtml(D, D.qs.find(x => x.s === main.dataset.q), mart, to); }
 const code = a => a.map(x => `${x.g}m${mi(D, x.m)}`).join('.');
 function list() {

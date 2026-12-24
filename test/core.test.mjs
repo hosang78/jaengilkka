@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { verdict, reason, brief, word, sortPicks, questionHtml, plan, noteRow, esc, daily, chart, lowText, oneStop, WORD } from '../web/core.js';
+import { verdict, reason, brief, word, sortPicks, questionHtml, plan, noteRow, esc, daily, chart, lowText, oneStop, WORD, tally, proof, ask } from '../web/core.js';
 import { KIND, PROPS } from '../web/art.js';
 const days = Array.from({ length: 16 }, (_, i) => new Date(Date.UTC(2026, 0, 2 + i * 14)).toISOString().slice(0, 10));
 const j = (k, o) => ({ u: 10000, l: 10000, d: days[15], n: 16, w: 30, min: 5000, p: days.map(() => 10000), k, ...o });
@@ -68,4 +68,13 @@ test('오늘의 문제는 같은 날이면 같고, 정답은 기록과 맞는다
       assert.ok(x.a === 'wait' ? Math.min(...f) <= P * .88 : Math.min(...f) >= P * 1.08);
     }
   }
+});
+
+test('첫 화면: AI가 권한 물건만 세고, 셋을 더하면 전체와 같다', () => {
+  const R = JSON.parse(readFileSync('site/data.json', 'utf8')), t = tally(R);
+  assert.equal(t.all, R.goods.filter(g => g.ai).length);
+  assert.ok(t.now.every(x => x.g.ai && x.v.kind === 'stock'));
+  assert.match(proof(R, R.goods.find(g => g.ai)), /genrank\.com/);
+  assert.ok(daily(R, '2026-12-24').every(x => x.g.ai));
+  assert.match(ask(R.goods.find(g => g.ai)), /^AI \d곳이 권한/);
 });
