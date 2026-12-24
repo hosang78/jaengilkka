@@ -142,7 +142,7 @@ header .q{margin:0 -10px 0 -8px}
 .sec{padding-top:38px}
 .sec h2{font:400 24px/1.3 Sign,sans-serif;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}
 .sec h2 .q{margin-left:-4px}
-.n,.lows b{font:inherit;color:var(--red)}
+.n{font:inherit;color:var(--red)}
 .n{font-size:1.36em;margin-right:4px}
 .sec h2 .n:only-of-type{line-height:1}
 .save{font-weight:800;font-size:17px}
@@ -222,15 +222,6 @@ header .q{margin:0 -10px 0 -8px}
 .aud p{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px}.aud .src{padding:0 0 0 64px;gap:0 12px}.aud .src a{padding:0;background:none;text-decoration:underline;text-underline-offset:3px;min-height:32px;font-size:13px}
 .aud p:not(.src) a{display:inline-flex;align-items:center;gap:3px;min-height:44px;padding:0 11px;border-radius:8px;background:#F2F4F9;color:#5E6980;font-size:14px;font-weight:700;text-decoration:none}.aud p:not(.src) .on{background:var(--yel);color:var(--ink)}.aud p:not(.src) .mid{background:#DCE3EE;color:var(--ink)}.aud p .ic{width:15px;height:15px}
 /* AI가 말한 물건을 세 가지 답으로 */
-.three{display:grid;gap:10px;padding-top:14px}
-.three a{display:flex;align-items:center;gap:10px;min-height:76px;padding:8px 10px 8px 12px;border-radius:14px;text-decoration:none;transition:transform .2s var(--pop)}
-.three a:active{transform:scale(.98)}
-.three .stock{background:#FFD84A}.three .wait{background:#A9D6FF}.three .need{background:#BDEBD3}
-.trio{display:flex;flex:none}.trio img{width:46px;height:46px;object-fit:contain}.trio img+img{margin-left:-18px}
-.three .tx{flex:1;min-width:0}.three b{display:block;font-weight:800;font-size:16px;line-height:1.3}.three small{display:block;font-size:13px;line-height:1.35;font-weight:600}
-.three strong{font-family:Sign;font-size:22px;font-weight:400;flex:none}.three .ic{width:18px;height:18px;margin-left:-6px;flex:none}
-@media(max-width:374px){.trio img{width:38px;height:38px}.trio img:nth-child(3){display:none}}
-@media(min-width:900px){.three{grid-template-columns:repeat(3,1fr)}.trio img{width:38px;height:38px}.three b{white-space:nowrap}}
 /* 어떤 AI가 말했나 */
 .who{display:flex;flex-wrap:wrap;gap:6px 8px;padding:12px 0 4px}
 .who li{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:700;line-height:20px;padding:5px 10px;border-radius:8px;color:#5E6980;background:#F2F4F9}
@@ -429,3 +420,19 @@ footer{padding-bottom:40px}}
 .cal .soft{text-align:center}
 .wkey{display:flex;gap:14px;font-size:13px;font-weight:700;color:var(--soft);padding-top:12px}.wkey span{display:inline-flex;align-items:center;gap:5px}.wkey i{width:10px;height:10px;border-radius:50%;background:var(--red)}.wkey .v{border-radius:3px;height:14px;background:#B9C3D4}.wkey .lo{background:var(--yel)}
 .wkey+.wks{margin-top:8px}
+/* 이번 주 한 장 */
+.sheet1{display:grid;gap:10px;padding-top:14px}
+.sheet1 section{border-radius:20px;padding:4px 8px 12px}.sheet1 .stock{background:#FFD84A}.sheet1 .wait{background:#A9D6FF}.sheet1 .need{background:#BDEBD3}
+.sheet1 h3{margin:0;padding:0}.sheet1 h3 a{display:flex;align-items:center;gap:4px;min-height:48px;padding:0 6px;font:400 21px/1.2 Sign,sans-serif;text-decoration:none}.sheet1 h3 b{margin-left:auto;font-weight:400;white-space:nowrap}.sheet1 h3 .ic{width:18px;height:18px;flex:none}
+.sheet1 ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.sheet1 li a{display:block;text-align:center;text-decoration:none;padding:0 2px}
+.sheet1 .pic{width:72px;height:72px;object-fit:contain;margin:0 auto;transition:transform .3s var(--pop)}.sheet1 li a:is(:hover,:active) .pic{transform:translateY(-5px) rotate(-4deg)}
+.sheet1 li strong{display:block;font:400 19px/1.3 Sign,sans-serif}
+.sheet1 li b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.3;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.sheet1 li :is(small,em){display:block;font-style:normal;font-size:13px;line-height:1.35;font-weight:600}
+#tally .soft{text-align:center}
+.pay{font-size:14px;font-weight:700;padding-top:4px}
+.no .lamps{opacity:.3}
+.sheet button:disabled{opacity:.38;cursor:default}
+@media(min-width:900px){.sheet1{grid-template-columns:repeat(3,1fr)}.cols #tally{order:-4}[data-picked] .cols #tally{order:0}[data-duo] .front{align-items:start}[data-duo] .sheet{margin-top:76px}}
+@media(max-width:374px){.sheet1 h3 a{font-size:18px}}
