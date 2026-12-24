@@ -62,6 +62,37 @@ OTHER = {"핫식스": r"킹|제로", "하기스": r"보송|베베|네이처|맥�
 IF = r"가성비[가-힣]{0,2} ?(?:보면|생각하면|따지면|고려하면|중시한다면|중시하면)"
 
 
+# AI가 콕 집어 말한 맛·종류. 조사 상품 이름에 없으면 다른 제품으로 본다. 새로 보이면 여기에 더한다
+VARIANT = r"리밸런싱|화이트피치|클린앤리프레시|덴탈 ?화이트|미백|플레인|레몬|매운맛|순한맛|저지방|무지방|제로|실내건조|초고농축|센서티브|센스티브|뷰티 ?너리싱|딥 ?모이스처"
+UNIT = {"kg": ("G", 1000), "g": ("G", 1), "L": ("ML", 1000), "l": ("ML", 1000), "리터": ("ML", 1000), "mL": ("ML", 1), "ml": ("ML", 1), "ML": ("ML", 1), "롤": ("LO", 1)}
+
+
+def spec(s, name):
+    """이름 바로 뒤에서 AI가 집어 말한 용량, 맛, 묶음. 견주려면 조사 상품과 같아야 한다"""
+    m = re.search(name, s)
+    tail = re.split(r",\s|\.\s|[·;/]|와 |과 (?=[가-힣])", s[m.end():m.end() + 34])[0] if m else ""
+    x = {}
+    size = [[UNIT[u][0], float(n) * UNIT[u][1]] for n, u in re.findall(r"(\d+(?:\.\d+)?) ?(kg|mL|ml|ML|리터|L|롤|g)(?![a-zA-Z당])", tail)]
+    if size:
+        x["s"] = size
+    if v := [re.sub(" ", "", w) for w in re.findall(VARIANT, tail)]:
+        x["v"] = v
+    if re.search(r"\d종|세트|묶음|박스", tail):
+        x["b"] = 1
+    return x
+
+
+def same(x, g):
+    """AI가 말한 것이 이 조사 상품과 같은 제품인지"""
+    name, unit, q = g["goodName"].replace(" ", ""), g.get("goodUnitDivCode", ""), float(g.get("goodTotalCnt") or 0)
+    # "매운맛"은 그 라면의 설명일 때가 많아, 상품이 순한맛일 때만 다른 제품으로 본다(반대도 같다)
+    other = {"매운맛": "순한맛", "순한맛": "매운맛"}
+    if x.get("b") or any(other.get(v, "") in name if v in other else v not in name for v in x.get("v", [])):
+        return False
+    wet = lambda u: "w" if u in ("G", "ML") else u  # noqa: E731
+    return all(wet(u) != wet(unit) or abs(n - q) <= .15 * q for u, n in x.get("s", []))
+
+
 def quote(t, name, at):
     """화면에 옮길 짧은 한마디. 이름과 가성비라는 말이 함께 보이게 자른다"""
     t = re.sub(r"\[\d+\]|\[강조 표시 (시작|끝)\]|[*#`_]+|➡️", "", t)
@@ -95,8 +126,8 @@ def claims(said, name, pat):
                     continue
                 x = quote(s, pat, CHEAP)
                 good = lambda q: (bool(re.search(pat, q)), "…" not in q, -len(q))  # noqa: E731
-                if ai not in out or good(x) > good(out[ai]):
-                    out[ai] = x
+                if ai not in out or good(x) > good(out[ai][0]):
+                    out[ai] = [x, spec(s, pat)]
     return out
 
 
@@ -122,12 +153,12 @@ def derive(results, goods, kinds):
                 x["a"] += len(who)
                 x["m"] = in_order(x["m"] + who)
                 x["q"].append([slug, text, len(who)])
-                for ai, t in claims(said, name, pat).items():
+                for ai, (t, sp) in claims(said, name, pat).items():
                     if re.search(r"액체", t) and "가루" in k:
                         continue
                     old = x.setdefault("v", {}).get(ai)
                     if not old or ("가성비" in text and "가성비" not in old[2]) or ("…" in old[0] and "…" not in t):
-                        x["v"][ai] = [t, slug, text]
+                        x["v"][ai] = [t, slug, text, sp]
             if fit:
                 items.append({"line": name, "n": len(who), "g": fit})
         if len(items) >= 2:

@@ -43,14 +43,14 @@ BACK, FRONT = (Image.open(ROOT / f"web/img/basket_{n}.png").convert("RGBA").resi
 FACE = {}
 
 
-def scene(k, kind, hue):
-    """장바구니. 많이 살 때는 다섯 개, 하나만 살 때는 한 개, 기다릴 때는 빈 바구니"""
-    if (k, kind, hue) in FACE:
-        return FACE[k, kind, hue]
+def scene(k, kind, hue, n):
+    """장바구니. 사면 좋은 개수만큼 담고, 기다리거나 다른 마트로 갈 때는 비운다"""
+    if (k, kind, hue, n) in FACE:
+        return FACE[k, kind, hue, n]
     S = Image.new("RGBA", (620, 480), (0, 0, 0, 0))
     it, y0 = goods(kind, hue, 144), 40
     S.alpha_composite(BACK, (0, y0))
-    for x, y, r in {"stock": ((.35, .47, -3), (.2, .53, 11), (.51, .53, -11), (.25, .64, 5), (.45, .64, -6)), "need": ((.35, .51, -3),)}.get(k, ()):
+    for x, y, r in ((.35, .47, -3), (.2, .53, 11), (.51, .53, -11), (.25, .64, 5), (.45, .64, -6))[:0 if k == "wait" else n]:
         S.alpha_composite(it.rotate(r, Image.BICUBIC), (round(x * BW), y0 + round(y * BH) - 144))
     S.alpha_composite(FRONT, (0, y0))
     d = ImageDraw.Draw(S)
@@ -67,7 +67,7 @@ def scene(k, kind, hue):
         d.chord((214, m - 24, 266, m + 22), 0, 180, fill="#6E0E10")
     else:
         d.arc((219, m - 18, 261, m + 14), 20, 160, fill="#6E0E10", width=6)
-    FACE[k, kind, hue] = S
+    FACE[k, kind, hue, n] = S
     return S
 
 
@@ -86,7 +86,7 @@ def draw(o, path):
         y += s * 1.14
     d.text((64, y + 22), o["c"], INK, F[lines(d, o["c"], 44, 540, 1)[0]])
     d.text((64, 548), "쟁일까, 버틸까", INK, F[40])
-    who = scene(o["k"], o.get("i", "packet"), o.get("h", 0))
+    who = scene(o["k"], o.get("i", "packet"), o.get("h", 0), o.get("n", 5 if o["k"] == "stock" else 1))
     im.paste(who, (600 if o["k"] == "wait" else 640, 92), who)
     im.quantize(96).save(path)
 

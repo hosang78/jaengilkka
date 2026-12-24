@@ -27,7 +27,7 @@ export const pic = (g, cls = 'pic') => `<img class="${cls}" src="${file(g)}" wid
 export const dress = (i, g) => { i.src = file(g); i.style.filter = tint(g) ? `hue-rotate(${tint(g)}deg)` : ''; };
 
 /** 장바구니. 뒷벽과 앞벽 사이로 물건이 떨어진다. 몇 개가 담기는지는 답(data-k)에 따라 CSS가 정한다 */
-export const stage = (g, k) => `<div class="stage" data-k="${k}" aria-hidden="true"><svg class="rays" viewBox="-50 -50 100 100">${Array.from({ length: 16 }, (_, i) => `<path d="M0-${i % 2 ? 36 : 40}V-49" transform="rotate(${i * 22.5})"/>`).join('')}</svg>
+export const stage = (g, k, n = 0) => `<div class="stage" data-k="${k}"${n ? ` data-n="${n}"` : ''} aria-hidden="true"><svg class="rays" viewBox="-50 -50 100 100">${Array.from({ length: 16 }, (_, i) => `<path d="M0-${i % 2 ? 36 : 40}V-49" transform="rotate(${i * 22.5})"/>`).join('')}</svg>
 <div class="bk"><img src="${picUrl('basket_back')}" width="900" height="769" alt="" draggable="false">${[1, 2, 3, 4, 5].map(i => pic(g, `it i${i}`)).join('')}<img class="fr" src="${picUrl('basket_front')}" width="900" height="769" alt="" draggable="false">
 <i class="eye l"><i class="pu"></i><i class="lid"></i></i><i class="eye r"><i class="pu"></i><i class="lid"></i></i>
 <svg class="mouth" viewBox="0 0 60 30"><path class="m-stock" d="M12 5q18 24 36 0z"/><path class="m-need" d="M18 9q12 11 24 0"/><path class="m-wait" d="M17 13q6-6 13 0t13 0"/></svg></div>${pic(g, 'aside')}</div>`;

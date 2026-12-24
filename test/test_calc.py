@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import collect_price as cp  # noqa: E402
 from calc import judge  # noqa: E402
-from mention import derive  # noqa: E402
+from mention import derive, same, spec  # noqa: E402
 
 DAYS = [(date(2025, 10, 3) + timedelta(14 * i)).isoformat() for i in range(28)]
 
@@ -28,11 +28,24 @@ class Judge(unittest.TestCase):
         r = j(p)
         self.assertEqual((r["k"], r["t"], r["e"], r["u"]), ("sale", 5900, 2, 11900))
 
-    def test_target_is_a_real_price(self):
-        p = [27900, 18900] * 6 + [18900] * 16
-        r = j(p)
-        self.assertTrue("t" not in r or r["t"] in p)
-        self.assertEqual(r["k"], "settled")
+    def test_risen_price_is_not_a_sale(self):
+        """평가에서 지적받은 실제 기록. 오르기 전의 값을 할인으로 세지 않는다"""
+        trevi = [990] * 5 + [1800, 990, 950, 950, 950, 950, 990, 990, 990, 990, 950, 950, 950, 950] + [990] * 6 + [1800, 1800, 990]
+        r = j(trevi)
+        self.assertEqual(r["u"], 990)
+        self.assertNotIn("t", r)
+        rice = [1500] * 6 + [1850, 1850] + [1500] * 12 + [1850, 2100] + [1780] * 6
+        r = j(rice)
+        self.assertEqual(r["u"], 1780)
+        self.assertNotIn("t", r)
+        bleach = [6800] * 19 + [7500] * 8 + [6750]
+        self.assertNotIn("t", j(bleach))
+        milk = [3800] + [4180] * 20 + [3380] + [4180] * 6
+        self.assertNotIn("t", j(milk))
+
+    def test_long_low_price_becomes_usual(self):
+        r = j([14900] * 14 + [7450] * 14)
+        self.assertEqual((r["u"], r["k"]), (7450, "settled"))
 
     def test_too_little(self):
         self.assertIsNone(j([1000] * 10 + [0] * 18))
@@ -65,6 +78,19 @@ class Mention(unittest.TestCase):
         # 가성비는 다른 물건이고 아이시스는 무난하다는 말이다
         self.assertFalse(v("가성비만 보면 노브랜드, 무난한 것을 원하면 아이시스 추천해요.", "아이시스", "생수", "가성비 좋은 생수 뭐 있어?"))
         self.assertFalse(v("크리넥스는 가성비가 떨어진다는 결과가 있었습니다.", "크리넥스 화장지·티슈", "화장지", "가성비 좋은 화장지 브랜드 뭐야?"))
+
+
+class Same(unittest.TestCase):
+    def test_other_product(self):
+        """AI가 말한 것과 다른 용량, 맛, 묶음이면 따지지 않는다"""
+        g = lambda n, q, u: {"goodName": n, "goodTotalCnt": q, "goodUnitDivCode": u}  # noqa: E731
+        ask = lambda s, name, x: same(spec(s, name), x)  # noqa: E731
+        self.assertFalse(ask("테크 클린앤리프레시 액체세제 8L가 16,500원", "테크", g("테크 실내건조 액체세제(2.7L)", "2700", "ML")))
+        self.assertFalse(ask("케라시스 1L(22,910원)는 가성비 제품", "케라시스", g("케라시스 트리트먼트(300ml)", "300", "ML")))
+        self.assertFalse(ask("온더바디: 대용량 3종 세트가 가성비", "온더바디", g("온더바디 바디워시(900g)", "900", "G")))
+        self.assertTrue(ask("아이시스 ECO 2L 12개를 가성비 1위로", "아이시스", g("아이시스(2L)", "2000", "ML")))
+        self.assertTrue(ask("열라면: 가성비 좋은 매운맛", "열라면", g("열라면(5개입)", "5", "EA")))
+        self.assertFalse(ask("진라면 매운맛: 가성비", "진라면", g("진라면 순한맛(5개입)", "5", "EA")))
 
 
 class Gaps(unittest.TestCase):

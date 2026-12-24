@@ -12,10 +12,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from lines import LINES  # noqa: E402
+from mention import same  # noqa: E402
 
 D = ROOT / "data"
 MARTS = [("이마트", "이마트"), ("롯데슈퍼", "롯데슈퍼"), ("GS더프레시", "GS더프레시"), ("농협", "농협하나로마트"), ("현대백화점", "현대백화점")]
-SALE = 0.92       # 그 무렵 보통 값보다 8% 넘게 싸면 할인으로 본다
+SALE = 0.92       # 그때까지의 보통 값보다 8% 넘게 싸면 할인으로 본다
+LONG = 7          # 조사 7번(약 석 달) 넘게 이어지면 할인이 아니라 바뀐 값이다
 MIN_STORES = 3    # 세 지점 넘게 조사된 값만 쓴다
 MIN_DAYS = 14     # 조사 14번(약 7개월)은 있어야 판정한다
 
@@ -39,51 +41,84 @@ def load_prices():
     return days, hist
 
 
-def judge(days, h):
-    """한 상품이 한 마트에서 언제 얼마나 내렸는지.
+def usual(p):
+    """요즘 보통 값: 최근 10번 조사(약 다섯 달)에서 가장 자주 나온 값. 4% 안쪽은 같은 값으로 본다.
 
-    보통 값: 앞뒤 4번 조사에서 위에서 넷째 자리쯤(75번째 백분위) 값. 할인이 잦아도 제값을 잡는다.
-    쟁일 값: 따로 떨어진 때 두 번 이상 나온 할인 값 가운데 가장 낮은 값. 계산으로 만든 값은 쓰지 않는다.
+    횟수가 같으면 비싼 쪽(할인이 아닌 쪽). 마지막 네 번이 같은 값이면 그 값으로 자리 잡은 것으로 본다.
+    """
+    near = lambda a, b: abs(a - b) <= .04 * b  # noqa: E731
+    if len(p) >= 4 and all(near(x, p[-1]) for x in p[-4:]):
+        return p[-1]
+    w = p[-10:]
+    n = {v: sum(near(x, v) for x in w) for v in w}
+    top = max(v for v in n if n[v] == max(n.values()))
+    c = collections.Counter(x for x in w if near(x, top))  # 묶음 안에서 실제로 가장 자주 나온 값
+    return max(c, key=lambda v: (c[v], v))
+
+
+def dips(p):
+    """할인한 때. 바로 앞 조사보다 내리면서 그때까지의 보통 값보다 8% 넘게 싸졌다가, 다시 오른 구간만 센다.
+
+    값이 오르기 전의 예전 값, 석 달 넘게 이어진 싼 값은 할인이 아니다. 마지막 조사에서 막 내린 것은 할인 중으로 본다.
+    """
+    out, i = [], 3
+    while i < len(p):
+        base = usual(p[:i])
+        if p[i] <= base * SALE and p[i] <= p[i - 1] * .95:
+            k = i
+            while k + 1 < len(p) and p[k + 1] <= base * SALE:
+                k += 1
+            if k - i < LONG:
+                out.append((i, k))
+            i = k + 1
+        else:
+            i += 1
+    return out
+
+
+def judge(days, h):
+    """한 상품이 한 마트에서 보통 얼마이고, 할인 때 얼마까지 되풀이해 내렸는지.
+
+    많이 살 값 t: 따로 떨어진 할인 두 번 이상에서 나온 값 가운데 가장 낮은 값. 계산으로 만든 값은 쓰지 않는다.
     """
     seen = [d for d in days if d in h]
     if len(seen) < MIN_DAYS or seen[-1] < days[-3]:
         return None
     p = [h[d] for d in seen]
-    reg = []
-    for i in range(len(p)):
-        w = sorted(p[max(0, i - 4):i + 5])
-        reg.append(w[min(len(w) - 1, int(len(w) * .75))])
-    r = [a / b for a, b in zip(p, reg)]
-    sale = [x <= SALE for x in r]
-
-    def runs(on):
-        return sum(x and (i == 0 or not on[i - 1]) for i, x in enumerate(on))
+    now, ep = usual(p), dips(p)
     weeks = (date.fromisoformat(seen[-1]) - date.fromisoformat(seen[0])).days / 7
-    now = reg[-1]
-    out = {"u": now, "l": p[-1], "d": seen[-1], "n": len(p), "w": round(weeks)}
-    ep = runs(sale)
-    # 쟁일 값은 실제로 있었던 할인 값 가운데서만 고른다. 지금 보통 값보다도 싸야 한다
-    pool = sorted({a for a, x in zip(p, sale) if x and a <= now * SALE})
-    hit = lambda t: [a <= t * 1.02 and x for a, x in zip(p, sale)]  # noqa: E731
-    t = next((a for a in pool if runs(hit(a)) >= 2), None)
-    if ep == 0:
-        out["k"], on = "flat", []
-    elif t:
+    out = {"u": now, "l": p[-1], "d": seen[-1], "n": len(p), "w": round(weeks), "min": min(p)}
+    hit = lambda t: [(a, b) for a, b in ep if min(p[a:b + 1]) <= t * 1.02]  # noqa: E731
+    pool = sorted({x for a, b in ep for x in p[a:b + 1] if x <= now * SALE})
+    t = next((x for x in pool if len(hit(x)) >= 2), None)
+    if t:
         on = hit(t)
-        out.update(k="sale", t=t, e=runs(on), g=max(2, round(weeks / runs(on))))
-    elif not pool:
-        out["k"], on = "settled", []  # 예전 할인 값이 이제 보통 값이 됐다
+        out.update(k="sale", t=t, e=len(on), g=max(2, round(weeks / len(on))))
+        out["r"] = round((date.fromisoformat(seen[-1]) - date.fromisoformat(seen[on[-1][1]])).days / 7)
+    elif pool:
+        out["k"] = "once"
+    elif min(p) >= max(p) * SALE:
+        out["k"] = "flat"
     else:
-        out["k"], on = "once", [x and a <= now * SALE for a, x in zip(p, sale)]
-        if runs(on) > 1:
-            out["k"] = "sale"
-            out.update(t=max(pool), e=runs(on), g=max(2, round(weeks / runs(on))))
-    if any(on):
-        out["o"] = [days.index(d) for d, x in zip(seen, on) if x]
-    if any(sale):  # 마지막으로 내린 뒤 지난 주 수
-        out["r"] = round((date.fromisoformat(seen[-1]) - date.fromisoformat(max(d for d, x in zip(seen, sale) if x))).days / 7)
-    out["min"] = min(p)
+        out["k"] = "settled"
     return out
+
+
+def back_test(days, hist):
+    """앞날을 모르는 채로 "기다려 보세요"라고 답했다고 치고, 그 뒤 네 번 조사(약 두 달) 안에 할인 값까지 내렸는지 센다.
+
+    기준(평균 15주에 한 번보다 잦은 할인, 반년 안에 할인)은 web/core.js 의 OFTEN, QUIET 과 같다.
+    """
+    n = ok = 0
+    for h in hist.values():
+        seen = [d for d in days if d in h]
+        p = [h[d] for d in seen]
+        for k in range(16, len(p) - 3):
+            j = judge(seen[:k + 1], dict(zip(seen[:k + 1], p)))
+            if j and "t" in j and j["g"] <= 15 and j["r"] <= 26 and SALE * j["u"] < p[k] < 1.05 * j["u"]:
+                n += 1
+                ok += min(p[k + 1:k + 5]) <= j["t"] * 1.02
+    return {"n": n, "ok": ok}
 
 
 def mentions(goods, kind):
@@ -96,9 +131,10 @@ def mentions(goods, kind):
             x = by.get(kind.get(g["goodSmlclsCode"], {}).get("codeName", ""))
             if x and any(s in g["goodName"] for s in subs):
                 x = dict(x)
-                # 매운맛을 말한 답을 순한맛에 붙이지 않는다
-                v = [q for q in x.pop("v", []) if not ("순한맛" in g["goodName"] and "매운맛" in q[1])]
-                out[g["goodId"]] = {"line": name, **x, **({"v": v} if v else {})}
+                # AI가 다른 맛, 다른 용량, 묶음을 말했으면 이 상품의 가성비로 치지 않는다
+                all_v = x.pop("v", [])
+                v = [q[:4] for q in all_v if same(q[4], g)]
+                out[g["goodId"]] = {"line": name, **x, **({"v": v} if v else {}), **({"o": 1} if all_v and not v else {})}
     return out, A
 
 
@@ -125,7 +161,7 @@ def build():
                     "ai": ai.get(i), "m": m})
     have = {g["id"] for g in out}
     qs = [{**q, "i": [[g, i["n"]] for i in q["i"] for g in i["g"] if g in have]} for q in A["qs"]]
-    return {"days": days, "week": A["week"], "nq": A["nq"], "na": A["na"], "ais": A["ais"], "marts": MARTS, "goods": out, "qs": [q for q in qs if len(q["i"]) >= 2]}
+    return {"days": days, "week": A["week"], "nq": A["nq"], "na": A["na"], "ais": A["ais"], "marts": MARTS, "bt": back_test(days, hist), "goods": out, "qs": [q for q in qs if len(q["i"]) >= 2]}
 
 
 if __name__ == "__main__":
@@ -133,4 +169,4 @@ if __name__ == "__main__":
     (ROOT / "site").mkdir(exist_ok=True)
     (ROOT / "site/data.json").write_text(json.dumps(x, ensure_ascii=False, separators=(",", ":")))
     c = collections.Counter(j["k"] for g in x["goods"] for j in g["m"].values())
-    print(len(x["goods"]), "상품", c, x["days"][-1], x["week"], "AI 언급 상품", sum(bool(g["ai"]) for g in x["goods"]))
+    print(len(x["goods"]), "상품", c, x["days"][-1], x["week"], "AI 언급 상품", sum(bool(g["ai"]) for g in x["goods"]), "기다리기 되짚기", x["bt"])
