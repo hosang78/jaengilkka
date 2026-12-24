@@ -160,6 +160,7 @@ function step() {
   price.value = p.toLocaleString('ko-KR'); slide.value = p;
   $('.price').dataset.to = p <= P * .92 ? 'dn' : p > P * 1.04 ? 'up' : '';
   $('#lab').textContent = `${day(d)} 무렵 값`;
+  $('#say').classList.remove('up');
   $('#say').innerHTML = `<span>${!n ? '버티기 시작' : all <= 28 ? `${n}일째 버티는 중` : `${Math.round(n / 7)}주째 버티는 중`}</span>`;
   $('#sub').textContent = Math.abs(p - P) <= P * .04 ? '값은 아직 그대로예요' : `넣은 값보다 ${won(Math.abs(p - P))} ${p < P ? '싸졌어요' : '비싸요'}`;
   $('#by').innerHTML = `<span>${c == null ? `AI 답은 ${md(D.weeks[0])} 주부터 있어요` : c ? `이 주에도 AI ${c}개가 말했어요` : '이 주에는 AI가 안 말했어요'}</span>`;
