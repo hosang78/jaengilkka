@@ -159,6 +159,9 @@ def derive(results, goods, kinds):
                 x["a"] += len(who)
                 x["m"] = in_order(x["m"] + who)
                 x["q"].append([slug, text, len(who)])
+                # GenRank가 답에서 뽑아 둔 이름 가운데 이 제품군인 것. 그 이름의 GenRank 페이지로 잇는다
+                for e in (e for a in q["responses"] for e in a.get("entities") or [] if e.get("slug") and re.search(pat, e.get("name") or "")):
+                    x.setdefault("b", {}).setdefault(e["slug"], [0, e["name"]])[0] += 1
                 for ai, (t, sp) in claims(said, name, pat).items():
                     if re.search(r"액체", t) and "가루" in k:
                         continue
@@ -173,6 +176,9 @@ def derive(results, goods, kinds):
         if "v" in x:
             x["v"] = [[ai, *x["v"][ai]] for ai in in_order(x["v"])]
         x["q"] = sorted(x["q"], key=lambda r: -r[2])[:3]
+        # 가장 자주 나온 이름. 같으면 짧은 이름. 한 번만 나온 이름은 다른 물건일 수 있어 잇지 않는다
+        if (top := min(((-n, len(name), slug, name) for slug, (n, name) in x.pop("b", {}).items()), default=(0,)))[0] < -1:
+            x["b"] = top[2:]
     return {"week": max(q["week_start"] for q in results), "nq": len(results), "na": answers, "ais": in_order(ais), "tip": tip, "lines": lines, "qs": qs}
 
 

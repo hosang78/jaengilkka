@@ -48,7 +48,7 @@ def main():
             g.wait_for_timeout(300)
             return Image.open(io.BytesIO(g.screenshot(omit_background=True))).convert("RGBA")
 
-        for name, act, part in (("back", "fetch", "back"), ("front", "fetch", "front"), ("tilt", "tilt", ""), ("wait", "wait", "")):
+        for name, act, part in (("back", "fetch", "back"), ("front", "fetch", "front"), ("tilt", "tilt", ""), ("wait", "wait", ""), ("bark", "no", "")):
             shot(act, part).resize((500, 560), Image.LANCZOS).save(OUT / f"{name}.webp", quality=90)
         face = shot("fetch")
         # 첫 화면의 공유 그림: 앱의 더미를 넓게 펼쳐 찍는다(site/가 있어야 한다)

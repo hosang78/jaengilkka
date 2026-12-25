@@ -195,6 +195,7 @@ CC.fur = (() => {
       { name: '황삽사리', fur: ['#8a4710', '#c4781f', '#e8a23a', '#fdc765', '#ffe8a8'], pale: ['#c08a48', '#e6bd80', '#fbe2b4', '#fffaf0'], nose: '#2b1a1a' },
       { name: '청삽사리', fur: ['#1d2431', '#344357', '#566880', '#8a9db6', '#cbd8e6'], pale: ['#59687d', '#8c9db3', '#c5d2e0', '#f5f9fd'], nose: '#15131c' },
       { name: '백삽사리', fur: ['#9c8b78', '#c8b9a4', '#e6dbc9', '#f9f2e6', '#ffffff'], pale: ['#c6b39b', '#e8dcc9', '#fcf6ec', '#ffffff'], nose: '#2b1f24' },
+      { name: '고동삽사리', fur: ['#3b2014', '#613a24', '#855538', '#a97750', '#d6ab82'], pale: ['#8f6a4c', '#b99270', '#dfc3a4', '#f6e8d6'], nose: '#20130f' },
       { name: '딸기우유', fur: ['#a23a5c', '#d05f84', '#ef8dab', '#ffbccd', '#ffe6ed'], pale: ['#dc87a0', '#fcc2d0', '#ffe7ed', '#ffffff'], nose: '#4a1a30' }
     ],
     build(p, m, o) {
@@ -310,10 +311,12 @@ CC.fur = (() => {
 /* 몸짓. 표정(m)과 따로, 답마다 하는 일(a)이 다르다. t: 초, k: 시선 */
 {
   const { sin, cos, abs, max, PI } = CC;
-  const FACE = { fetch: 'calm', hold: 'calm', dance: 'joy', stack: 'joy', wait: 'calm', pull: 'calm', tilt: 'calm', bark: 'sulk', sad: 'sad', shake: 'shut', peek: 'calm' };
+  const FACE = { fetch: 'calm', hold: 'calm', dance: 'joy', stack: 'joy', wait: 'calm', pull: 'calm', tilt: 'calm', bark: 'sulk', sad: 'sad', shake: 'shut', peek: 'calm', listen: 'calm', yes: 'joy', no: 'wow' };
   CC.faceOf = a => FACE[a] || 'calm';
+  // 한 번 짖을 때의 몸짓: 재빨리 튀어 올랐다가 내려온다. u는 짖기 시작한 뒤 지난 초
+  CC.WOOF = .46; const woof = (u, n) => { let q = 0; for (let i = 0; i < n; i++) { const v = u - .06 - i * CC.WOOF; if (v > 0) q = max(q, Math.min(1, v / .05) * Math.exp(-max(0, v - .05) / .1)); } return q; };
   const breath = (t, w = 2.1, a = 1) => { const s = sin(t * w) * .011 * a; return { sy: 1 + s, sx: 1 - s * .7 }; };
-  CC.pose = { dog: (t, m, k, a = 'hold') => {
+  CC.pose = { dog: (t, m, k, a = 'hold', u = 9) => {
     const o = { body: breath(t), head: { r: 1.4 * sin(t * 1.1) + k.x * 3, x: k.x * 3, y: k.y * 2 }, earL: { r: 2 * sin(t * 1.1 - .6) }, earR: { r: -2 * sin(t * 1.1 - .9) }, tail: { r: 6 * sin(t * 3.2) }, pawL: {}, pawR: {}, bite: { r: 2.5 * sin(t * 1.1 - .4) }, top: {}, left: {}, right: {} };
     if (a === 'dance' || a === 'stack') { // 좌우로 몸을 흔들며 발을 번갈아 들고, 머리 위 물건은 박자마다 튀어 오른다
       const w = 5.6, s = sin(t * w), up = abs(cos(t * w)), k2 = a === 'stack' ? .7 : 1;
@@ -335,6 +338,12 @@ CC.fur = (() => {
     if (a === 'shake') { // 물 묻은 개처럼 몸을 부르르 턴다. 몸통과 머리가 반대로 돌고 귀가 펄럭인다
       const w = 46, s = sin(t * w), c = sin(t * w - 1); o.body = { r: 6 * s, x: 9 * s, sx: 1 + .03 * abs(c) }; o.head = { r: -15 * c, x: -7 * c, y: 5 };
       o.earL = { r: 46 + 34 * sin(t * w - 1.7) }; o.earR = { r: -46 + 34 * sin(t * w - 1.7) }; o.tail = { r: 24 * sin(t * w - 2) }; o.pawL = { x: -5 }; o.pawR = { x: 5 };
+    }
+    if (a === 'listen') { // 부르면 귀를 세우고 고개를 갸웃거리며 듣는다
+      const q = Math.tanh(3 * sin(t * 1.7)); o.head = { r: 9 * q, x: 4 * q, y: -3 }; o.earL = { r: 17 + 3 * sin(t * 3.4) }; o.earR = { r: -17 - 3 * sin(t * 3.4) }; o.tail = { r: 14 * sin(t * 11) };
+    }
+    if (a === 'yes' || a === 'no') { // 한 번 짖으면 살 때, 두 번 짖으면 기다릴 때
+      const q = woof(u, a === 'yes' ? 1 : 2); o.body = { y: -13 * q, sy: 1 + .05 * q, sx: 1 - .03 * q }; o.head = { r: -4 * q, y: -20 * q }; o.earL = { r: 8 + 28 * q }; o.earR = { r: -8 - 28 * q }; o.tail = { r: 15 * sin(t * 12) }; o.top = { y: -30 * q, r: 6 * q }; o.right = { y: -10 * q };
     }
     if (a === 'peek') { o.head = { r: 3 * sin(t * 1.3), x: 3 * sin(t * .8), y: 2 }; o.tail = { r: 2 }; }
     if (a === 'sad') { o.head = { r: 3 + 1.2 * sin(t * 1.2), y: 9 }; o.earL = { r: -5 }; o.earR = { r: 5 }; o.tail = { r: 17 + sin(t) }; o.body = { sy: .975, sx: 1.015 }; }
@@ -396,10 +405,10 @@ CC.fur = (() => {
   const hold = (a, u) => {
     if (!u) return [];
     const at = (x, y, w, r = 0) => ({ img: u.src, hue: u.hue, r, box: [x - w / 2, y, w, w] }), on = (x, y, w) => at(x, y - w * (1 - (u.low || 0) / 100), w), under = (x, y, w, r) => at(x, y - w * (u.top || 0) / 100, w, r);
-    if (a === 'dance' || a === 'wait') return [['top', on(200, 74, 164)]];
+    if (a === 'dance' || a === 'wait' || (u.up && /yes|no/.test(a))) return [['top', on(200, 74, 164)]];
     if (a === 'stack') return [['top', on(200, 74, 142)], ['left', on(34, 414, 136)], ['right', on(366, 414, 136)]].slice(u.n === 2 ? 1 : 0);
     if (/fetch|hold|pull|run/.test(a)) return [['bite', under(200, 214, 172, -11)], ['right', on(366, 414, 136)], ['left', on(34, 414, 136)]].slice(0, u.n || 1);
-    if (a === 'tilt' || a === 'bark') return [['right', on(366, 414, 158)]];
+    if (/tilt|bark|yes|no/.test(a)) return [['right', on(366, 414, 158)]];
     return [];
   };
   const gust = 'M34 250Q6 214 30 176M-2 232Q-20 208 -4 184M366 250Q394 214 370 176M402 232Q420 208 404 184', wind = `<g fill="none" stroke-linecap="round"><path d="${gust}" stroke="#fff" stroke-width="15"/><path d="${gust}" stroke="#1B2440" stroke-width="7"/></g>`;
@@ -447,7 +456,7 @@ CC.fur = (() => {
       const e = 1 - exp(-dt * 8); look.x += (aim.x - look.x) * e; look.y += (aim.y - look.y) * e;
       const lk = act === 'wait' ? { x: look.x * .25, y: -1.1 } : look;
 
-      const pose = CC.pose[id](t, m, lk, act), mix = clamp((s - changed) / .38), z = 1 - (1 - mix) ** 3;
+      const pose = CC.pose[id](t, m, lk, act, s - changed), mix = clamp((s - changed) / .38), z = 1 - (1 - mix) ** 3;
       if (from && z < 1) for (const a in pose) { const q = pose[a], f = from[a] || {}; for (const v of ['r', 'x', 'y', 'sx', 'sy']) if (q[v] !== undefined || f[v] !== undefined) { const d = v[0] === 's' ? 1 : 0; q[v] = (f[v] ?? d) + ((q[v] ?? d) - (f[v] ?? d)) * z; } }
       cur = pose; pose.fx = { y: 3 * sin(t * 2.6) };
 
@@ -473,9 +482,9 @@ CC.fur = (() => {
         live.h.forEach(q => { const a = v.hem[q.dataset.h]; q.setAttribute('cx', CC.n(a[0])); q.setAttribute('cy', CC.n(a[1] - 4)); });
       }
     };
-    const set = (v, things) => { const q = things ? hold(v, things) : load; if (v === act && JSON.stringify(q) === JSON.stringify(load)) return; from = cur; changed = performance.now() / 1000; act = v; m = CC.faceOf(v); load = q; draw(); rest(); };
+    const set = (v, things) => { const q = things ? hold(v, things) : things === 0 ? [] : load; if (v === act && JSON.stringify(q) === JSON.stringify(load)) return; from = cur; changed = performance.now() / 1000; act = v; m = CC.faceOf(v); load = q; draw(); rest(); };
     const rest = () => { // 움직임을 줄인 설정에서는 멈춘 그림
-      const w = el.clientWidth || 300; k = w / B[2]; const W = CC.matrices(c, list, CC.pose[id](CC.stay(act), m, { x: 0, y: act === 'wait' ? -1.1 : 0 }, act), { x: 0, y: act === 'wait' ? -1.1 : 0 }, CC.fit(c));
+      const w = el.clientWidth || 300; k = w / B[2]; const W = CC.matrices(c, list, CC.pose[id](CC.stay(act), m, { x: 0, y: act === 'wait' ? -1.1 : 0 }, act, .1), { x: 0, y: act === 'wait' ? -1.1 : 0 }, CC.fit(c));
       for (const l of list) { const { s, b } = L.get(l.id), M = l.ground ? CC.ID : W[l.id]; s.style.transform = `matrix(${M.slice(0, 4).map(v => v.toFixed(4))},${((M[0] * b[0] + M[2] * b[1] + M[4] - b[0]) * k).toFixed(2)},${((M[1] * b[0] + M[3] * b[1] + M[5] - b[1]) * k).toFixed(2)})`; }
     };
     const me = {

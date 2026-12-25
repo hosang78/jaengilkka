@@ -42,6 +42,12 @@ def dog(o):
     """덥수가 그 물건을 물고 있는 그림. 몸과 얼굴 사이에 물건을 끼운다"""
     if o.get("tilt"):
         return Image.open(ROOT / "web/img/dog/tilt.webp").convert("RGBA")
+    if o.get("bark"):  # 물건을 머리에 얹고 짖는다
+        im = Image.new("RGBA", (500, 640))
+        im.alpha_composite(Image.open(ROOT / "web/img/dog/bark.webp").convert("RGBA"), (0, 80))
+        it = goods(o["i"], o.get("h", 0), 164).rotate(-5, Image.BICUBIC, expand=True)
+        im.alpha_composite(it, (252 - it.width // 2, max(0, 208 - it.getchannel("A").getbbox()[3])))
+        return im
     im = Image.open(ROOT / "web/img/dog/back.webp").convert("RGBA")
     it = goods(o.get("i", "packet"), o.get("h", 0), 172)
     top = it.getchannel("A").point(lambda v: 255 * (v > 40)).getbbox()[1]
@@ -77,8 +83,10 @@ def draw(o, path):
         y += s * 1.18
     d.text((64, y + 18), o["c"], INK, F[lines(d, o["c"], 40, 640, 1)[0]])
     d.text((64, 486), "살 때", INK, F[48])
-    it = dog(o).resize((590, 661), Image.LANCZOS)
-    im.paste(it, (650, -10), it)
+    it = dog(o)
+    k, y = (1.0, -18) if o.get("bark") else (1.18, -10)
+    it = it.resize((round(it.width * k), round(it.height * k)), Image.LANCZOS)
+    im.paste(it, (690 if o.get("bark") else 650, y), it)
     im.save(path, quality=86)
 
 

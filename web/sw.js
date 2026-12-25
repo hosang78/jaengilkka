@@ -1,6 +1,6 @@
 // 신호가 약한 지하 마트에서도 마지막으로 받은 자료로 열리게 한다
 const V = '__V__', IMG = __IMG__;
-const CORE = ['index.html', 'item.html', 'find.html', 'quiz.html', 'list.html', 'value.html', ...['app.js', 'dog.js', 'heap.js', 'core.js', 'art.js', 'style.css', 'data.json', 'body-r.woff2', 'body-b.woff2', 'body-eb.woff2'].map(f => `${f}?v=${V}`), ...IMG];
+const CORE = ['index.html', 'item.html', 'find.html', 'quiz.html', 'list.html', 'value.html', ...['app.js', 'dog.js', 'heap.js', 'core.js', 'art.js', 'ask.js', 'call.js', 'bark.mp3', 'style.css', 'data.json', 'body-r.woff2', 'body-b.woff2', 'body-eb.woff2'].map(f => `${f}?v=${V}`), ...IMG];
 addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => skipWaiting())); });
 addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => clients.claim())); });
 const net = (r, ms) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(r, { signal: c.signal }).finally(() => clearTimeout(t)); };

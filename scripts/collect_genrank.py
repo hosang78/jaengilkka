@@ -1,5 +1,7 @@
 """GenRank에서 먹거리·생필품 질문의 이번 주 답을 받아 data/ai.json 을 새로 만든다.
 
+사람이 돌리지 않아도 .github/workflows/update.yml 이 월요일과 목요일 아침 6시 20분(cron "20 21 * * 0,3", UTC)에 돌린다.
+
   GENRANK_API_KEY=... python3 scripts/collect_genrank.py
 /api/v2/questions/results 를 40개씩 부른다. 질문 하나에 1건, 한 번 갱신에 150건 안팎.
 답변 원문은 메모리에서만 읽고 파일로 남기지 않는다. 실패하면 지난 자료를 그대로 둔다.

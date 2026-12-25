@@ -1,4 +1,4 @@
-import { useDays, verdict, word, lead, why, gauge, reason, skin, marts, aiHtml, pack, unpack, each, dealText, askForm, duoAsk, duoDone, tally, match, found, noteRow, oneStop, daily, chart, eun, won, esc, day, md, martName, mi, gUrl, Q, act } from './core.js';
+import { useDays, verdict, word, lead, why, gauge, reason, skin, marts, aiHtml, pack, unpack, each, dealText, askForm, duoAsk, duoDone, tally, match, found, noteRow, oneStop, daily, chart, eun, won, esc, day, md, martName, mi, gUrl, Q, act, FUR, petName, packDog, readDog, ya, ga } from './core.js';
 import { setBase, pic, dress, thing, toy, icon, kind, KIND } from './art.js';
 import { dog } from './dog.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = s => document.querySelectorAll(s), root = document.documentElement, main = $('main'), { up, site, page } = main.dataset;
@@ -8,12 +8,15 @@ setBase(up);
 let D, g, mart, sent = null, tag = 0, k1 = 1, own = false, friend = null, me = null, note = [];
 
 const digits = t => +t.replace(/\D/g, '') || 0, one = () => each({ p: tag, k: k1 }), lines = t => esc(t).replace('\n', '<br>');
-const pet = $('#dog') && dog($('#dog'), $('#dog').dataset.act);
+// 내 개: 털 색과 이름. 첫 화면을 친구가 보낸 주소로 열면 이번에는 친구네 개가 나온다
+const mine = () => { const x = mem.get('my', null); return { f: FUR[x?.f] ? x.f : 0, n: petName(x?.n) }; }, guest = page === 'home' ? readDog(location.hash) : null, host = guest || mine();
+const pet = $('#dog') && dog($('#dog'), $('#dog').dataset.act, null, host.f);
+const callName = () => $$('.cn').forEach(x => { x.textContent = ya(mine().n); }); callName();
 // 빈 화면에는 갸우뚱하는 덥수를, 오류에는 울상인 덥수를 하나만 옮겨 다니며 쓴다
-let blue; const lost = () => { const q = [...$$('[data-lost]')].find(x => x.offsetParent); if (!q) return; if (!blue) { blue = document.createElement('i'); blue.className = 'blue'; blue.setAttribute('aria-hidden', 'true'); q.prepend(blue); dog(blue, q.id === 'fail' ? 'sad' : 'tilt'); } else if (blue.parentNode !== q) q.prepend(blue); };
+let blue; const lost = () => { const q = [...$$('[data-lost]')].find(x => x.offsetParent); if (!q) return; if (!blue) { blue = document.createElement('i'); blue.className = 'blue'; blue.setAttribute('aria-hidden', 'true'); q.prepend(blue); dog(blue, q.id === 'fail' ? 'sad' : 'tilt', null, mine().f); } else if (blue.parentNode !== q) q.prepend(blue); };
 const today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), stamp = d => d.slice(5).replace('-', '');
 // ===== 덥수의 더미: 첫 화면에서만 불러온다 =====
-const heapUp = () => $('#heap') && import('./heap.js').then(m => m.heap($('#heap'), { still: calm, open: id => { // 싼 까닭이 된 마트의 답으로 간다
+const heapUp = () => $('#heap') && import('./heap.js').then(m => m.heap($('#heap'), { still: calm, fur: host.f, open: id => { // 싼 까닭이 된 마트의 답으로 간다
   const x = D && good(id), T = x && tally(D, [x]), y = T && [...T.now, ...T.wait, ...T.same][0]; return y ? to(x, y.m) : `g/${id}.html`;
 } }));
 // ===== 덥수: "또 물어와!"를 누르면 달려가서 지금 싼 물건을 하나씩 물어 온다. 물어 온 것을 누르면 그 물건 화면으로 간다 =====
@@ -22,7 +25,7 @@ function yard() {
   if (!run || !a.length) return;
   let k = 0, busy = false;
   const it = i => { const m = a[i].querySelector('img'); return thing(m.getAttribute('src'), m.style.filter.match(/[\d.]+/)?.[0]); };
-  const tell = () => { const n = a[k].querySelector('.nme'), s = a[k].querySelector('strong'); $('#got').href = n.getAttribute('href'); $('#what').innerHTML = `<b>${n.querySelector('b').innerHTML}${icon('go')}</b><small>${a[k].querySelector('small').textContent}</small><strong>${s.firstChild.textContent}<em>${s.querySelector('small').textContent}</em></strong>`; again($('#what'), 'pop'); };
+  const tell = () => { const n = a[k].querySelector('.nme'), s = a[k].querySelector('strong'), q = a[k].querySelector('.gr'), l = $('#gotQ'); $('#got').href = n.getAttribute('href'); $('#what').innerHTML = `<b>${n.querySelector('b').innerHTML}${icon('go')}</b><strong>${s.firstChild.textContent}<em>${s.querySelector('small').textContent}</em></strong>`; $('#whatS').textContent = a[k].querySelector('small').textContent; l.href = q.href; l.title = q.title; l.textContent = q.textContent; again($('#what'), 'pop'); };
   const dash = (x, y, ms, ease) => run.animate([{ transform: `translateX(${x})` }, { transform: `translateX(${y})` }], { duration: ms, easing: ease, fill: 'forwards' }).finished;
   const come = async () => { pet.do('run', it(k)); await dash('-115%', '0%', 620, 'cubic-bezier(.2,.7,.3,1)'); pet.do('fetch', it(k)).hop(34); tell(); };
   const go = async () => { if (busy) return; busy = true; const n = (k + 1) % a.length; try { if (calm) { k = n; pet.do('fetch', it(k)); tell(); } else { pet.do('run'); await dash('0%', '115%', 420, 'cubic-bezier(.6,0,.9,.6)'); k = n; await come(); } } finally { busy = false; } };
@@ -65,19 +68,21 @@ function item(id, m, x) {
 }
 
 // ===== 친구와 비교 =====
-let fm = null, fk = 1;
+let fm = null, fk = 1, pal = { f: 0, n: '덥수' };
 const duo = (h, k) => { root.dataset.duo = k; $('#duo').innerHTML = h; if (k === 'done') root.dataset.v = $('.done').dataset.k; scrollTo(0, 0); };
 /** 내가 있는 마트는 마지막에 고른 곳. 친구와 같은 곳이면 다른 마트부터 */
-function askDuo() { const a = [mem.get('mart'), ...D.marts.map(x => x[0])].filter(k => g.m[k]); fm = a.find(k => k !== friend.m) || a[0]; fk = 1; duo(duoAsk(D, g, friend, fm, fk), 'ask'); }
+function askDuo() { const a = [mem.get('mart'), ...D.marts.map(x => x[0])].filter(k => g.m[k]); fm = a.find(k => k !== friend.m) || a[0]; fk = 1; duo(duoAsk(D, g, friend, fm, fk, pal), 'ask'); const p = dog($('#pal'), calm ? 'fetch' : 'run', toy(g), pal.f); if (!calm) $('#pal').animate([{ transform: 'translateX(-130%)' }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2,.7,.3,1)' }).finished.then(() => p.do('fetch', toy(g)).hop(30)).catch(() => {}); }
+/** 비교한 결과. 싼 쪽의 개가 춤춘다 */
+function doneDuo() { duo(duoDone(D, g, friend, me, pal, mine()), 'done'); for (const [id, f] of [['pal', pal.f], ['mine', mine().f]]) { const e = $('#' + id); dog(e, e.dataset.act, toy(g), f); } }
 function solo() { delete root.dataset.duo; $('#duo').innerHTML = ''; const x = me; friend = me = null; history.replaceState(null, '', location.pathname); item(g.id, x ? x.m : mart, x); }
 const link = h => `${site}g/${g.id}.html${h}`, name = () => `${g.n} ${g.z}`;
 function tell() {
   const x = { m: mart, p: tag, k: k1, t: stamp(own ? today() : g.m[mart].d), ...(own ? {} : { s: 1 }) }, w = martName(D, mart);
-  send(`${name()}\n${own ? `여기 ${eun(w)}` : `${w} ${md(g.m[mart].d)} 조사 값은`} ${k1 > 1 ? '하나에 ' : ''}${won(one())}${dealText(x) ? ` (${dealText(x)})` : ''}. 거기는 얼마야?`, link(pack(D, x)));
+  send(`${ga(mine().n)} ${name()} 물고 갔어!\n${own ? `여기 ${eun(w)}` : `${w} ${md(g.m[mart].d)} 조사 값은`} ${k1 > 1 ? '하나에 ' : ''}${won(one())}${dealText(x) ? ` (${dealText(x)})` : ''}. 거기는 얼마야?`, link(pack(D, x, null, mine())));
 }
 function reply() {
   const d = each(me) - each(friend);
-  send(`${name()}\n여기 ${eun(martName(D, me.m))} ${me.k > 1 ? '하나에 ' : ''}${won(each(me))}${dealText(me) ? ` (${dealText(me)})` : ''}. ${!d ? '두 곳이 같아.' : `${d < 0 ? '여기' : '거기'}가 하나에 ${won(Math.abs(d))} 싸!`}`, link(pack(D, me, friend)));
+  send(`${ga(mine().n)} 답장 물고 갔어!\n${name()}, 여기 ${eun(martName(D, me.m))} ${me.k > 1 ? '하나에 ' : ''}${won(each(me))}${dealText(me) ? ` (${dealText(me)})` : ''}. ${!d ? '두 곳이 같아.' : `${d < 0 ? '여기' : '거기'}가 하나에 ${won(Math.abs(d))} 싸!`}`, link(pack(D, me, friend, mine())));
 }
 let toastT;
 function toast(t) { let e = $('.toast'); if (!e) { e = document.createElement('p'); e.className = 'toast'; e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = t; again(e, 'on'); e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2400); }
@@ -94,6 +99,13 @@ const open = (id, t) => { $(`#${id} h2`).textContent = t; const d = $('#' + id);
 function openBox(h, t) { $('#pickList').innerHTML = h; open('pick', t); }
 function openPrice() { fm = mart; fk = k1; openBox(askForm(D, g, fm, fk, 0, '사도 될까?'), '매장에서는 얼마예요?'); $('#pick').classList.add('up'); $('#fprice').focus(); }
 $('#pick')?.addEventListener('close', () => $('#pick').classList.remove('up'));
+/** 내 개 고르기. 고른 개는 이 휴대폰에만 적어 두고, 친구에게 보낼 때 주소 끝에 붙인다 */
+let my = null, pup = null;
+function openPet(t, go, u) {
+  my = mine(); openBox(`<div class="mk"><i id="pup" aria-hidden="true"></i><div class="fur" role="group" aria-label="털 색">${FUR.map(([n, c], i) => `<button type="button" data-fur="${i}" aria-pressed="${i === my.f}" aria-label="${n}" style="--c:${c}"></button>`).join('')}</div><label class="nm"><span>이름</span><input id="nm" maxlength="6" autocomplete="off" value="${esc(my.n)}"></label><button type="button" class="go" data-pet="${go}">${go === 'send' ? '친구에게 보내기' : '이 개로 할게요'}</button></div>`, t);
+  pup = dog($('#pup'), u ? 'fetch' : 'dance', u, my.f);
+}
+function savePet() { my.n = petName($('#nm').value); mem.set('my', my); callName(); $('#pick').close(); }
 function openHelp(k) { $$('#help [data-topic]').forEach(s => { s.hidden = s.dataset.topic !== k; }); open('help', $(`#help [data-topic=${k}]`).dataset.t); }
 
 // ===== 오늘의 문제 =====
@@ -111,7 +123,7 @@ const steps = (ok, i, n) => `<ol class="steps">${Array.from({ length: n }, (_, k
 const oks = () => quiz.a.map((x, k) => x === quiz.qs[k].a);
 const about = (q, art = pic(q.g)) => `<div class="about">${art}<p><b>${esc(q.g.n)}</b><small>${esc(q.g.z)}, ${martName(D, q.m)}</small><small>${day(D.days[q.i])}</small></p></div>`;
 /** 퀴즈에서도 덥수가 묻고, 다 풀면 함께 기뻐하거나 아쉬워한다 */
-const BUD = '<i class="bud" aria-hidden="true"></i>', bud = (a, g) => dog($('#quiz .bud'), a, g && toy(g));
+const BUD = '<i class="bud" aria-hidden="true"></i>', bud = (a, g) => dog($('#quiz .bud'), a, g && toy(g), mine().f);
 function drawQuiz() {
   const { fr, qs, a } = quiz, i = a.length, q = qs[i];
   if (!q) { drawScore(); return; }
@@ -141,7 +153,7 @@ function drawScore() {
 
 // ===== 찾기와 목록 =====
 /** 찾는 동안에는 결과만 보인다 */
-function seek(w) { main.classList.toggle('seeking', !!w); $('#found').innerHTML = w ? found(D, x => match(x, w), to) : ''; lost(); }
+function seek(w) { main.classList.toggle('seeking', !!w); const h = w ? found(D, x => match(x, w), to) : '', no = !!w && !h.startsWith('<ul'); $('#found').innerHTML = no ? '' : h; $('#none').hidden = !no; lost(); }
 const code = a => a.map(x => `${x.g}m${mi(D, x.m)}`).join('.');
 function list() {
   const a = (sent || read()).filter(x => good(x.g, x.m)), done1 = a.filter(x => x.ok).length;
@@ -172,14 +184,18 @@ document.addEventListener('click', e => {
     edit(a => { const i = a.findIndex(x => x.g === g.id && x.m === mart), x = { g: g.id, m: mart, p: g.m[mart].l, d: g.m[mart].d, ...(own && sure ? { s: one(), q: tag, k: k1 } : {}) }; if (i < 0) a.push(x); else a[i] = { ...a[i], ...x }; });
     keepText(); toast(had ? `이미 목록에 있어요 (${note.length}개)` : `목록에 담았어요 (${note.length}개)`);
   }
-  else if (b.id === 'ask') tell();
+  else if (b.id === 'ask') openPet('누가 물고 갈까요?', 'send', toy(g));
+  else if (d.fur) { my.f = +d.fur; press('fur', d.fur); const u = page === 'price' ? toy(g) : null; pup = dog($('#pup'), u ? 'fetch' : 'dance', u, my.f); pup.hop(24); }
+  else if (d.pet) { savePet(); if (d.pet === 'send') tell(); else { pals1(); toast(`${ga(my.n)} 됐어요`); } }
+  else if (b.id === 'myPet') openPet('우리 집 개', 'keep');
+  else if (b.id === 'callme') ring(b.dataset.ex);
   else if ('reply' in d) reply();
   else if ('solo' in d) solo();
   else if (d.say) answerQuiz(d.say);
   else if ('next' in d) { drawQuiz(); scrollTo(0, 0); }
   else if ('today' in d) { history.replaceState(null, '', location.pathname); openQuiz(today()); scrollTo(0, 0); }
   else if ('dare' in d) { const ok = oks(), n = ok.filter(Boolean).length; send(`마트 가격 문제 다섯 개 중 ${n}개 맞혔어. 너는?\n${ok.map(x => x ? '●' : '○').join('')}`, `${site}quiz.html#d${quiz.date.replaceAll('-', '')}s${n}`); }
-  else if ('week' in d) { const a = tally(D).now; send(`${md(D.days.at(-1))} 조사에서 평소보다 싼 것\n${a.slice(0, 5).map(x => `${x.g.n} ${won(x.v.P)}(${x.m}), ${won(x.v.j.u - x.v.P)} 싸요`).join('\n')}`, site); }
+  else if ('week' in d) { const a = tally(D).now; send(`${md(D.days.at(-1))} 조사에서 평소보다 싼 것\n${a.slice(0, 5).map(x => `${x.g.n} ${won(x.v.P)}(${x.m}), ${won(x.v.j.u - x.v.P)} 싸요`).join('\n')}`, `${site}#${packDog(mine())}`); }
   else if ('send' in d) { const a = read(); send(`장보기 목록 ${a.length}개\n${a.slice(0, 5).map(x => good(x.g)?.n).filter(Boolean).join(', ')}${a.length > 5 ? ' 등' : ''}`, `${site}list.html#l${code(a)}`); }
   else if ('take' in d) { edit(a => sent.forEach(x => { if (!a.some(y => y.g === x.g && y.m === x.m)) a.push({ ...x, p: good(x.g).m[x.m].l, d: good(x.g).m[x.m].d }); })); sent = null; history.replaceState(null, '', location.pathname); list(); scrollTo(0, 0); }
 });
@@ -191,29 +207,32 @@ document.addEventListener('input', e => {
   if (t.id === 'fprice') { comma(t); $('#oops').hidden = true; }
   if (t.className === 'scrub') { const i = +t.value, v = +t.dataset.v.split(',')[i], c = t.closest('.plot').querySelector('.cur'), x = (i + .5) / (+t.max + 1) * 100, s = v ? won(v) : '조사 없음'; c.hidden = false; c.style.setProperty('--cx', x + '%'); c.style.setProperty('--cy', t.dataset.y.split(',')[i] + '%'); c.classList.toggle('rt', x > 66); c.classList.toggle('lf', x < 34); c.firstChild.innerHTML = `<b>${s}</b> ${day(D.days[i]).slice(2)}`; t.setAttribute('aria-valuetext', `${day(D.days[i])} ${s}`); }
 });
+// 찾기 칸에서 바로 물어도 덥수가 답한다: "신라면 4,380원"
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || e.target.id !== 'seek' || !$('#call')) return; const t = e.target.value.trim(); if (t) { e.preventDefault(); e.target.blur(); ring(t); } });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = $('#fprice');
   if (!f || !D) { document.activeElement?.blur(); return; }
   const p = digits(f.value), x = { m: fm, p, k: fk, t: stamp(today()) };
   if (!sureOf(verdict(g, fm, each(x), fk))) { const o = $('#oops'); o.hidden = false; o.textContent = p ? `맞는 값인가요? 평소 ${fk > 1 ? '하나에 ' : ''}${won(g.m[fm].u)}이에요` : '본 값을 넣어 주세요'; again(o, 'pop'); f.focus(); return; }
   f.blur(); mem.set('mart', fm);
-  if (friend) { me = x; duo(duoDone(D, g, friend, me), 'done'); } else { $('#pick').close(); item(g.id, fm, x); keepText(); }
+  if (friend) { me = x; doneDuo(); } else { $('#pick').close(); item(g.id, fm, x); keepText(); }
 });
 
 function start() {
   // 끝의 my는 내 목록에서 열었다는 표시. 그때 넣은 값과 행사를 그대로 보여 준다
-  const mine = /^#m\dmy$/.test(location.hash), h = location.hash.replace(/my$/, ''), x = unpack(D, h), known = k => D.marts.some(y => y[0] === k), m = mem.get('mart');
+  const saved = /^#m\dmy$/.test(location.hash), h = location.hash.replace(/my$/, ''), just = h !== location.hash && !saved, x = unpack(D, h), known = k => D.marts.some(y => y[0] === k), m = mem.get('mart');
   read();
   if (page === 'home') { const id = h.match(/^#g(\d+)/)?.[1]; if (good(id)) location.replace(`${up}g/${id}.html${x ? h.replace(/^#g\d+/, '#') : ''}`); }
   else if (page === 'price') {
     g = good(x?.g || h.match(/^#g(\d+)$/)?.[1]) || good(main.dataset.g); delete root.dataset.duo; $('#duo').innerHTML = ''; friend = me = null;
     // 주소에 값이 있으면 친구가 보낸 것이다. 답장이면 내가 먼저 보낸 값도 함께 있다
-    if (x?.one && g.m[x.one.m]) friend = x.one;
+    if (!just && x?.one && g.m[x.one.m]) friend = x.one;
     if (friend && x.two && g.m[x.two.m]) me = x.two;
-    item(g.id, x?.one ? me?.m || (known(m) ? m : main.dataset.m) : x?.m || (known(m) && g.m[m] ? m : main.dataset.m));
-    const n = mine && note.find(y => y.g === g.id && y.m === mart && y.s), was = n && { m: mart, p: n.q || n.s, k: n.q ? n.k || 1 : 1 };
+    item(g.id, x?.one && !just ? me?.m || (known(m) ? m : main.dataset.m) : x?.m || (known(m) && g.m[m] ? m : main.dataset.m));
+    if (just && x?.one && g.m[x.one.m]) item(g.id, x.one.m, x.one); // 부르기에서 말한 값
+    const n = saved && note.find(y => y.g === g.id && y.m === mart && y.s), was = n && { m: mart, p: n.q || n.s, k: n.q ? n.k || 1 : 1 };
     if (was && sureOf(verdict(g, mart, each(was), was.k))) item(g.id, mart, was);
-    if (friend) me ? duo(duoDone(D, g, friend, me), 'done') : askDuo();
+    if (friend) { pal = readDog(h) || { f: 0, n: '덥수' }; meet(pal, { g: g.id, ...friend }); me ? doneDuo() : askDuo(); }
     delete root.dataset.busy;
   }
   else if (page === 'list') { sent = /^#l/.test(h) ? h.slice(2).split('.').map(y => y.match(/^(\d+)m(\d)$/)).filter(Boolean).map(y => ({ g: y[1], m: D.marts[y[2]]?.[0] })).filter(y => good(y.g, y.m)) : null; if (!sent?.length) sent = null; list(); }
@@ -229,10 +248,33 @@ function load() {
   $('#fail').hidden = true;
   const slow = setTimeout(() => { $('#wait').hidden = false; }, 1500), stop1 = new AbortController(), t = setTimeout(() => stop1.abort(), 20000);
   fetch(`${up}data.json`, { signal: stop1.signal }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { D = useDays(d); stale(); start(); }).catch(e => { console.warn(e); $('#fail').hidden = false; pet && page !== 'home' ? pet.do('sad') : lost(); delete root.dataset.busy; })
+    .then(d => { D = useDays(d); gotData(D); stale(); start(); if (page === 'home') { news(); new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { o.disconnect(); pals1(); } }, { rootMargin: '300px' }).observe($('#pals')); } }).catch(e => { console.warn(e); $('#fail').hidden = false; pet && page !== 'home' ? pet.do('sad') : lost(); delete root.dataset.busy; })
     .finally(() => { clearTimeout(slow); clearTimeout(t); $('#wait').hidden = true; });
 }
 addEventListener('hashchange', () => { if (D && /^#[gldm]/.test(location.hash)) start(); });
+// ===== 친구네 개들. 링크를 열 때마다 이 휴대폰에만 적어 둔다 =====
+function pals() { const a = mem.get('pals', []); return Array.isArray(a) ? a.filter(p => FUR[p?.f]) : []; }
+function meet(p, x = {}) { mem.set('pals', [{ ...x, ...p }, ...pals().filter(y => y.n !== p.n || y.f !== p.f)].slice(0, 8)); }
+/** 우리 마당: 내 개와, 물건을 물고 놀러 온 친구네 개 */
+function pals1() {
+  const box = $('#pals'); if (!box || !D) return; const a = pals().map(p => ({ p, x: p.g && good(p.g, p.m) })), my = mine();
+  box.innerHTML = `<li><button type="button" id="myPet"><i data-f="${my.f}" data-act="${a.length ? 'dance' : 'hold'}"></i><b>${esc(my.n)}</b><small>털 색, 이름 고르기</small></button></li>${a.map(({ p, x }) => `<li><a href="${x ? `${up}g/${x.id}.html${pack(D, p, null, p)}` : '#heap'}"><i data-f="${p.f}" data-act="fetch"${x ? ` data-g="${x.id}"` : ''}></i><b>친구네 ${esc(petName(p.n))}</b><small>${x ? `${esc(x.n)} ${won(each(p))}` : '놀러 왔어요'}</small></a></li>`).join('')}`;
+  $('#palN').textContent = a.length ? `우리 마당에 ${a.length + 1}마리` : '우리 마당'; $('#palT').hidden = !!a.length;
+  box.querySelectorAll('i').forEach(e => dog(e, e.dataset.act, e.dataset.g && toy(good(e.dataset.g)), +e.dataset.f));
+}
+// ===== 덥수 부르기 =====
+let bell = null, gotData; const data = new Promise(r => { gotData = r; });
+const bellUp = () => bell ??= import('./call.js').then(m => m.caller($('#call'), { up, bark: `${up}bark.mp3`, calm, mem, pet: mine, data: () => data, keep: x => {
+  const P = each({ p: x.tag, k: x.a.k }), y = { g: x.g.id, m: x.m, p: x.g.m[x.m].l, d: x.g.m[x.m].d, ...(x.own ? { s: P, q: x.tag, k: x.a.k } : {}) }; edit(a => { const i = a.findIndex(z => z.g === y.g && z.m === y.m); if (i < 0) a.push(y); else a[i] = { ...a[i], ...y }; }); toast(`목록에 담았어요 (${note.length}개)`);
+} }));
+let bell1 = null; if ($('#call')) (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => bellUp().then(b => { bell1 = b; })); // 누른 그때 바로 듣도록 미리 받아 둔다
+const ring = t => { if (bell1) bell1.open(t); else bellUp().then(b => { bell1 = b; b.open(t); }); };
+/** 지난번에 연 뒤로 새로 싸진 것이 있으면 먼저 알린다 */
+function news() {
+  const now = tally(D).now.map(x => x.g.id), d = D.days.at(-1), was = mem.get('sale', null), n = was?.d < d ? now.filter(x => !was.i.includes(x)).length : 0;
+  if (guest) { $('.when').textContent = `친구네 ${ga(guest.n)} 놀러 왔어요`; meet(guest); } else if (n) $('.when').textContent = `지난번 뒤로 ${n}개가 새로 싸졌어요`;
+  if (was?.d !== d) mem.set('sale', { d, i: now });
+}
 yard(); heapUp();
 load();
 // 한 번 열면 신호가 약한 곳에서도 열린다

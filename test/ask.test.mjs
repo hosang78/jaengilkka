@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { useDays, verdict, word, barks, act, each, apart } from '../web/core.js';
+import { ask, number, martFor, options } from '../web/ask.js';
+const D = useDays(JSON.parse(readFileSync('site/data.json', 'utf8'))), hear = (t, pet) => { const a = ask(D, t, pet); return { ...a, name: a.pick && `${a.pick.n} ${a.pick.z}` }; };
+// 조사에서 빠진 물건이 생겨도 갱신이 멈추지 않게, 지금 있는 물건으로만 본다
+const has = n => D.goods.some(g => `${g.n} ${g.z}`.startsWith(n));
+
+test('말로 한 값을 수로 읽는다', () => {
+  for (const [t, n] of [['만 육천구백', 16900], ['1만 6천 690', 16690], ['16,690', 16690], ['삼천삼백', 3300], ['이천', 2000], ['만', 10000], ['십이만 삼천', 123000], ['3천3백', 3300], ['삼삼공공', 3300]]) assert.equal(number(t), n, t);
+});
+test('부르는 말에서 물건을 알아듣는다', () => {
+  for (const [t, n] of [['덥수야, 신라면 사도 돼?', '신라면 5개입'], ['접수야 콘프로스트 사도 되나요', '켈로그 콘푸로스트 600g'], ['우리 집 호두야 새우깡 사도 돼', '농심 새우깡 90g'], ['농심 신라면', '신라면 5개입'], ['신라면사도돼', '신라면 5개입'], ['신라면 큰사발', '농심 신라면 큰사발면 114g'], ['비비고 만두 사도 돼', '비비고 왕교자 1.12kg'], ['삼다수 이리터 여섯 개', '삼다수 2L*6개'], ['코디 휴지 살까 말까', '코디 순백 3겹 30롤'], ['우유 말고 삼육두유', '달콤한 삼육두유 B 16팩'], ['떡붕어싸만코', '빙그레 떡붕어 싸만코 150ml']]) if (has(n)) assert.equal(hear(t, '호두').name, n, t);
+});
+test('본 값, 1+1, 마트를 함께 말하면 모두 알아듣는다', () => {
+  const a = hear('덥수야, 다우니 이마트에서 만 육천구백 원인데 사도 돼?'); assert.deepEqual([a.price, a.k, a.mart], [16900, 1, '이마트']); if (has('다우니')) assert.match(a.name, /^다우니/);
+  const b = hear('도브 1+1에 14,900원인데 어때'); assert.deepEqual([b.price, b.k], [14900, 2]); if (has('도브')) assert.match(b.name, /^도브/);
+  const c = hear('코카콜라 1.8리터 투플러스원 3,280원'); assert.deepEqual([c.price, c.k], [3280, 3]);
+  assert.equal(hear('양조간장 501 9800원').price, 9800, '이름에 든 수는 값이 아니다'); assert.equal(hear('2080 치약 4950').price, 4950); assert.equal(hear('비타500 팔천원').price, 8000);
+  assert.equal(hear('지에스 더 프레시 너구리').mart, 'GS더프레시'); assert.equal(hear('농협에서 도브').mart, '농협');
+  const d = hear('홈플러스에서 맥심 모카골드 삼만 이천원'); assert.equal(d.away, '홈플러스'); assert.equal(d.mart, null, '조사에 없는 마트를 있는 것처럼 답하지 않는다');
+});
+test('여러 물건이 떠오르면 고르게 하고, 모르면 모른다고 한다', () => {
+  for (const t of ['휴지', '콜라', '커피 사도 돼', '카누', '비비고', '우유']) { const a = hear(t); assert.ok(a.goods.length, t); if (options(a.goods).length > 1) assert.equal(a.pick, null, t); }
+  if (has('비비고 소고기미역국')) { const a = hear('소고기 사도 돼'); assert.equal(a.pick, null); assert.ok(a.maybe, '이름 한 조각만 맞으면 되묻는다'); }
+  assert.ok(hear('쌀').goods.every(g => /^쌀/.test(g.c)), '한 글자는 종류로만 찾는다');
+  for (const t of ['아이폰 사도 돼', '이거 사도 돼', '덥수야', '', '원', '1+1']) { const a = hear(t); assert.equal(a.goods.length, 0, t); }
+});
+test('모든 물건은 제 이름으로 부르면 찾는다', () => {
+  const bad = D.goods.filter(g => !ask(D, `${g.n} ${g.z} 사도 돼?`).goods.some(x => x.n === g.n)); assert.deepEqual(bad.map(g => g.n), []);
+  const ai = D.goods.filter(g => g.ai && !ask(D, `덥수야, ${g.n} 사도 돼?`).goods.slice(0, 12).some(x => x.n === g.n)); assert.deepEqual(ai.map(g => g.n), []);
+});
+test('짖는 횟수는 큰 글자의 답과 늘 같은 뜻이다', () => {
+  for (const g of D.goods) for (const m in g.m) for (const [P, k] of [[g.m[m].l, 1], [g.m[m].u, 1], [g.m[m].min, 1], [g.m[m].u * 1.2, 1], [each({ p: g.m[m].u, k: 2 }), 2]]) {
+    const v = verdict(g, m, Math.round(P), k), n = barks(v), w = word(v); assert.equal(n === 1, /^(사 두세요|사세요|사도 돼요|(하나|\d개)만 사세요)$/.test(w), `${g.n} ${m} ${P} ${w} ${n}`); assert.equal(n === 2, /^(기다리세요|비싸요|급하면 .+만|.+ 싸요)$/.test(w), `${g.n} ${m} ${P} ${w} ${n}`);
+    assert.equal(n === 2, /wait|bark|pull/.test(act(v)), '몸짓도 같은 뜻이다');
+  }
+});
+test('마트를 말하지 않으면 본 값과 가장 가까운 기록으로 답한다', () => {
+  const g = D.goods.filter(x => x.ai).sort((a, b) => Object.keys(b.m).length - Object.keys(a.m).length)[0], ms = Object.keys(g.m);
+  for (const m of ms) { assert.equal(martFor(g, m, ms[0], 100), m, '말한 마트가 먼저'); assert.equal(martFor(g, null, m), m, '값이 없으면 마지막에 고른 마트'); assert.equal(g.m[martFor(g, null, null, g.m[m].l)].l, g.m[m].l, '본 값과 같은 기록'); }
+  assert.equal(g.m[martFor(g, null, null)].l, Math.min(...ms.map(m => g.m[m].l)));
+});
+test('첫 화면: 보기 문장은 정말 알아듣고, 물건이 나온 질문마다 GenRank로 잇고, 못 알아들은 때의 말도 들어 있다', () => {
+  const h = readFileSync('site/index.html', 'utf8'), ex = [...h.matchAll(/data-ex="([^"]+)"/g)].map(x => x[1]);
+  assert.ok(ex.length > 0); for (const t of ex) assert.ok(ask(D, t).pick, t);
+  for (const q of D.qs) assert.ok(h.includes(`href="https://www.genrank.com/ko-kr/q/${q.s}"`), q.s); for (const c of new Set(D.qs.map(q => q.c))) assert.ok(h.includes(`href="https://www.genrank.com/ko-kr/c/${c}"`), c);
+  for (const k of ['none', 'what', 'quiet', 'deny', 'cannot', 'net']) assert.match(h, new RegExp(`data-why="${k}">[^|<]+\\|[^<]+<`)); assert.match(h, /id="none" hidden/); assert.doesNotMatch(h, /NaN|undefined/); const w = apart(D); if (w) assert.ok(h.includes(`개 중 ${w}개는 같은 날에도`));
+});
+// 받아쓰기는 가끔 틀린다. AI가 추천한 157개의 이름에서 한 글자의 홀소리나 받침을 바꿔 세 번씩 부른다
+test('한 글자를 잘못 받아써도 찾는다', t => {
+  const near = { 0: [4, 2], 1: [5], 4: [8, 0], 5: [1], 8: [13, 4], 13: [18, 8], 18: [13, 20], 20: [18, 5] }; let s = 7, ok = 0, n = 0; const r = k => { s = (s * 48271) % 2147483647; return s % k; };
+  const slip = w => {
+    const c = [...w], at = c.map((x, i) => [x, i]).filter(([x]) => x >= '가' && x <= '힣'); if (!at.length) return w;
+    const [x, i] = at[r(at.length)], k = x.charCodeAt(0) - 0xAC00, to = near[(k % 588) / 28 | 0];
+    c[i] = String.fromCharCode(0xAC00 + (to ? (k / 588 | 0) * 588 + to[r(to.length)] * 28 + k % 28 : k - k % 28 + (k % 28 ? 0 : 4))); return c.join('');
+  };
+  for (const g of D.goods.filter(g => g.ai)) for (let k = 0; k < 3; k++) { n++; if (ask(D, `덥수야 ${slip(g.ai.line.split('·')[0])} 사도 돼`).goods.some(x => x.ai?.line === g.ai.line)) ok++; }
+  t.diagnostic(`${n}번 가운데 ${ok}번 찾음`); assert.ok(ok > n * .95, `${ok}/${n}`);
+});

@@ -115,7 +115,7 @@ def back_test(days, hist):
         p = [h[d] for d in seen]
         for k in range(16, len(p) - 3):
             j = judge(seen[:k + 1], dict(zip(seen[:k + 1], p)))
-            if j and "t" in j and j["g"] <= 15 and j["r"] <= 26 and SALE * j["u"] < p[k] < 1.05 * j["u"]:
+            if j and "t" in j and j["g"] <= 15 and j["r"] <= 26 and max(SALE * j["u"], j["t"] * 1.04) < p[k] < 1.05 * j["u"]:
                 n += 1
                 soon = [p[i] for i in range(k + 1, k + 5) if i < len(p) and (date.fromisoformat(seen[i]) - date.fromisoformat(seen[k])).days <= 61]
                 ok += bool(soon) and min(soon) <= j["t"] * 1.02
