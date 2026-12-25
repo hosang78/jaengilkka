@@ -188,7 +188,7 @@ document.addEventListener('click', e => {
   else if (d.fur) { my.f = +d.fur; press('fur', d.fur); const u = page === 'price' ? toy(g) : null; pup = dog($('#pup'), u ? 'fetch' : 'dance', u, my.f); pup.hop(24); }
   else if (d.pet) { savePet(); if (d.pet === 'send') tell(); else { pals1(); toast(`${ga(my.n)} 됐어요`); } }
   else if (b.id === 'myPet') openPet('우리 집 개', 'keep');
-  else if (b.id === 'callme') ring(b.dataset.ex);
+  else if (b.id === 'callme' || (d.ex && !b.closest('#call'))) ring(d.ex);
   else if ('reply' in d) reply();
   else if ('solo' in d) solo();
   else if (d.say) answerQuiz(d.say);

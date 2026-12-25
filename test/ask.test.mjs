@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { useDays, verdict, word, barks, act, each, apart } from '../web/core.js';
+import { useDays, verdict, word, barks, act, each, apart, skin } from '../web/core.js';
 import { ask, number, martFor, options } from '../web/ask.js';
 const D = useDays(JSON.parse(readFileSync('site/data.json', 'utf8'))), hear = (t, pet) => { const a = ask(D, t, pet); return { ...a, name: a.pick && `${a.pick.n} ${a.pick.z}` }; };
 // 조사에서 빠진 물건이 생겨도 갱신이 멈추지 않게, 지금 있는 물건으로만 본다
@@ -46,7 +46,7 @@ test('첫 화면: 보기 문장은 정말 알아듣고, 물건이 나온 질문�
   const h = readFileSync('site/index.html', 'utf8'), ex = [...h.matchAll(/data-ex="([^"]+)"/g)].map(x => x[1]);
   assert.ok(ex.length > 0); for (const t of ex) assert.ok(ask(D, t).pick, t);
   for (const q of D.qs) assert.ok(h.includes(`href="https://www.genrank.com/ko-kr/q/${q.s}"`), q.s); for (const c of new Set(D.qs.map(q => q.c))) assert.ok(h.includes(`href="https://www.genrank.com/ko-kr/c/${c}"`), c);
-  for (const k of ['none', 'what', 'quiet', 'deny', 'cannot', 'net']) assert.match(h, new RegExp(`data-why="${k}">[^|<]+\\|[^<]+<`)); assert.match(h, /id="none" hidden/); assert.doesNotMatch(h, /NaN|undefined/); const w = apart(D); if (w) assert.ok(h.includes(`개 중 ${w}개는 같은 날에도`));
+  for (const k of ['none', 'what', 'quiet', 'deny', 'cannot', 'net']) assert.match(h, new RegExp(`data-why="${k}">[^|<]+\\|[^<]+<`)); assert.match(h, /id="none" hidden/); assert.doesNotMatch(h, /NaN|undefined/); for (const [, t, k, n, big] of h.matchAll(/data-ex="([^"]+)"><span>.*?<\/span><b data-k="(\w+)"><img[^>]+>(멍![^<]*?) <strong>([^<]+)</g)) { const a = ask(D, t), m = martFor(a.pick, a.mart, null, a.price), v = verdict(a.pick, m, each({ p: a.price, k: a.k }), a.k); assert.deepEqual([skin(v), n.split('멍').length - 1, word(v)], [k, barks(v), big], t); } const w = apart(D); if (w) assert.ok(h.includes(`개 중 ${w}개는 같은 날에도`));
 });
 // 받아쓰기는 가끔 틀린다. AI가 추천한 157개의 이름에서 한 글자의 홀소리나 받침을 바꿔 세 번씩 부른다
 test('한 글자를 잘못 받아써도 찾는다', t => {

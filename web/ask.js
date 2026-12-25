@@ -117,10 +117,10 @@ export function ask(D, said, pet = '덥수') {
 
 /** 여러 물건이 떠오를 때 고르게 할 것. 같은 이름은 하나만 */
 export const options = (a, n = 6) => { const seen = new Set(); return a.filter(g => { const k = g.n + g.z; return !seen.has(k) && seen.add(k); }).slice(0, n); };
-/** 어느 마트의 기록으로 답할지. 말한 곳이 먼저다. 본 값만 말했으면 마지막 조사 값이 그 값과 가장 가까운 곳(마지막에 고른 곳은 더 가깝게 친다), 값도 없으면 마지막에 고른 곳이나 가장 싼 곳 */
+/** 어느 마트의 기록으로 답할지. 말한 곳이 먼저다. 본 값만 말했으면 마지막 조사 값이 그 값과 가장 가까운 곳(마지막에 고른 곳은 더 가깝게 친다), 값도 없으면 마지막에 고른 곳이나 가장 싼 곳. 같으면 더 새로 조사한 곳 */
 export function martFor(g, said, last, price = 0) {
-  const a = Object.keys(g.m), far = m => Math.abs(g.m[m].l / price - 1) - (m === last ? .1 : 0);
+  const a = Object.keys(g.m), far = m => Math.abs(g.m[m].l / price - 1) - (m === last ? .1 : 0), late = (x, y) => (g.m[x].d === g.m[y].d ? 0 : g.m[x].d < g.m[y].d ? 1 : -1);
   if (said && g.m[said]) return said;
-  if (price) return a.sort((x, y) => far(x) - far(y))[0];
-  return last && g.m[last] ? last : a.sort((x, y) => g.m[x].l - g.m[y].l)[0];
+  if (price) return a.sort((x, y) => far(x) - far(y) || late(x, y))[0];
+  return last && g.m[last] ? last : a.sort((x, y) => g.m[x].l - g.m[y].l || late(x, y))[0];
 }

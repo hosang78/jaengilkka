@@ -14,8 +14,8 @@ const FILES = ['dog.js', 'heap.js', 'core.js', 'art.js', 'ask.js', 'call.js', 'a
 const ver = createHash('sha1'); for (const f of [...FILES.map(f => `web/${f}`), 'site/data.json']) ver.update(readFileSync(f));
 const V = ver.digest('hex').slice(0, 8), stamp = t => t.replace(/\b(dog\.js|heap\.js|core\.js|art\.js|ask\.js|call\.js|app\.js|bark\.mp3|style\.css|data\.json|[a-z-]+\.woff2)(?=["'`)])/g, `$1?v=${V}`);
 for (const f of FILES) if (/woff2|mp3/.test(f)) copyFileSync(`web/${f}`, `site/${f}`); else writeFileSync(`site/${f}`, stamp(readFileSync(`web/${f}`, 'utf8')));
-for (const k of ['icon', ...KIND.map(k => `goods/${k[0]}`), ...MORE.map(k => `goods/${k}`), ...PROPS.map(k => `goods/${k}`)]) copyFileSync(`web/img/${k}.webp`, `site/img/${k}.webp`);
-copyFileSync('web/img/icon.png', 'site/icon.png'); copyFileSync('web/img/dog/tilt.webp', 'site/img/lost.webp');
+for (const k of [...KIND.map(k => `goods/${k[0]}`), ...MORE.map(k => `goods/${k}`), ...PROPS.map(k => `goods/${k}`)]) copyFileSync(`web/img/${k}.webp`, `site/img/${k}.webp`);
+copyFileSync('web/img/icon.png', 'site/icon.png'); copyFileSync('web/img/dog/tilt.webp', 'site/img/lost.webp'); copyFileSync('web/img/dog/face.webp', 'site/img/face.webp');
 // 마트마다 공개가 늦을 수 있다. 다른 마트보다 뒤처진 곳은 언제 값인지 밝힌다
 const lag = Object.entries(Object.groupBy(D.marts.map(([k, n]) => [n, D.goods.reduce((a, g) => g.m[k]?.d > a ? g.m[k].d : a, '')]).filter(x => x[1] && x[1] < D.days.at(-1)), x => x[1]))
   .map(([d, a]) => `${a.map(x => x[0]).join(', ')}: ${day(d)} 조사까지 나왔어요.`).join(' ');
@@ -100,10 +100,14 @@ const brief = g => [g.ai.line, g.n.split(' ').slice(1).join(' '), g.n.split(' ')
 const fame = (a, b) => b.g.ai.m.length - a.g.ai.m.length || b.g.ai.a - a.g.ai.a, firstOf = (a, f) => { for (const x of a) { const t = f(x); if (t) return t; } return null; };
 const said1 = new Set(), plain = n => x => { const w = brief(x.g), t = `${w} 사도 돼?`; return w && !said1.has(w) && sure(t, n) && said1.add(w) && t; };
 const LOUD = firstOf([...T.wait].sort(fame), plain(2)); // 공유 그림에 쓰는 짧은 말
+/** 같은 가격표인데 낱개면 아직이고 1+1이면 살 때인 물건. 말 한마디에 답이 갈리는 것을 보인다 */
+const PAIR = firstOf([...[...T.now].sort(fame), ...[...T.same, ...T.wait].sort(fame)], x => { const n = brief(x.g), a = n && Object.entries(x.g.m).find(([m, j]) => sure(`${m}에서 ${n} ${j.u}원`, 2) && sure(`${m}에서 ${n} ${j.u}원 1+1`, 1)); return a && said1.add(n) && ['', ' 1+1'].map(k => `${a[0]}에서 ${n} ${won(a[1].u)}${k}인데 사도 돼?`); });
 const EX = [
   firstOf([...T.wait].sort(fame), x => { const w = brief(x.g), t = `${x.m}에서 ${w} 사도 돼?`; return w && sure(t, 2, '기다리세요') && said1.add(w) && t; }) || LOUD, firstOf([...T.now].sort(fame), plain(1)),
-  firstOf([[...T.now].sort(fame), [...T.same, ...T.wait].sort(fame)].flat(), x => { const n = brief(x.g), a = n && !said1.has(n) && Object.entries(x.g.m).find(([m, j]) => sure(`${m}에서 ${n} ${j.u}원`, 2) && sure(`${m}에서 ${n} ${j.u}원 1+1`, 1)); return a && `${a[0]}에서 ${n} ${won(a[1].u)} 1+1인데 사도 돼?`; }),
+  PAIR?.[1],
 ].filter(Boolean);
+const told = t => { const a = ask(D, t), m = martFor(a.pick, a.mart, null, a.price); return verdict(a.pick, m, each({ p: a.price || a.pick.m[m].l, k: a.k }), a.k); };
+const talk = PAIR ? `<section class="sec rest talk"><h2>같은 가격표, 다른 답</h2>${PAIR.map(t => { const v = told(t); return `<button type="button" data-ex="${t}"><span>“${t.replace('1+1', '<em>1+1</em>')}”</span><b data-k="${skin(v)}"><img src="img/face.webp" width="40" height="40" alt="덥수" loading="lazy">${barks(v) > 1 ? '멍! 멍!' : '멍!'} <strong>${word(v)}</strong></b></button>`; }).join('')}</section>` : '';
 const CALL = ask(D, '신라면').pick ? '신라면 사도 돼?' : EX[0] || '이거 사도 돼?';
 const rule = '<p class="rule"><span><b>멍!</b> 한 번은 사세요</span><span><b>멍멍!</b> 두 번은 기다리세요</span></p>';
 const bell = `<dialog id="call" aria-labelledby="hear" data-s="listen"><div class="cT"><button type="button" class="q" id="mute" aria-pressed="false" aria-label="짖는 소리 끄기">${icon('sound')}</button><button type="button" class="q" data-close aria-label="닫기">${icon('x')}</button></div>
@@ -126,7 +130,7 @@ writeFileSync('site/index.html', shell({ up: '', path: '', og: 'og/home.jpg', v:
 <div class="st" id="st"><i id="dog2" aria-hidden="true"></i></div>
 <div class="ctl"><div id="then"><p class="tq"><b>그때는 몇 개였을까?</b><button type="button" class="lnk" id="redo">다시 털어!</button></p><div class="bars" style="--m:${MOST};--c:${LIT.length}">${bars}<input type="range" id="wr" min="0" max="${end}" value="${end}" aria-label="조사한 날"></div></div><button type="button" class="go" id="shake" hidden>탈탈 털어!<small id="tip" hidden>휴대폰을 흔들어도 돼요</small></button></div>
 <p class="fp"><b>덥수가 몸을 털면 평소보다 싼 것만 남아요</b><span>AI 답 ${md(D.week)} 주, 마트 값 ${md(D.days.at(-1))}.</span> <span>다음 조사는 ${md(NEXT)}쯤이에요.</span> <span>월요일과 목요일 아침마다 새 자료를 받아요.</span></p>${sources}</section>
-<section class="sec rest">${sale.length ? `<h2>지금 살 때예요</h2><div id="sale">${lists(sale, 8)}</div>` : ''}${later.length ? `<h2>기다리면 싸지는 것</h2>${lists(later, 4)}` : ''}
+${talk}<section class="sec rest">${sale.length ? `<h2>지금 살 때예요</h2><div id="sale">${lists(sale, 8)}</div>` : ''}${later.length ? `<h2>기다리면 싸지는 것</h2>${lists(later, 4)}` : ''}
 <div class="yard"><h2 id="palN">우리 마당</h2><p id="palT">털 색과 이름을 골라 우리 집 개를 만드세요. 친구에게 물건을 보내면 그 개가 물고 달려가고, 친구가 보낸 개는 여기 모여요.</p><ul id="pals"></ul></div>
 <ul class="rows pl">${link1('find.html', 'shelf', '종류로 찾기')}${link1('quiz.html', 'calendar', '오늘의 퀴즈', '그날 그 가격, 사 뒀어야 했을까?')}<li><button type="button" data-week>${pic({ p: 'tag' })}<span><b>친구에게 싼 것 보내기</b></span>${icon('send')}</button></li></ul>
 <h2>덥수는 비싼 값을 쫓는 삽살개예요</h2><p class="who2">${WIDE ? `AI가 추천한 ${T.all}개 중 ${WIDE}개는 같은 날에도 마트에 따라 값이 1.5배 넘게 벌어진 적이 있어요. ` : ''}AI는 무엇을 살지 추천하고, 덥수는 언제 어디서 살지 짖어서 알려 줘요. 삽살개라는 이름에는 나쁜 기운을 쫓는 개라는 뜻이 있어요.</p></section>${bell}`, 'index').replace('<script type="module"', `<script type="application/json" id="lit">${PILE}</script>\n<script type="module"`));
