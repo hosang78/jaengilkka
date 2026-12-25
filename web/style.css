@@ -44,7 +44,7 @@ footer{text-align:center;font-size:12.5px;color:var(--soft);padding:26px 0 14px}
 :root:has([data-page=price])[data-v=stock]{background:var(--yel)}:root:has([data-page=price])[data-v=wait]{background:var(--sky)}:root:has([data-page=price])[data-v=need]{background:var(--mint)}:root:has([data-page=price])[data-v=none]{background:var(--gray)}
 .it h1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.it small{color:inherit;opacity:.75;font-weight:400}#keep{flex:none;min-height:44px;padding:0 14px 0 8px;font-size:14px}#keep[aria-pressed=true]{font-weight:700}
 .ans{flex:1 1 0!important;min-height:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px}
-.ans>*{flex-shrink:0}.ans>.pic{flex:0 1 auto;min-height:70px;width:auto;height:150px;margin:0 auto 8px}
+:root[data-busy]{background:#fff!important}[data-busy] .ans{visibility:hidden}.ans>*{flex-shrink:0}.ans>.pic{flex:0 1 auto;min-height:70px;width:auto;height:150px;margin:0 auto 8px}
 #aiN{min-height:36px;margin:-6px 0 -4px;padding:0 10px;font-size:17px;font-weight:700;text-align:center;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
 #say{font-size:46px;font-weight:800;line-height:1.14;letter-spacing:-.06em}#say.long{font-size:38px}
 #sub{font-size:17px;font-weight:700;line-height:1.45;margin-top:8px}

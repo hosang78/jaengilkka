@@ -20,14 +20,16 @@ const lag = Object.entries(Object.groupBy(D.marts.map(([k, n]) => [n, D.goods.re
   .map(([d, a]) => `${a.map(x => x[0]).join(', ')}: ${day(d)} 조사까지 나왔어요.`).join(' ');
 const A = audit(D);
 
-const head = ({ up, title, desc, path, og, v, ot = title, od = desc }) => `<!doctype html>
+// 주소에 마트나 친구 값이 적혀 있으면, 자료가 올 때까지 이 페이지의 기본 답을 가려 둔다. 다른 마트의 답이 잠깐 보이지 않게
+const BUSY = 'if(location.hash){const r=document.documentElement;r.dataset.busy=1;setTimeout(()=>delete r.dataset.busy,9e3)}';
+const head = ({ up, goods, title, desc, path, og, v, ot = title, od = desc }) => `<!doctype html>
 <html lang="ko" data-v="${v}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${path}">
 <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="${NAME}">
 <meta property="og:title" content="${esc(ot)}"><meta property="og:description" content="${esc(od)}"><meta property="og:url" content="${SITE}${path}">
 <meta property="og:image" content="${SITE}${og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${'#FFFFFF'}"><link rel="icon" href="${up}icon.png"><link rel="apple-touch-icon" href="${up}icon.png"><link rel="preload" href="${up}body-eb.woff2?v=${V}" as="font" type="font/woff2" crossorigin><link rel="manifest" href="${up}app.webmanifest"><link rel="stylesheet" href="${up}style.css?v=${V}">
-<script>/* 화면 넘김 효과를 못 쓰면 효과만 건너뛴다 */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const v=e.viewTransition;v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p.catch(()=>{}))})</script>${path ? '' : `<script type="application/ld+json">${LD}</script>`}</head>`;
+<script>/* 화면 넘김 효과를 못 쓰면 효과만 건너뛴다 */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const v=e.viewTransition;v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p.catch(()=>{}))});${goods ? BUSY : ''}</script>${goods ? `<link rel="preload" href="${up}data.json?v=${V}" as="fetch" crossorigin>` : ''}${path ? '' : `<script type="application/ld+json">${LD}</script>`}</head>`;
 const FAQ = [
   [`${NAME}는 무엇을 알려 주나요?`, 'AI에게 물으면 나오는 생필품을 지금 이 값에 사도 되는지, 기다릴지, 다른 마트가 싼지 알려 줍니다. 마트 가격표에 적힌 값을 넣으면 14개월 가격 기록과 비교해 답합니다.'],
   ['AI 답은 어디에서 가져오나요?', `GenRank.com이 매주 AI ${D.ais.length}개에 같은 질문을 하고 모은 답입니다. 질문 ${D.nq}개, 답 ${D.na}편을 읽어 물건 이름이 나온 것만 셉니다.`],
@@ -60,7 +62,7 @@ const shell = (o, attr, body, on) => `${head(o)}
 function tool(g, mart, o) {
   setBase(o.up);
   const P = g.m[mart].l, v = verdict(g, mart, P), j = g.m[mart];
-  return shell({ ...o, v: skin(v) }, `data-page="price" data-g="${g.id}" data-m="${mart}"`, `
+  return shell({ ...o, goods: true, v: skin(v) }, `data-page="price" data-g="${g.id}" data-m="${mart}"`, `
 <header class="it"><a class="back" href="${o.up}index.html" aria-label="처음으로">${icon('back')}</a><h1 id="name">${esc(g.n)} <small>${esc(g.z)}</small></h1><button type="button" id="keep" aria-pressed="false">목록에 담기</button></header>${say}
 <div id="duo"></div>
 <section class="ans" id="ans" data-k="${skin(v)}">${pic(g).replace(' loading="lazy"', '')}<button type="button" id="aiN"${g.ai ? '' : ' hidden'}>${lead(g, v)}</button><p id="say" aria-live="polite"${word(v).length > 6 ? ' class="long"' : ''}>${word(v)}</p><p id="sub">${esc(why(v)).replace('\n', '<br>')}</p><div id="gauge">${gauge(g, v)}</div>

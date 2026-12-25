@@ -185,6 +185,7 @@ function start() {
     const n = mine && note.find(y => y.g === g.id && y.m === mart && y.s), was = n && { m: mart, p: n.q || n.s, k: n.q ? n.k || 1 : 1 };
     if (was && sureOf(verdict(g, mart, each(was), was.k))) item(g.id, mart, was);
     if (friend) me ? duo(duoDone(D, g, friend, me), 'done') : askDuo();
+    delete root.dataset.busy;
   }
   else if (page === 'list') { sent = /^#l/.test(h) ? h.slice(2).split('.').map(y => y.match(/^(\d+)m(\d)$/)).filter(Boolean).map(y => ({ g: y[1], m: D.marts[y[2]]?.[0] })).filter(y => good(y.g, y.m)) : null; if (!sent?.length) sent = null; list(); }
   else if (page === 'quiz') { const q = h.match(/^#d(20\d\d)(\d\d)(\d\d)s([0-5])$/), d = q && `${q[1]}-${q[2]}-${q[3]}`, fine = d && !isNaN(Date.parse(d)) && d <= today(); openQuiz(fine ? d : today(), fine ? +q[4] : null); }
@@ -199,7 +200,7 @@ function load() {
   $('#fail').hidden = true;
   const slow = setTimeout(() => { $('#wait').hidden = false; }, 1500), stop1 = new AbortController(), t = setTimeout(() => stop1.abort(), 20000);
   fetch(`${up}data.json`, { signal: stop1.signal }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { D = useDays(d); stale(); start(); }).catch(e => { console.warn(e); $('#fail').hidden = false; })
+    .then(d => { D = useDays(d); stale(); start(); }).catch(e => { console.warn(e); $('#fail').hidden = false; delete root.dataset.busy; })
     .finally(() => { clearTimeout(slow); clearTimeout(t); $('#wait').hidden = true; });
 }
 addEventListener('hashchange', () => { if (D && /^#[gldm]/.test(location.hash)) start(); });
