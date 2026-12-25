@@ -153,7 +153,19 @@ def said_by_week(goods, kind):
     now_ai = {i for x in W[weeks[-1]].values() for i in x["on"]} if weeks else set()
     names = {g["goodId"]: kind.get(g["goodSmlclsCode"], {}).get("codeName", "") for g in goods}
     ids = {n: [g["goodId"] for g in goods if any(s in g["goodName"] for s in subs)] for n, _, subs in LINES}
-    out, change = {}, {"new": [], "gone": []}
+    out, change = {}, {"new": [], "gone": [], "each": [[] for _ in weeks[1:]]}
+
+    def told(line, mine, w0, w1):
+        """앞 주와 뒤 주에 이 물건을 말한 AI. 두 주 모두 답이 있는 질문과 AI끼리만 본다."""
+        was, now = set(), set()
+        for s in mine:
+            a, b = W[w0].get(s), W[w1].get(s)
+            if a and b:
+                both = set(a["on"]) & set(b["on"]) & now_ai
+                was |= both & set(a["say"].get(line, []))
+                now |= both & set(b["say"].get(line, []))
+        return was, now
+
     for line in ids:
         ask = {s: {names[i] for i in fits(t, line, ids, names)} for s, t in text.items()}
         for k in sorted({names[i] for i in ids[line]}):
@@ -164,13 +176,12 @@ def said_by_week(goods, kind):
             for w in weeks:
                 on = [s for s in mine if W[w].get(s, {}).get("on")]
                 row.append(sum(1 << i for i in {i for s in on for i in W[w][s]["say"].get(line, [])} & now_ai) if on else -1)
-            x = {"w": row}
-            if len(weeks) > 1 and any(row[-2:]):
-                a, b, now, was = W[weeks[-2]], W[weeks[-1]], set(), set()
-                for s in mine:
-                    both = set(a.get(s, {}).get("on", [])) & set(b.get(s, {}).get("on", [])) & now_ai
-                    was |= both & set(a[s]["say"].get(line, []) if s in a else [])
-                    now |= both & set(b[s]["say"].get(line, []) if s in b else [])
+            x, pairs = {"w": row}, [told(line, mine, *p) for p in zip(weeks, weeks[1:])]
+            for a, (was, now) in zip(change["each"], pairs):
+                if now and not was:
+                    a.append([line, k])
+            if pairs and any(row[-2:]):
+                was, now = pairs[-1]
                 x["up"], x["dn"] = sorted(now - was), sorted(was - now)
                 if now and not was:
                     change["new"].append([line, k])
@@ -204,12 +215,19 @@ def build():
                     "ai": {**ai[i], **by.get((ai[i]["line"], k.get("codeName", "")), {})} if i in ai else None, "m": m})
     have = {g["id"] for g in out}
     qs = [{**q, "i": [[g, i["n"]] for i in q["i"] for g in i["g"] if g in have]} for q in A["qs"]]
-    # 말이 바뀐 제품군마다 파는 마트가 많은 상품 하나를 대표로 보인다
-    def one(line, k):
+
+    def one(line, k, now=False):
+        """말이 바뀐 제품군마다 파는 마트가 많은 상품 하나를 대표로 보인다. now면 이번 주 답에 이 이름으로 이어진 상품만"""
         subs = next(s for n, _, s in LINES if n == line)
-        a = [g for g in out if g["c"] == k and any(s in g["n"] for s in subs)]
+        a = [g for g in out if g["c"] == k and any(s in g["n"] for s in subs) and not (now and (g["ai"] or {}).get("line") != line)]
         return max(a, key=lambda g: len(g["m"]))["id"] if a else None
-    moved = {t: [[i, *x[2:]] for x in change[t] if (i := one(*x[:2]))] for t in change}
+
+    # 이번 주 답이 모자라 지난주끼리만 견줄 수 있으면, 새로 나왔다고 하지 않는다
+    if weeks and weeks[-1] != A["week"]:
+        change = {"new": [], "gone": [], "each": []}
+    moved = {"new": [[i] for x in change["new"] if (i := one(*x, now=True))], "gone": [[i, *x[2:]] for x in change["gone"] if (i := one(*x[:2]))]}
+    # 주마다 새로 추천된 물건 수. 마지막이 이번 주
+    moved["each"] = [sum(bool(one(*x)) for x in a) for a in change["each"][:-1]] + [len(moved["new"])] * bool(change["each"])
     return {"weeks": weeks, "names": [n for _, n in AIS], "moved": moved, "tip": A.get("tip"), "days": days, "week": A["week"], "nq": A["nq"], "na": A["na"], "ais": A["ais"], "marts": MARTS, "bt": back_test(days, hist), "goods": out, "qs": [q for q in qs if len(q["i"]) >= 2]}
 
 

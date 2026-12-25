@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { useDays, verdict, word, barks, act, each, apart, skin, tally, esc } from '../web/core.js';
+import { useDays, verdict, word, barks, act, each, apart, skin, tally, esc, feed, goal, moved } from '../web/core.js';
 import { ask, number, martFor, options } from '../web/ask.js';
 const D = useDays(JSON.parse(readFileSync('site/data.json', 'utf8'))), hear = (t, pet) => { const a = ask(D, t, pet); return { ...a, name: a.pick && `${a.pick.n} ${a.pick.z}` }; };
 // 조사에서 빠진 물건이 생겨도 갱신이 멈추지 않게, 지금 있는 물건으로만 본다
@@ -64,6 +64,24 @@ test('첫 화면의 단추 셋, 세 가지 사실, 같은 날 가격표, 그때 
   // 그때 물었다면: 그 마트의 두 조사 값이 맞고, 잇따른 조사다
   const r = h.match(/class="rec"><span>그때 물었다면\? (.*?), ([^,<]+)<\/span><b data-k="wait"><i>(.*?)<\/i>멍멍! (.*?)원<\/b><b data-k="stock"><i>(.*?)<\/i>멍! (.*?)원</);
   if (r) { const [, name, m, d, p, e, q] = r; assert.equal(day(e), day(d) + 1); assert.ok(D.goods.some(g => esc(g.n) === name && g.m[m]?.p[day(d)] === num(p) && g.m[m].p[day(e)] === num(q)), r[0]); assert.ok(num(q) <= num(p) * .85); }
+});
+test('첫 화면의 세 칸: 적은 수와 물건이 자료와 같고, 새 추천은 지난주에 없던 것이다', () => {
+  const h = readFileSync('site/index.html', 'utf8'), F = JSON.parse(h.match(/id="feed"[^>]*>(.*?)<\/script>/s)[1]), T = tally(D), chips = [...h.matchAll(/data-tab="(\w+)" aria-pressed="(\w+)"><small>([^<]+)<\/small><b>([^<]+)</g)].map(x => x.slice(1));
+  assert.deepEqual(F, JSON.parse(JSON.stringify(feed(D)))); assert.doesNotMatch(JSON.stringify(F), /null|NaN|undefined/);
+  const want = [T.now.length && ['now', '2주마다 바뀌는', `싼 것 ${T.now.length}개`], D.moved.new.length && ['new', '매주 바뀌는', `AI 새 추천 ${D.moved.new.length}개`], ['eye', '싸질 때까지', '지켜보기']].filter(Boolean);
+  assert.deepEqual(chips, want.map(([k, a, b], i) => [k, String(!i), a, b])); const x0 = F[want[0][0]][0]; assert.ok(h.includes(`<a id="what" href="g/${x0.g}.html#m${x0.m}"><b>${esc(x0.n)}<`));
+  assert.deepEqual(F.now.map(x => x.g).sort(), T.now.map(x => x.g.id).sort()); assert.deepEqual(F.new.map(x => x.g).sort(), D.moved.new.map(x => x[0]).sort()); assert.ok(F.eye.length > 0);
+  for (const x of F.new) { const g = D.goods.find(y => y.id === x.g); assert.ok(g.ai.up.length && !g.ai.dn.length, g.n); assert.equal(x.e.split('멍').length - 1, barks(verdict(g, D.marts[x.m][0], x.p)), g.n); }
+  // 찾기 화면의 "새로 나온 것"도 같은 물건이고, 주마다 센 수의 끝이 이번 주다
+  assert.deepEqual(moved(D).up.map(x => x.g.id), D.moved.new.map(x => x[0]).slice(0, 18)); assert.equal(D.moved.each.at(-1) ?? 0, D.moved.new.length);
+});
+test('"얼마 되면 물고 있을게요"는 다음 조사에서 그 값이 나오면 모든 물건과 마트에서 지켜진다', t => {
+  const day = '2099-01-01', E = { ...D, days: [...D.days, day] }; let n = 0;
+  for (const g of D.goods) for (const m in g.m) {
+    const p = goal(g, m); if (!p) continue; n++; assert.ok(p < g.m[m].l);
+    const y = { ...g, m: Object.fromEntries(Object.entries(g.m).map(([k, j]) => [k, { ...j, d: day, l: k === m ? p : j.l, p: [...j.p, k === m ? p : j.l] }])) }; useDays(E); const ok = tally(E, [y]).now.length; useDays(D); assert.ok(ok, `${g.n} ${m} ${p}`);
+  }
+  t.diagnostic(`${n}곳에서 확인`); for (const x of feed(D).eye) if (x.e.startsWith('되면')) assert.equal(goal(D.goods.find(g => g.id === x.g), D.marts[x.m][0]), x.p);
 });
 // 받아쓰기는 가끔 틀린다. AI가 추천한 157개의 이름에서 한 글자의 홀소리나 받침을 바꿔 세 번씩 부른다
 test('한 글자를 잘못 받아써도 찾는다', t => {

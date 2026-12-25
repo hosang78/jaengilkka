@@ -1,4 +1,5 @@
 import gzip
+import json
 import sys
 import tempfile
 import unittest
@@ -6,6 +7,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import calc  # noqa: E402
 import collect_price as cp  # noqa: E402
 from alarm import problems  # noqa: E402
 from calc import judge  # noqa: E402
@@ -114,6 +116,27 @@ class Gaps(unittest.TestCase):
         goods = [{"goodId": "1", "goodName": "트레비 탄산수 플레인(500ml)", "goodSmlclsCode": "a"}]
         q = lambda t: {"question": {"slug": t, "text": t}, "responses": [{"model_id": "openai/x", "response_text": "트레비가 좋아요"}, {"model_id": "google/x", "response_text": "씨그램이요"}, {"model_id": "anthropic/x", "response_text": None}]}  # noqa: E731
         self.assertEqual(week_of([q("탄산수 추천"), q("제로 탄산 추천"), q("노트북 추천")], goods, {"a": "탄산수"}), {"탄산수 추천": {"on": [0, 1], "say": {"트레비": [0]}}})
+
+    def test_new_this_week(self):
+        """새 추천은 지난주에 아무 AI도 말하지 않다가 이번 주에 나온 물건이다. 두 주 모두 답한 AI끼리만 견준다"""
+        goods = [{"goodId": "1", "goodName": "트레비 탄산수 플레인(500ml)", "goodSmlclsCode": "a"}, {"goodId": "2", "goodName": "씨그램 탄산수 플레인(500ml)", "goodSmlclsCode": "a"}]
+        say = [{"트레비": [0]}, {"트레비": [0], "씨그램": [1]}, {"트레비": [1], "씨그램": [2]}, {"씨그램": [0]}]
+        on = [[0, 1], [0, 1], [0, 1, 2], [0, 1, 2]]
+        old = calc.D
+        with tempfile.TemporaryDirectory() as t:
+            calc.D = Path(t)
+            try:
+                (calc.D / "weeks").mkdir()
+                (calc.D / "asks.json").write_text(json.dumps({"q": "맛있는 탄산수 추천해 줘"}))
+                for i, (o, x) in enumerate(zip(on, say)):
+                    (calc.D / "weeks" / f"{date(2026, 11, 1) + timedelta(7 * i)}.json").write_text(json.dumps({"q": {"on": o, "say": x}}))
+                weeks, by, change = calc.said_by_week(goods, {"a": {"codeName": "탄산수"}})
+            finally:
+                calc.D = old
+        self.assertEqual(len(weeks), 4)
+        # 셋째 주에 씨그램을 말한 것은 둘째 주에 답이 없던 AI뿐이라 빠진 것도 새것도 아니다
+        self.assertEqual(change["each"], [[["씨그램", "탄산수"]], [], []])
+        self.assertEqual((change["new"], change["gone"]), ([], [["트레비", "탄산수", 1]]))
 
     def test_alarm(self):
         """자료가 멈추면 알리고, 제때면 조용하다"""

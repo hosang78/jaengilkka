@@ -1,4 +1,4 @@
-import { thanUsual, C, barks, calUrl, useDays, verdict, word, lead, why, gauge, reason, skin, marts, aiHtml, pack, unpack, each, dealText, askForm, duoAsk, duoDone, tally, match, found, noteRow, oneStop, daily, chart, eun, won, esc, day, md, martName, mi, gUrl, Q, act, FUR, petName, packDog, readDog, ya, ga } from './core.js';
+import { best, biteNow, biteEye, C, barks, calUrl, useDays, verdict, word, lead, why, gauge, reason, skin, marts, aiHtml, pack, unpack, each, dealText, askForm, duoAsk, duoDone, tally, match, found, noteRow, oneStop, daily, chart, eun, won, esc, day, md, martName, mi, gUrl, Q, act, FUR, petName, packDog, readDog, ya, ga } from './core.js';
 import { setBase, pic, dress, thing, toy, icon, kind, KIND } from './art.js';
 import { dog } from './dog.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = s => document.querySelectorAll(s), root = document.documentElement, main = $('main'), { up, site, page } = main.dataset;
@@ -21,22 +21,49 @@ let blue; const lost = () => { const q = [...$$('[data-lost]')].find(x => x.offs
 const today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), stamp = d => d.slice(5).replace('-', '');
 // ===== 덥수의 더미: 첫 화면에서만 불러온다 =====
 const heapUp = () => $('#heap') && import('./heap.js').then(m => m.heap($('#heap'), { still: calm, fur: () => host().f, born: d => guest || kept(d), open: id => { // 싼 까닭이 된 마트의 답으로 간다
-  const x = D && good(id), T = x && tally(D, [x]), y = T && [...T.now, ...T.wait, ...T.same][0]; return y ? to(x, y.m) : `g/${id}.html`;
+  const x = D && good(id); return x ? to(x, best(D, x).m) : `g/${id}.html`;
 } }));
-// ===== 덥수: "또 물어와!"를 누르면 달려가서 지금 싼 물건을 하나씩 물어 온다. 물어 온 것을 누르면 그 물건 화면으로 간다 =====
-let jump = null; const now0 = $('.now')?.textContent, when0 = $('.when')?.textContent;
+// ===== 첫 화면의 세 칸: 고른 칸의 물건을 덥수가 달려가서 하나씩 물어 온다. 물어 온 것을 누르면 그 물건 화면으로 간다 =====
+let stage = null;
 function yard() {
-  const run = $('#run'), b = [...$$('#sale .ai')].filter(x => x.querySelector('strong small')), img = x => x.querySelector('img').outerHTML, fresh = b.filter((x, i) => b.findIndex(y => img(y) === img(x)) === i), a = [...fresh, ...b.filter(x => !fresh.includes(x))]; // 같은 그림이 잇따라 나오지 않게
-  if (!run || !a.length) return;
-  let k = 0, busy = false;
-  const it = i => { const m = a[i].querySelector('img'); return thing(m.getAttribute('src'), m.style.filter.match(/[\d.]+/)?.[0]); };
-  const tell = () => { const n = a[k].querySelector('.nme'), s = a[k].querySelector('strong'), q = a[k].querySelector('.gr'), l = $('#gotQ'); $('#got').href = $('#what').href = n.getAttribute('href'); $('#what').innerHTML = `<b>${n.querySelector('b').innerHTML}${icon('go')}</b><strong>${s.firstChild.textContent}<em>${thanUsual(s.querySelector('small').textContent)}</em></strong>`; $('#whatS').textContent = a[k].querySelector('small').textContent; l.href = q.href; l.title = q.title; l.textContent = q.textContent; again($('#tell'), 'pop'); };
+  const src = $('#feed'); if (!src || !pet) return;
+  const F = JSON.parse(src.textContent), { next, day: d, week: w } = src.dataset, hero = $('.hero'), run = $('#run'), more = $('#more'), eye = $('#eyeB'), tabs = [...$$('#tabs button')], at = { now: 0, new: 0, eye: 0 };
+  let on = tabs[0].dataset.tab, busy = false, want = '', later = 0;
+  const x = () => F[on][at[on]] || F[on][0], waiting = () => on === 'eye' && x().st !== 'got', it = () => thing(`${up}img/goods/${x().i}.webp`, x().h);
+  /** 이름, 값, 한마디. 바탕은 답의 색이다 */
+  const tell = () => {
+    const y = x(), q = $('#gotQ'); hero.dataset.k = y.k; $('#got').href = $('#what').href = `${up}g/${y.g}.html#m${y.m}`;
+    $('#what').innerHTML = `<b>${esc(y.n)}${icon('go')}</b><strong>${won(y.p)}<em>${esc(y.e)}</em></strong>`; $('#whatS').textContent = y.st === 'on' ? `${next}쯤 다시 열어 보세요` : y.s;
+    q.hidden = !y.a; if (y.a) { q.textContent = y.a; q.href = Q(y.q[0]); q.title = `GenRank 질문: ${y.q[1]}`; }
+    more.textContent = on === 'eye' ? '다음!' : '또 물어와!'; more.hidden = F[on].length < 2; eye.hidden = !waiting(); eye.textContent = y.st === 'on' ? '그만!' : '지켜봐!'; eye.classList.toggle('on', y.st === 'on'); again($('#what'), 'pop');
+  };
+  /** 지켜볼 것은 머리에 얹고 기다리고, 나머지는 문다. 새 추천은 고개로 답하고 나서 문다 */
+  const sit = () => {
+    clearTimeout(later); const y = x(), u = it(); hero.classList.toggle('lift', waiting()); if (waiting()) { pet.do('wait', u).hop(20); return; }
+    pet.do('fetch', u).hop(34); if (on === 'new' && !calm) later = setTimeout(() => { pet.do(/^멍멍/.test(y.e) ? 'no' : 'yes', u); later = setTimeout(() => pet.do('fetch', u), 1100); }, 420);
+  };
   // 화면 왼쪽 밖에서 들어와 오른쪽 밖으로 나간다. 컴퓨터에서는 제목 앞을 가로지른다
-  const dash = (x, y, ms, ease) => run.animate([{ transform: `translateX(${x}px)` }, { transform: `translateX(${y}px)` }], { duration: ms, easing: ease, fill: 'forwards' }).finished, side = () => { const r = $('#got').getBoundingClientRect(); return [-r.right - 20, innerWidth - r.left + 20]; };
-  const come = async () => { const x = side()[0]; pet.do('run', it(k)); await dash(x, 0, min(1000, 420 - x * .5), 'cubic-bezier(.2,.7,.3,1)'); pet.do('fetch', it(k)).hop(34); tell(); };
-  const go = async () => { if (busy) return; busy = true; const n = (k + 1) % a.length; try { if (calm) { k = n; pet.do('fetch', it(k)); tell(); } else { pet.do('run'); $('#tell').classList.add('gone'); await dash(0, side()[1], 420, 'cubic-bezier(.6,0,.9,.6)'); k = n; await come(); } } finally { busy = false; $('#tell').classList.remove('gone'); } };
-  jump = id => { const i = a.findIndex(x => x.querySelector('.nme').getAttribute('href').startsWith(`g/${id}.html`)); if (i < 0) return false; k = i; pet.do('fetch', it(k)).hop(34); tell(); return true; };
-  pet.do('fetch', it(0)); $('#more').addEventListener('click', go); for (const s of ['#got', '#what']) $(s).addEventListener('click', e => { if (busy) e.preventDefault(); }); // 달리는 동안에는 앞의 물건으로 가지 않는다
+  const dash = (a, b, ms, ease) => run.animate([{ transform: `translateX(${a}px)` }, { transform: `translateX(${b}px)` }], { duration: ms, easing: ease, fill: 'forwards' }).finished, side = () => { const r = $('#got').getBoundingClientRect(); return [-r.right - 20, innerWidth - r.left + 20]; };
+  const go = async f => {
+    if (busy) return; busy = true; clearTimeout(later);
+    try {
+      if (calm) f(); else { pet.do('run'); $('#tell').classList.add('gone'); await dash(0, side()[1], 420, 'cubic-bezier(.6,0,.9,.6)'); f(); hero.classList.toggle('lift', waiting()); pet.do('run', it()); const l = side()[0]; await dash(l, 0, min(1000, 420 - l * .5), 'cubic-bezier(.2,.7,.3,1)'); }
+      sit(); tell();
+    } finally { busy = false; $('#tell').classList.remove('gone'); }
+    const k = want; want = ''; if (k && k !== on) go(() => pick(k)); // 달리는 동안 누른 칸으로 이어서 간다
+  };
+  const mark = k => tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === k)), pick = k => { on = k; mark(k); };
+  /** 칸에 적는 말. hot은 새 소식 */
+  const chip = (k, a, b, hot) => { const e = tabs.find(t => t.dataset.tab === k); if (!e) return; const [s, t] = e.children; if (s.textContent !== a || t.textContent !== b) { s.textContent = a; t.textContent = b; again(e, 'pop'); } e.classList.toggle('hot', !!hot); };
+  $('#tabs').addEventListener('click', e => { const k = e.target.closest('button')?.dataset.tab; if (!k) return; mark(k); if (busy) want = k; else if (k !== on) go(() => pick(k)); });
+  more.addEventListener('click', () => go(() => { at[on] = (at[on] + 1) % F[on].length; }));
+  for (const s of ['#got', '#what']) $(s).addEventListener('click', e => { if (busy) e.preventDefault(); }); // 달리는 동안에는 앞의 물건으로 가지 않는다
+  // 지난번에 연 뒤로 새 자료가 나온 칸에는 그렇다고 적고, 그 칸부터 보인다
+  const was = mem.get('sale', null), ids = F.now.map(y => y.g), cheap = was?.d < d && ids.some(i => !was.i?.includes(i)), fresh = was?.w < w && F.new.length > 0;
+  for (const t of tabs) if ({ now: cheap, new: fresh }[t.dataset.tab]) chip(t.dataset.tab, '새로 나왔어요', t.children[1].textContent, 1);
+  if (was?.d !== d || was?.w !== w) mem.set('sale', { d, w, i: ids });
+  stage = { F, at, x, tell, sit, pick, chip, on: () => on };
+  if (fresh && !cheap && !guest) { pick('new'); sit(); tell(); } else pet.do(waiting() ? 'wait' : 'fetch', it());
 }
 const good = (id, m) => D.goods.find(x => x.id === id && (!m || x.m[m]));
 const to = (x, m) => gUrl(D, up, x, m);
@@ -252,7 +279,7 @@ function load() {
   $('#fail').hidden = true;
   const slow = setTimeout(() => { $('#wait').hidden = false; }, 1500), stop1 = new AbortController(), t = setTimeout(() => stop1.abort(), 20000);
   fetch(`${up}data.json`, { signal: stop1.signal }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { D = useDays(d); gotData(D); stale(); start(); if (page === 'home') { news(); tries(); watch(); new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { o.disconnect(); pals1(); } }, { rootMargin: '300px' }).observe($('#pals')); } }).catch(e => { console.warn(e); $('#fail').hidden = false; pet && page !== 'home' ? pet.do('sad') : lost(); delete root.dataset.busy; })
+    .then(d => { D = useDays(d); gotData(D); stale(); start(); if (page === 'home') { visit(); tries(); watch(); new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { o.disconnect(); pals1(); } }, { rootMargin: '300px' }).observe($('#pals')); } }).catch(e => { console.warn(e); $('#fail').hidden = false; pet && page !== 'home' ? pet.do('sad') : lost(); delete root.dataset.busy; })
     .finally(() => { clearTimeout(slow); clearTimeout(t); $('#wait').hidden = true; });
 }
 addEventListener('hashchange', () => { if (D && /^#[gldm]/.test(location.hash)) start(); });
@@ -269,18 +296,14 @@ function pals1() {
 // ===== 덥수 부르기 =====
 let bell = null, gotData; const data = new Promise(r => { gotData = r; });
 const bellUp = () => bell ??= import('./call.js').then(m => m.caller($('#call'), { up, bark: `${up}bark.mp3`, calm, mem, pet: mine, data: () => data, cal: (g, m, v) => calUrl(D, g, m, v, site), asked: (g, n, v, m) => { // 물어본 물건을 적어 둔다. 적지 못하는 브라우저에서는 지켜보겠다고 하지 않는다
-  if (!n) return false; const c = tally(D, [g]).now.length, w = +(!c && barks(v) > 1 && v.kind !== 'go'); mem.set('asked', [{ g: g.id, n, c, w, ...(m && { m }) }, ...asks().filter(x => x.g !== g.id)].slice(0, 20)); return !!w && asks()[0]?.g === g.id;
+  if (!n) return false; const c = tally(D, [g]).now.length, w = +(!c && barks(v) > 1 && v.kind !== 'go'); mem.set('asked', [{ g: g.id, n, c, w, ...(m && { m }) }, ...asks().filter(x => x.g !== g.id)].slice(0, 20)); dispatchEvent(new Event('asked')); return !!w && asks()[0]?.g === g.id;
 }, keep: x => {
   const P = each({ p: x.tag, k: x.a.k }), y = { g: x.g.id, m: x.m, p: x.g.m[x.m].l, d: x.g.m[x.m].d, ...(x.own ? { s: P, q: x.tag, k: x.a.k } : {}) }; edit(a => { const i = a.findIndex(z => z.g === y.g && z.m === y.m); if (i < 0) a.push(y); else a[i] = { ...a[i], ...y }; }); toast(`목록에 담았어요 (${note.length}개)`);
 } }));
 let bell1 = null; if ($('#call')) (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => bellUp().then(b => { bell1 = b; })); // 누른 그때 바로 듣도록 미리 받아 둔다
 const ring = t => { if (bell1) bell1.open(t); else bellUp().then(b => { bell1 = b; b.open(t); }); };
-/** 지난번에 연 뒤로 새로 싸진 것이 있으면 먼저 알린다 */
-function news() {
-  const now = tally(D).now.map(x => x.g.id), d = D.days.at(-1), was = mem.get('sale', null), n = was?.d < d ? now.filter(x => !was.i.includes(x)).length : 0;
-  if (guest) { $('.when').textContent = `친구네 ${ga(guest.n)} 놀러 왔어요`; meet(guest); } else if (n) $('.when').textContent = `지난번 뒤로 ${n}개가 새로 싸졌어요`;
-  if (was?.d !== d) mem.set('sale', { d, i: now });
-}
+/** 친구가 보낸 주소로 열면 친구네 개가 놀러 온다 */
+function visit() { if (!guest) return; const e = $('.when'); e.textContent = `친구네 ${ga(guest.n)} 놀러 왔어요`; e.classList.add('on'); meet(guest); }
 /** 같은 가격표, 다른 답: 열 때마다 다음 물건을 보이고, 단추를 눌러도 넘어간다 */
 function swing() {
   const box = $('#talk'), a = box ? JSON.parse($('#swing').textContent) : []; if (a.length < 2) return;
@@ -290,19 +313,30 @@ function swing() {
   };
   next(); $('#swap').hidden = false; $('#swap').addEventListener('click', () => { next(); box.querySelectorAll('[data-ex]').forEach(b => again(b, 'pop')); });
 }
-/** 덥수에게 물어본 물건들. c는 물었을 때 이미 싸던 것 */
+/** 덥수에게 물어본 물건들. c 물었을 때 이미 싸던 것이나 소식을 본 것, w 지켜보는 것, e 첫 화면에서 맡긴 것 */
 const asks = () => { const a = mem.get('asked', []); return Array.isArray(a) ? a.filter(x => x?.n && good(x.g)) : []; };
-/** 물어봤을 때는 싸지 않던 물건이 그 뒤로 싸졌으면 덥수가 그것부터 물고 있다. 아직이면 아직이라고 말한다 */
+/** 지켜보기 칸: "아직"이라고 답한 물건과 맡긴 물건이 앞에 온다. 그 뒤로 싸진 것이 있으면 덥수가 그것부터 물고 있다. 알림은 보내지 않는다 */
 function watch() {
-  if (guest || !jump) return; const a = asks().filter(y => !y.c), x = a.find(y => tally(D, [good(y.g)]).now.length), e = $('.now');
-  if (!x || !jump(x.g)) { const y = a.find(z => z.w); if (y) e.textContent = `${eun(y.n)} 아직이에요. 싸지면 물고 있을게요`; return; }
-  e.innerHTML = `<mark>찾던 ${esc(x.n)}, 싸졌어요!</mark>`; $('.when').textContent = when0;
-  const seen = () => { mem.set('asked', asks().map(y => y.g === x.g ? { ...y, c: 1 } : y)); }; for (const s of ['#got', '#what', '#more']) $(s).addEventListener('click', seen, { once: true });
-  $('#more').addEventListener('click', () => { e.textContent = now0; }, { once: true });
+  if (!stage) return; const { F, at, x, tell, sit, pick, chip, on } = stage, more = F.eye;
+  const look = y => { const g = good(y.g), z = best(D, g), now = tally(D, [g]).now[0]; return now ? { ...biteNow(D, now), st: 'got', by: y.n } : y.w ? { ...biteEye(D, g.m[y.m] ? { g, m: y.m, v: verdict(g, y.m, g.m[y.m].l) } : z, y.n), st: 'on', by: y.n } : null; };
+  const paint = () => {
+    const a = asks().filter(y => !y.c).map(look).filter(Boolean), got = a.filter(y => y.st === 'got'), wait = a.filter(y => y.st === 'on'), name = b => b.length > 1 ? `${b.length}개` : b[0].by;
+    F.eye = [...got, ...wait, ...more.filter(y => !a.some(z => z.g === y.g))]; if (got.length) chip('eye', '싸졌어요!', name(got), 1); else if (wait.length) chip('eye', '지켜보는 중', name(wait)); else chip('eye', '싸질 때까지', '지켜보기');
+    return got.length;
+  };
+  if (paint() && !guest) { pick('eye'); sit(); tell(); }
+  for (const s of ['#got', '#what']) $(s).addEventListener('click', e => { const y = x(); if (y.st === 'got' && !e.defaultPrevented) mem.set('asked', asks().map(z => z.g === y.g ? { ...z, c: 1 } : z)); }); // 본 소식은 되풀이하지 않는다
+  $('#eyeB').addEventListener('click', () => {
+    const y = x(), a = asks(), rest = a.filter(z => z.g !== y.g);
+    if (y.st === 'on') mem.set('asked', a.flatMap(z => z.g !== y.g ? z : z.e ? [] : { ...z, w: 0, c: 1 })); // 물어본 물건은 단추로 남긴다
+    else { mem.set('asked', [{ g: y.g, n: y.n, c: 0, w: 1, e: 1, m: D.marts[y.m][0] }, ...rest].slice(0, 20)); toast(asks()[0]?.g === y.g ? '지켜볼게요. 알림은 보내지 않아요' : '이 브라우저에서는 적어 둘 수 없어요'); }
+    paint(); at.eye = Math.max(0, F.eye.findIndex(z => z.g === y.g)); pet.hop(40); tell();
+  });
+  const redo = () => { paint(); at.eye = 0; if (on() === 'eye') { sit(); tell(); } }; addEventListener('asked', redo); addEventListener('pageshow', e => { if (e.persisted) redo(); });
 }
 /** 눌러서 물어보는 물건 셋. 지난번에 물어본 물건이 있으면 그것부터 놓는다. 다음 장보기에는 한 번만 누르면 된다 */
 function tries() {
-  const box = $('#try'), a = asks().slice(0, 3), base = [...box.children].filter(li => !a.some(x => li.textContent === `${x.n}?`)).map(li => li.outerHTML);
+  const box = $('#try'), a = asks().filter(x => !x.e).slice(0, 3), base = [...box.children].filter(li => !a.some(x => li.textContent === `${x.n}?`)).map(li => li.outerHTML);
   if (a.length) box.innerHTML = [...a.map(x => `<li><button type="button" data-ex="${esc(`${good(x.g).m[x.m] ? `${x.m.replace('더프레시', '')}에서 ` : ''}${x.n}`)} 사도 돼?">${pic(good(x.g))}<span>${esc(x.n)}?</span></button></li>`), ...base].slice(0, 3).join('');
 }
 /** 같은 날, 다른 값: 열 때마다 다음 물건 */
