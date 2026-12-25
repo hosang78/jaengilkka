@@ -94,7 +94,7 @@ const M = moved(D), mr = a => a.map(x => row(x, toG)), mv = (M.up.length ? `<h2>
 writeFileSync('site/find.html', shell({ up: '', path: 'find.html', og: 'og/find.png', v: 'need', title: `물건 찾기: AI에게 물으면 나오는 물건 ${T.all}개. ${NAME}`, desc: `물건 ${D.goods.length}개를 종류와 이름으로 찾습니다. AI에게 한 질문 ${D.qs.length}개마다 답에 나온 물건을 지금 사도 되는지 볼 수 있습니다.` }, 'data-page="find"', `
 ${top('', 'find', '찾기')}${say}<div class="pad0">${seek}</div><section class="sec" id="found"></section><section class="sec rest">${kinds(D)}<h2>AI에게 이렇게 물었어요</h2>${questionList(D, '')}${mv}
 <ul class="rows pl">${link1('value.html', 'coins', 'AI가 말한 가성비, 정말일까?', `${A.n}번 견줘 ${A.ok}번 가장 쌌어요`)}</ul></section>`, 'find'));
-ogs.push({ f: 'find', k: 'need', i: 'packet', a: `AI 추천에 나온 ${T.all}개 중`, b: `지금 싼 것 ${T.now}개`, c: '마트 다섯 곳 가격 기록과 맞춰 봤어요' });
+ogs.push({ f: 'find', k: 'need', i: 'packet', a: `AI 추천에 나온 ${T.all}개 중`, b: `지금 싼 것 ${T.now.length}개`, c: '마트 다섯 곳 가격 기록과 맞춰 봤어요' });
 writeFileSync('site/list.html', shell({ up: '', path: 'list.html', og: 'og/list.png', v: 'need', title: `장보기 목록: 얼마일 때 살지. ${NAME}`, desc: '물건마다 얼마일 때 사면 좋은지 적어 두고, 마트에서 가격표와 견줘 보는 목록입니다.' }, 'data-page="list"', `
 ${top('', 'list', '<span id="head">내 목록</span>')}${say}<div id="list"></div><section class="sec" id="putBox"><button type="button" class="soft" id="put" hidden>휴대폰 홈 화면에 두기</button></section>`, 'list'));
 ogs.push({ f: 'home', k: 'stock', i: 'roll', a: '마트에서 본 그 값', b: '지금 사도 될까?', c: '14개월 마트 가격으로 답해요' }, { f: 'list', k: 'need', i: 'note', a: '장보기 목록', b: '얼마일 때 살까?', c: '물건마다 사기 좋은 값' });
