@@ -2,7 +2,7 @@
 //   첫 화면, 오늘의 문제, 찾아보기, 장보기 목록, 상품별 g/<번호>.html, 질문별 q/<슬러그>.html, 404, sitemap.xml, robots.txt
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from 'node:fs';
-import { useDays, holdAll, word, why, gauge, skin, md, tally, saleRows, waitRows, lists, answers, moved, row, audit, auditList, questionList, kinds, reason, verdict, Q, C, esc, day, martName, won, mi } from '../web/core.js';
+import { useDays, holdAll, word, lead, why, gauge, skin, md, tally, saleRows, waitRows, lists, answers, moved, row, audit, auditList, questionList, kinds, reason, verdict, Q, C, esc, day, martName, won, mi } from '../web/core.js';
 import { pic, icon, help, setBase, KIND, PROPS, COLA, art, tint } from '../web/art.js';
 const NAME = '살 때';
 const SITE = process.env.SITE || 'https://hosang78.github.io/jaengilkka/';
@@ -43,7 +43,7 @@ const say = `<div class="msg"><p id="wait" role="status" hidden>가격 기록을
 const seek = `<label class="seek">${icon('find')}<span class="sr">물건 이름</span><input id="seek" type="search" placeholder="물건 이름을 적어 보세요" autocomplete="off"></label>`;
 // 물음표를 눌러야 나오는 설명. 첫 HTML에 들어 있어 검색에서도 읽힌다
 const HELP = {
-  home: ['이렇게 써요', `<p>1. 물건 이름을 찾으세요.</p><p>2. 매장에서 본 값을 넣으세요.</p><p>3. 살지, 기다릴지 바로 답해요.</p><h3>아래 물건들</h3><p>GenRank가 매주 AI ${D.ais.length}곳(${D.ais.join(', ')})에 “좋은 화장지 추천해 줘” 같은 질문을 해요. 그 답에 이름이 나온 물건만 모아 마트 가격 기록과 맞춰 봤어요. 답에 나왔다고 좋은 물건이라는 뜻은 아니에요.</p><p><b>평소보다 싼 것</b>: ${md(D.days.at(-1))} 값이 평소보다 8% 넘게 싸요. 평소 값은 최근 열 번 조사에서 가장 자주 나온 값이에요.</p><p><b>기다리면 싸지는 것</b>: 할인이 넉 달에 한 번보다 잦아요. 지난 기록에서 이런 물건은 ${D.bt.n}번 중 ${D.bt.ok}번이 두 달 안에 할인 값까지 내렸어요. 앞날은 다를 수 있어요.</p>`],
+  home: ['이렇게 써요', `<p>1. 물건 이름을 찾으세요.</p><p>2. 매장에서 본 값을 넣으세요.</p><p>3. 살지, 기다릴지 바로 답해요.</p><h3>아래 물건들</h3><p>GenRank가 매주 AI ${D.ais.length}곳(${D.ais.join(', ')})에 “좋은 화장지 추천해 줘” 같은 질문을 해요. 그 답에 이름이 나온 물건만 모아 마트 가격 기록과 맞춰 봤어요. “AI ${D.ais.length}곳이 추천”은 추천해 달라는 질문의 답에 이름이 나왔다는 뜻이고, 품질이나 판매 순위는 아니에요.</p><p><b>평소보다 싼 것</b>: ${md(D.days.at(-1))} 값이 평소보다 8% 넘게 싸요. 평소 값은 최근 열 번 조사에서 가장 자주 나온 값이에요.</p><p><b>기다리면 싸지는 것</b>: 할인이 넉 달에 한 번보다 잦아요. 지난 기록에서 이런 물건은 ${D.bt.n}번 중 ${D.bt.ok}번이 두 달 안에 할인 값까지 내렸어요. 앞날은 다를 수 있어요.</p>`],
   find: ['찾기', `<p>종류를 누르거나 이름을 적으면 물건이 나와요.</p><p>AI에게 한 질문은 GenRank가 매주 AI ${D.ais.length}곳에 하는 질문이에요. 새로 나온 것과 빠진 것은 지난주와 이번 주에 모두 답이 있는 질문끼리만 견줬어요.</p>`],
   value: ['가장 싼 곳', `<p>AI가 “가성비”라고 한 물건이 그 마트에서 같은 양으로 따져 가장 싸면 체크, 가장 싼 것과 10% 안이면 “비슷”이에요. 마지막 조사 값으로 봤어요.</p><p>값만 견준 것이라 AI의 말이 맞다 틀리다는 뜻은 아니에요. AI가 다른 맛이나 용량을 말한 물건 ${A.other}개, 견줄 제품이 모자란 물건 ${A.few}개는 뺐어요.</p>`],
   quiz: ['퀴즈', '<p>실제 마트 가격으로 만든 다섯 문제예요. 날마다 바뀌고, 같은 날이면 누구에게나 같아요.</p><p>그 뒤 네 번 조사 안에 12% 넘게 싸졌으면 기다린 쪽이, 모두 8% 넘게 비쌌으면 사 둔 쪽이 맞아요.</p>'],
@@ -63,9 +63,9 @@ function tool(g, mart, o) {
   return shell({ ...o, v: skin(v) }, `data-page="price" data-g="${g.id}" data-m="${mart}"`, `
 <header class="it"><a class="back" href="${o.up}index.html" aria-label="처음으로">${icon('back')}</a><h1 id="name">${esc(g.n)} <small>${esc(g.z)}</small></h1><button type="button" id="keep" aria-pressed="false">목록에 담기</button></header>${say}
 <div id="duo"></div>
-<section class="ans" id="ans" data-k="${skin(v)}">${pic(g).replace(' loading="lazy"', '')}<p id="say" aria-live="polite"${word(v).length > 6 ? ' class="long"' : ''}>${word(v)}</p><p id="sub">${esc(why(v)).replace('\n', '<br>')}</p><div id="gauge">${gauge(g, v)}</div>
+<section class="ans" id="ans" data-k="${skin(v)}">${pic(g).replace(' loading="lazy"', '')}<button type="button" id="aiN"${g.ai ? '' : ' hidden'}>${lead(g, v)}</button><p id="say" aria-live="polite"${word(v).length > 6 ? ' class="long"' : ''}>${word(v)}</p><p id="sub">${esc(why(v)).replace('\n', '<br>')}</p><div id="gauge">${gauge(g, v)}</div>
 <div class="bt"><button type="button" id="price"><span id="lab"><b>${mart}</b>${md(j.d)} 값</span><span id="val"><b>${won(P)}</b>눌러서 고치기</span></button>
-<p class="lks"><button type="button" class="lnk" id="other">다른 마트 값</button><button type="button" class="lnk" id="ask">친구에게 묻기</button><button type="button" class="lnk" id="aiN"${g.ai ? '' : ' hidden'}>AI ${g.ai?.m.length || 0}곳 추천</button></p></div></section>`, '');
+<p class="lks"><button type="button" class="lnk" id="other">다른 마트 값</button><button type="button" class="lnk" id="ask">친구에게 묻기</button></p></div></section>`, '');
 }
 const byId = q => q.i.map(([id]) => D.goods.find(g => g.id === id)).filter(g => g?.ai);
 function question(q) {
@@ -80,10 +80,10 @@ const T = tally(D), H = holdAll(D);
 const toG = (g, m) => `g/${g.id}.html#m${mi(D, m)}`, first = T.now[0] || T.wait[0] || T.same[0];
 setBase('');
 const sale = saleRows(D, toG), later = waitRows(D, toG), link1 = (h, p, t, b) => `<li><a href="${h}">${pic({ p })}<span><b>${t}</b>${b ? `<small>${b}</small>` : ''}</span>${icon('go')}</a></li>`;
-writeFileSync('site/index.html', shell({ up: '', path: '', og: 'og/home.png', v: 'stock', title: `${NAME}: 마트에서 본 그 값, 지금 사도 될까`, desc: `매장에서 본 값을 넣으면 살지 기다릴지 14개월 마트 가격 기록으로 바로 답합니다. AI 추천에 나온 물건 ${T.all}개 중 이번 주 평소보다 싼 것 ${sale.length}개를 골라 보여 줍니다.` }, 'data-page="home"', `
+writeFileSync('site/index.html', shell({ up: '', path: '', og: 'og/home.png', v: 'stock', title: `${NAME}: 마트에서 본 그 값, 지금 사도 될까`, desc: `매장에서 본 값을 넣으면 살지 기다릴지 14개월 마트 가격 기록으로 바로 답합니다. AI 추천에 나온 물건 ${T.all}개 중 ${md(D.days.at(-1))} 조사에서 평소보다 싼 것 ${T.now.length}개를 골라 보여 줍니다.` }, 'data-page="home"', `
 <div class="hero">${top('', 'home')}<h1>마트에서 본 그 값,<br>지금 사도 될까?</h1>${seek}</div>${say}<section class="sec" id="found"></section>
-<section class="sec rest">${sale.length ? `<h2>AI 추천에 나온 물건 중 이번 주 싼 것</h2>${lists(sale, 6)}` : ''}${later.length ? `<h2>기다리면 싸지는 것</h2>${lists(later, 4)}` : ''}
-<ul class="rows pl">${link1('find.html', 'shelf', '종류로 찾기')}${link1('quiz.html', 'calendar', '오늘의 퀴즈', '그날 그 가격, 사 뒀어야 했을까?')}<li><button type="button" data-week>${pic({ p: 'tag' })}<span><b>친구에게 이번 주 싼 것 보내기</b></span>${icon('send')}</button></li></ul></section>`, 'index'));
+<section class="sec rest">${sale.length ? `<h2 class="dt">AI가 추천한 물건 중 싼 것<small>${md(D.days.at(-1))} 값</small></h2>${lists(sale, 6)}` : ''}${later.length ? `<h2>기다리면 싸지는 것</h2>${lists(later, 4)}` : ''}
+<ul class="rows pl">${link1('find.html', 'shelf', '종류로 찾기')}${link1('quiz.html', 'calendar', '오늘의 퀴즈', '그날 그 가격, 사 뒀어야 했을까?')}<li><button type="button" data-week>${pic({ p: 'tag' })}<span><b>친구에게 싼 것 보내기</b></span>${icon('send')}</button></li></ul></section>`, 'index'));
 // 신호가 없을 때 아무 물건이나 열 수 있는 빈 틀. 주소의 g번호로 물건을 정한다
 writeFileSync('site/item.html', tool(first.g, first.m, { up: '', path: `g/${first.g.id}.html`, og: 'og/home.png', title: NAME, desc: '물건마다 지금 사도 되는지 봅니다.' }).replace('<title>', '<meta name="robots" content="noindex"><title>'));
 setBase('');
@@ -130,7 +130,7 @@ writeFileSync('site/llms.txt', `# ${NAME}
 
 ## 화면
 
-- [이번 주](${SITE}): AI 추천에 나온 물건 ${T.all}개 중 이번 주 평소보다 싼 것 ${sale.length}개와 기다리면 싸지는 것 ${later.length}개
+- [처음](${SITE}): AI 추천에 나온 물건 ${T.all}개 중 ${md(D.days.at(-1))} 조사에서 평소보다 싼 것 ${T.now.length}개와 기다리면 싸지는 것
 - 물건 화면(예: ${SITE}g/${first.g.id}.html): 매장에서 본 값을 넣으면 사세요, 기다리세요 가운데 하나로 답하고 까닭을 한 줄로 적음
 - [찾기](${SITE}find.html): 종류, AI에게 한 질문, 지난주와 달라진 답
 - [가성비](${SITE}value.html): AI가 가성비라고 한 물건을 같은 양의 값으로 ${A.n}번 견줘 ${A.ok}번 가장 쌈

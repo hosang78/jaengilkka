@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { useDays, why, gauge, saleRows, waitRows, answers, skin, moved, aiHtml, topic, found, dealText, hold, pack, unpack, each, duoAsk, duoDone, match, limText, verdict, reason, word, noteRow, esc, daily, chart, oneStop, won, tally, worth, record, audit, usual } from '../web/core.js';
+import { useDays, why, gauge, saleRows, waitRows, answers, skin, moved, aiHtml, topic, found, dealText, hold, pack, unpack, each, duoAsk, duoDone, match, limText, verdict, reason, word, lead, noteRow, esc, daily, chart, oneStop, won, tally, worth, record, audit, usual } from '../web/core.js';
 import { KIND, PROPS, COLA } from '../web/art.js';
 const days = Array.from({ length: 16 }, (_, i) => new Date(Date.UTC(2026, 0, 2 + i * 14)).toISOString().slice(0, 10));
 const j = (k, o) => ({ u: 10000, l: 10000, d: days[15], n: 16, w: 30, min: 5000, p: days.map((_, i) => i % 5 ? 10000 : 5000), k, ...o });
@@ -151,10 +151,44 @@ test('모든 상품·마트에서 답이 서로 어긋나지 않는다', () => {
     }
   }
 });
+// 4차 평가에서 지적받은 것: 답, 까닭, 눈금, 다른 마트 값, 긴 설명이 모두 같은 말을 하는지
+test('답, 까닭, 눈금, 긴 설명이 같은 값과 같은 방향을 말한다', () => {
+  const R = load(), seen = {};
+  for (const g of R.goods) for (const m in g.m) for (const k of [1, 2, 3]) {
+    const x = g.m[m], ps = x.p.filter(Boolean), lo = Math.min(...ps), hi = Math.max(...ps), list = [x.l, x.u, x.t, ...Object.values(g.m).map(y => y.l), ...Array.from({ length: 21 }, (_, i) => Math.round(lo * .6 + (hi * 1.2 - lo * .6) * i / 20))].filter(Boolean);
+    for (const P of new Set(list)) {
+      const v = verdict(g, m, P, k), w = word(v), y = why(v), z = gauge(g, v), q = reason(R, g, m, v), at = `${g.n} ${g.z} ${m} ${P}원 x${k}: ${w} / ${y.replace('\n', ' ')}`;
+      seen[v.kind + '/' + v.why + (v.c ? '+c' : '')] = 1;
+      if (/none|odd/.test(v.kind)) continue;
+      const dots = [...z.matchAll(/<b>([\d,]+)원<\/b>/g)].map(a => +a[1].replaceAll(',', '')), amt = [...y.matchAll(/([\d,]+)원/g)].map(a => +a[1].replaceAll(',', ''));
+      assert.ok(y.split('\n').every(l => l && l.length <= 24) && y.split('\n').length <= 2, at);
+      // 까닭에 적은 값은 눈금의 점이거나, 지금 값과 어느 점의 차이다
+      for (const a of amt) assert.ok(dots.some(d => Math.abs(d - a) <= 1 || Math.abs(Math.abs(d - P) - a) <= 1), `${at}: 까닭의 ${a}원이 눈금(${dots})에 없음`);
+      if (/더 내렸어요|더 내린 때/.test(y)) { assert.match(w, /^급하면/, at); assert.ok(!/^(우유|빵|두부|계란)$/.test(g.c), at); }
+      if (/^급하면/.test(w)) assert.equal(skin(v), 'wait', at);
+      if (/비싸요/.test(y) && !/곳은 평소 더 비싸요/.test(y)) assert.doesNotMatch(w, /^사/, at);
+      const near = Object.entries(g.m).filter(([n, o]) => n !== m && o.d >= x.d && o.l <= P * .92 && P - o.l >= 200);
+      if (near.length && /stock|good|need/.test(v.kind)) { assert.ok(v.c && y.includes(v.c.m), `${at}: 더 싼 마트를 말하지 않음`); assert.equal(v.c.p, Math.min(...near.map(n => n[1].l)), at); assert.doesNotMatch(w, /^(사세요|사 두세요)$/, at); }
+      if (/^(사세요|사 두세요)$/.test(w)) { assert.doesNotMatch(q, /까닭은 없/, at); assert.ok(P <= x.u * .92 + 1, at); assert.equal(skin(v), 'stock', at); }
+      if (/^사도/.test(w)) assert.ok(P <= x.u * 1.02 + 1, `${at}: 평소보다 비싼 날인데 사도 된다고 함`);
+      if (v.up) assert.equal(v.up, Object.entries(g.m).filter(([n, o]) => n !== m && P <= o.u * .92).length, at);
+      assert.doesNotMatch(q + y + z + w, /NaN|undefined|null|Infinity|니다|\[object/, at);
+      assert.equal(!!lead(g, v), !!g.ai); if (g.ai) assert.match(lead(g, v), /^사|^AI \d곳이 추천(했지만|한 물건)$/);
+    }
+  }
+  assert.ok(Object.keys(seen).length > 20, Object.keys(seen).join());
+});
+test('목록에서 내가 본 값으로 다시 열 주소', () => {
+  assert.match(noteRow(D, { g: '1', m: '가', p: 10000, d: days[15], s: 5000, q: 10000, k: 2 }, false, () => 'g/1.html#m0'), /href="g\/1\.html#m0my"/);
+  assert.match(noteRow(D, { g: '1', m: '가', p: 10000, d: days[15] }, false, () => 'g/1.html#m0'), /href="g\/1\.html#m0"/);
+});
+test('만든 페이지에 빈 값이나 옛말이 없다', () => {
+  for (const f of ['index.html', 'find.html', 'quiz.html', 'list.html', 'value.html', 'item.html', 'llms.txt', 'g/143.html', 'g/1304.html', 'og.json']) if (existsSync(`site/${f}`)) assert.doesNotMatch(readFileSync(`site/${f}`, 'utf8').replace(/<script[\s\S]*?<\/script>/g, ''), /\[object|undefined|NaN|버티면/, f);
+});
 test('같은 물건 같은 값이면 어느 마트에서 봐도 답이 같다. 다르면 그 마트의 기록 때문이다', () => {
   const R = load(), buy = v => /stock|good/.test(v.kind);
   for (const g of R.goods) for (const P of new Set(Object.values(g.m).map(x => x.l))) {
     const a = Object.keys(g.m).map(m => verdict(g, m, P)).filter(v => v.kind !== 'odd'); if (!a.some(buy)) continue;
-    for (const v of a) if (!buy(v)) assert.match(v.why, /^(held|fresh|full|last|over|else|go|enough|stay)$/, `${g.n} ${P}원: ${v.why}`);
+    for (const v of a) if (!buy(v)) assert.match(v.why, /^(held|fresh|full|last|over|bit|else|go|enough|stay)$/, `${g.n} ${P}원: ${v.why}`);
   }
 });

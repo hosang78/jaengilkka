@@ -21,9 +21,9 @@ const TINT = { can: [0, 65, 215], bottle: [0, 290], tub: [0], tube: [0, 60, 195]
 export const tint = g => { if (g.c === '주스') return 180; if (g.c === '콜라') return 0; const t = !g.p && TINT[kind(g.c)] || [0]; return t[(+g.id >> 1) % t.length]; };
 /** 상품이 아닌 그림: trophy coins piggy calendar tag lens note shelf */
 export const PROPS = ['trophy', 'coins', 'piggy', 'calendar', 'tag', 'lens', 'note', 'shelf'];
-/** 콜라는 병 그림을 따로 쓴다 */
-export const COLA = ['cola', 'pepsi'];
-export const art = g => g.p || (g.c === '콜라' ? COLA[/펩시/.test(g.n) ? 1 : 0] : kind(g.c));
+/** 콜라와 카레는 그림을 따로 쓴다 */
+export const COLA = ['cola', 'pepsi', 'curry'];
+export const art = g => g.p || (g.c === '콜라' ? COLA[/펩시/.test(g.n) ? 1 : 0] : /카레/.test(g.n) && kind(g.c) === 'bowl' ? COLA[2] : kind(g.c));
 const file = g => picUrl('goods/' + art(g));
 /** 물건 그림. 화면을 바꿀 때 dress()로 옷만 갈아입힌다 */
 export const pic = (g, cls = 'pic') => `<img class="${cls}" src="${file(g)}" width="300" height="300" alt="" loading="lazy" draggable="false"${tint(g) ? ` style="filter:hue-rotate(${tint(g)}deg)"` : ''}>`;
