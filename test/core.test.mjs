@@ -218,8 +218,8 @@ test('AI 추천을 보여 주는 곳마다 그 GenRank 질문으로 가는 링�
   const li = h.match(/<li class="ai">.*?<\/li>/gs) || [];
   assert.ok(li.length >= T.now.length); for (const x of li) assert.match(x, /class="gr" href="https:\/\/www\.genrank\.com\/ko-kr\/q\/[\w-]+"[^>]*>AI \d곳 추천</);
   // 크게 적은 개수와 "싸요"가 붙은 줄 수가 같다
-  assert.equal(li.filter(x => /원 싸요</.test(x)).length, T.now.length);
-  if (T.now.length) assert.ok(h.includes(`AI가 추천한 ${T.all}개 중<br><span id="fw">지금 싼 건</span> <mark id="fn">${T.now.length}개</mark>`));
+  assert.equal(li.filter(x => /(?:원 싸요|반값이에요)</.test(x)).length, T.now.length);
+  if (T.now.length) assert.ok(h.includes(`AI가 추천한 ${T.all}개 중 <br><span id="fw">지금 싼 건</span> <mark id="fn">${T.now.length}개</mark>`));
   for (const g of R.goods) {
     const p = readFileSync(`site/g/${g.id}.html`, 'utf8');
     if (g.ai) { assert.equal(p.split(`href="https://www.genrank.com/ko-kr/q/${g.ai.q[0][0]}"`).length, 3, g.n); assert.ok(known.includes(`"${g.ai.q[0][0]}"`), g.n); }

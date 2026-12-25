@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { useDays, verdict, word, barks, act, each, apart, skin } from '../web/core.js';
+import { useDays, verdict, word, barks, act, each, apart, skin, tally, esc } from '../web/core.js';
 import { ask, number, martFor, options } from '../web/ask.js';
 const D = useDays(JSON.parse(readFileSync('site/data.json', 'utf8'))), hear = (t, pet) => { const a = ask(D, t, pet); return { ...a, name: a.pick && `${a.pick.n} ${a.pick.z}` }; };
 // 조사에서 빠진 물건이 생겨도 갱신이 멈추지 않게, 지금 있는 물건으로만 본다
@@ -50,7 +50,20 @@ test('첫 화면: 보기 문장은 정말 알아듣고, 물건이 나온 질문�
   assert.ok(ex.length > 0); for (const t of ex) assert.ok(ask(D, t).pick, t);
   for (const q of D.qs) assert.ok(h.includes(`href="https://www.genrank.com/ko-kr/q/${q.s}"`), q.s); for (const c of new Set(D.qs.map(q => q.c))) assert.ok(h.includes(`href="https://www.genrank.com/ko-kr/c/${c}"`), c);
   for (const k of ['none', 'what', 'quiet', 'deny', 'cannot', 'net']) assert.match(h, new RegExp(`data-why="${k}">[^|<]+\\|[^<]+<`)); assert.match(h, /id="none" hidden/); assert.doesNotMatch(h, /NaN|undefined/); for (const [, t, k, n, big] of h.matchAll(/data-ex="([^"]+)"><span>.*?<\/span><b data-k="(\w+)"><img[^>]+>(멍![^<]*?) <strong>([^<]+)</g)) { const a = ask(D, t), m = martFor(a.pick, a.mart, null, a.price), v = verdict(a.pick, m, each({ p: a.price, k: a.k }), a.k); assert.deepEqual([skin(v), n.split('멍').length - 1, word(v)], [k, barks(v), big], t); } for (const [m, n, p, k1, w1, k2, w2] of JSON.parse(h.match(/id="swing">(.*?)<\/script>/s)?.[1] || '[]')) for (const [k, s, big, c] of [['', k1, w1, 2], [' 1+1', k2, w2, 1]]) { const a = ask(D, `${m}에서 ${n} ${p.toLocaleString('ko-KR')}원${k}인데 사도 돼?`), v = verdict(a.pick, a.mart, each({ p: a.price, k: a.k }), a.k); assert.deepEqual([a.mart, a.price, skin(v), word(v), barks(v)], [m, p, s, big, c], `${m} ${n} ${p}${k}`); }
-  const w = apart(D); if (w) assert.ok(h.includes(`개 중 ${w}개는 같은 날에도`));
+  const w = apart(D); if (w) assert.ok(h.includes(`<li><b>${w}개</b>`)); assert.ok(h.includes(`<li><b>${D.tip[0] - D.tip[1]}편</b>`), '할인 이야기가 없는 답의 수');
+});
+test('첫 화면의 단추 셋, 세 가지 사실, 같은 날 가격표, 그때 물었다면이 모두 자료와 같다', () => {
+  const h = readFileSync('site/index.html', 'utf8'), T = tally(D), day = s => D.days.findIndex(d => `${+d.slice(5, 7)}월 ${+d.slice(8)}일` === s), num = s => +s.replace(/\D/g, '');
+  // 단추 셋: 서로 다른 물건이고, 기다릴 물건이 있으면 두 번 짖는 답이 꼭 하나 있다
+  const say = [...h.match(/id="try">(.*?)<\/ul>/s)[1].matchAll(/data-ex="([^"]+)">.*?<span>([^<]+)\?</g)].map(([, t, n]) => { const a = ask(D, t), m = martFor(a.pick, a.mart, null, a.price); assert.ok(t.includes(n)); return [a.pick.id, barks(verdict(a.pick, m, a.pick.m[m].l))]; });
+  assert.ok(say.length > 0 && new Set(say.map(x => x[0])).size === say.length); if (T.wait.length > 20) assert.ok(say.some(x => x[1] === 2) && say.some(x => x[1] === 1), '한 번 짖는 답과 두 번 짖는 답');
+  // AI가 모두 추천한 물건 가운데 지금 싼 것
+  const six = D.goods.filter(g => g.ai?.m.length === D.ais.length), n = T.now.filter(x => six.includes(x.g)).length; if (six.length) assert.ok(h.includes(`<li><b>${n ? `${n}개` : '없음'}</b><span>AI ${D.ais.length}곳이 모두 추천한 ${six.length}개 중 지금 싼 물건`));
+  // 같은 날 다른 값: 두 마트의 그날 값이 정말 그 값이고, 1.5배 넘게 벌어졌다
+  for (const [id, , , , lo, p, hi, q, d, , , i, k] of JSON.parse(h.match(/id="gaps">(.*?)<\/script>/s)?.[1] || '[]')) { const g = D.goods.find(x => x.id === id), at = m => g.m[m].p[day(d)]; assert.deepEqual([at(lo), at(hi)], [p, q], g.n); assert.ok(q >= p * 1.5, g.n); assert.deepEqual([D.marts[i][0], D.marts[k][0]], [lo, hi]); }
+  // 그때 물었다면: 그 마트의 두 조사 값이 맞고, 잇따른 조사다
+  const r = h.match(/class="rec"><span>그때 물었다면\? (.*?), ([^,<]+)<\/span><b data-k="wait"><i>(.*?)<\/i>멍멍! (.*?)원<\/b><b data-k="stock"><i>(.*?)<\/i>멍! (.*?)원</);
+  if (r) { const [, name, m, d, p, e, q] = r; assert.equal(day(e), day(d) + 1); assert.ok(D.goods.some(g => esc(g.n) === name && g.m[m]?.p[day(d)] === num(p) && g.m[m].p[day(e)] === num(q)), r[0]); assert.ok(num(q) <= num(p) * .85); }
 });
 // 받아쓰기는 가끔 틀린다. AI가 추천한 157개의 이름에서 한 글자의 홀소리나 받침을 바꿔 세 번씩 부른다
 test('한 글자를 잘못 받아써도 찾는다', t => {

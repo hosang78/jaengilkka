@@ -15,7 +15,7 @@ export function heap(box, { open, still, fur, born }) {
 
   // ===== 크기 =====
   const small = () => sqrt(W * st.clientHeight * .74 / goods.length / 3.7);
-  const big = n => min(33, (W - 14) / 12, sqrt(.45 * W * st.clientHeight / max(n, 1) / 4.3));
+  const big = n => min(W > 800 ? 62 : 33, (W - 14) / 12, sqrt(.45 * W * st.clientHeight / max(n, 1) / 4.3));
   const fit = () => {
     W = box.clientWidth; tall = box.clientHeight; dpr = min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = tall * dpr;
     const d = $('#dog2'), w = d.offsetWidth, foot = d.offsetTop + st.offsetTop + w * 426 / 440; floor = foot + w * .05;
@@ -38,7 +38,7 @@ export function heap(box, { open, still, fur, born }) {
       if (b.gone) { b.r *= .86; if (b.r < 2) drop(b); continue; }
       b.r += (b.R - b.r) * .07; b.a += b.w * STEP;
       if (b.out) { if (b.y < -80 || b.y > tall + 60 || b.x < -60 || b.x > W + 60) drop(b); continue; }
-      b.w += (vx / STEP * .05 - (b.a - b.A) * 90 - b.w * 11) * STEP; if (b.slot !== undefined) b.x += (b.slot - b.x) * .045;
+      b.w += (vx / STEP * .05 - (b.a - b.A) * 90 - b.w * 11) * STEP; if (b.slot !== undefined) b.x += (b.slot - b.x) * .045; else if (b.y > 0 && (b.n = (b.n || 0) + 1) < 480) { const e = b.r * 2.6; if (b.x < e) b.x += .08; else if (b.x > W - e) b.x -= .08; } // 양끝에 탑처럼 쌓이지 않게, 떨어진 뒤 4초 동안 안쪽으로 살짝 민다
       far = max(far, abs(vx) + abs(vy), abs(b.R - b.r) * .2); if (b.y > -40) { live.push(b); r1 = max(r1, b.r); }
     }
     const size = r1 * 2.1, wide = (W / size | 0) + 3, cell = b => min(4095, ((b.y + 40) / size | 0) * wide + (b.x / size | 0) + 1); first.fill(-1);
@@ -108,7 +108,7 @@ export function heap(box, { open, still, fur, born }) {
     const me = ++turn; all.splice(0).forEach(b => b.el?.remove()); full = busy = true; ready(false); say('지금 싼 건', '몇 개', '?'); pet.do('hold');
     const r = small(); goods.map((_, i) => i).sort(() => random() - .5).forEach((i, n) => all.push(make(i, rnd(r, W - r), -20 - n * 5.6, r))); stir();
     await wait(1150); if (me !== turn) return; pet.do('peek'); busy = false;
-    await wait(2700); if (me === turn) shake();
+    await wait(6500); if (me === turn) shake(); // 직접 털어 볼 시간을 준다. 누르지 않으면 스스로 턴다
   }
   async function shake() {
     const me = ++turn; busy = true; full = false; pet.do('shake'); $('#shake').hidden = true;
