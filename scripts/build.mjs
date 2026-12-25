@@ -2,7 +2,7 @@
 //   첫 화면, 오늘의 문제, 찾아보기, 장보기 목록, 상품별 g/<번호>.html, 질문별 q/<슬러그>.html, 404, sitemap.xml, robots.txt
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from 'node:fs';
-import { useDays, holdAll, word, lead, why, gauge, skin, md, tally, saleRows, waitRows, lists, answers, moved, row, audit, auditList, questionList, kinds, reason, verdict, Q, C, esc, day, martName, won, mi } from '../web/core.js';
+import { useDays, holdAll, word, lead, why, gauge, skin, md, tally, homeSale, homeWait, rowAi, aiHtml, lists, answers, moved, row, audit, auditList, questionList, kinds, reason, verdict, Q, C, esc, day, martName, won, mi } from '../web/core.js';
 import { pic, icon, help, setBase, KIND, PROPS, COLA, art, tint } from '../web/art.js';
 const NAME = '살 때';
 const SITE = process.env.SITE || 'https://hosang78.github.io/jaengilkka/';
@@ -54,15 +54,17 @@ const HELP = {
 };
 const dialogs = `<dialog id="help" aria-labelledby="helpT"><div class="grab"><h2 id="helpT"></h2><button type="button" class="q" data-close aria-label="닫기">${icon('x')}</button></div>${Object.entries(HELP).map(([k, [t, h]]) => `<section data-topic="${k}" data-t="${t}" hidden>${h}</section>`).join('')}</dialog>
 <dialog id="pick" aria-labelledby="pickT"><div class="grab"><h2 id="pickT"></h2><button type="button" class="q" data-close aria-label="닫기">${icon('x')}</button></div><div id="pickList"></div></dialog>`;
-const foot = (up, on) => `<footer><p>출처 <a href="https://www.genrank.com/ko-kr">GenRank.com</a>, 한국소비자원 ${help('src', '자료와 한계')}</p><p><a href="https://github.com/hosang78/jaengilkka">만든 방법과 코드</a></p></footer></main>${dialogs}${on ? nav(up, on) : ''}
+const foot = (up, on, g) => `<footer><p>출처 <a id="gq" href="${g?.ai ? Q(g.ai.q[0][0]) : 'https://www.genrank.com/ko-kr'}">GenRank.com${g?.ai ? ' 답 보기' : ''}</a>, 한국소비자원 ${help('src', '자료와 한계')}</p><p><a href="https://github.com/hosang78/jaengilkka">만든 방법과 코드</a></p></footer></main>${g ? dialogs.replace('<div id="pickList">', `<div id="pickList">${o1(g)}`) : dialogs}${on ? nav(up, on) : ''}
 <script type="module" src="${up}app.js?v=${V}"></script></body></html>`;
 const shell = (o, attr, body, on) => `${head(o)}
-<body><main data-up="${o.up}" data-site="${SITE}" ${attr}>${body}${foot(o.up, on)}`;
+<body><main data-up="${o.up}" data-site="${SITE}" ${attr}>${body}${foot(o.up, on, o.g)}`;
+// 물건 화면의 AI 추천은 누르기 전에도 첫 HTML에 들어 있다
+const o1 = g => { const m = D.marts.map(x => x[0]).find(k => g.m[k]); return aiHtml(D, g, m, g.m[m].l); };
 
 function tool(g, mart, o) {
   setBase(o.up);
   const P = g.m[mart].l, v = verdict(g, mart, P), j = g.m[mart];
-  return shell({ ...o, goods: true, v: skin(v) }, `data-page="price" data-g="${g.id}" data-m="${mart}"`, `
+  return shell({ ...o, g, goods: true, v: skin(v) }, `data-page="price" data-g="${g.id}" data-m="${mart}"`, `
 <header class="it"><a class="back" href="${o.up}index.html" aria-label="처음으로">${icon('back')}</a><h1 id="name">${esc(g.n)} <small>${esc(g.z)}</small></h1><button type="button" id="keep" aria-pressed="false">목록에 담기</button></header>${say}
 <div id="duo"></div>
 <section class="ans" id="ans" data-k="${skin(v)}">${pic(g).replace(' loading="lazy"', '')}<button type="button" id="aiN"${g.ai ? '' : ' hidden'}>${lead(g, v)}</button><p id="say" aria-live="polite"${word(v).length > 6 ? ' class="long"' : ''}>${word(v)}</p><p id="sub">${esc(why(v)).replace('\n', '<br>')}</p><div id="gauge">${gauge(g, v)}</div>
@@ -81,10 +83,10 @@ const ogs = [], urls = ['', 'quiz.html', 'find.html'];
 const T = tally(D), H = holdAll(D);
 const toG = (g, m) => `g/${g.id}.html#m${mi(D, m)}`, first = T.now[0] || T.wait[0] || T.same[0];
 setBase('');
-const sale = saleRows(D, toG), later = waitRows(D, toG), link1 = (h, p, t, b) => `<li><a href="${h}">${pic({ p })}<span><b>${t}</b>${b ? `<small>${b}</small>` : ''}</span>${icon('go')}</a></li>`;
+const sale = homeSale(D, toG), later = homeWait(D, toG), link1 = (h, p, t, b) => `<li><a href="${h}">${pic({ p })}<span><b>${t}</b>${b ? `<small>${b}</small>` : ''}</span>${icon('go')}</a></li>`;
 writeFileSync('site/index.html', shell({ up: '', path: '', og: 'og/home.png', v: 'stock', title: `${NAME}: 마트에서 본 그 값, 지금 사도 될까`, desc: `매장에서 본 값을 넣으면 살지 기다릴지 14개월 마트 가격 기록으로 바로 답합니다. AI 추천에 나온 물건 ${T.all}개 중 ${md(D.days.at(-1))} 조사에서 평소보다 싼 것 ${T.now.length}개를 골라 보여 줍니다.` }, 'data-page="home"', `
-<div class="hero">${top('', 'home')}<h1>마트에서 본 그 값,<br>지금 사도 될까?</h1>${seek}</div>${say}<section class="sec" id="found"></section>
-<section class="sec rest">${sale.length ? `<h2 class="dt">AI가 추천한 물건 중 싼 것<small>${md(D.days.at(-1))} 값</small></h2>${lists(sale, 6)}` : ''}${later.length ? `<h2>기다리면 싸지는 것</h2>${lists(later, 4)}` : ''}
+<div class="hero">${top('', 'home')}<p class="when">1+1 앞에서 망설일 때</p><h1>마트에서 본 그 값,<br>지금 사도 될까?</h1>${seek}</div>${say}<section class="sec" id="found"></section>
+<section class="sec rest"><div class="fact"><h2>AI가 추천한 ${T.all}개 중<br>${T.now.length ? `지금 싼 건 <mark>${T.now.length}개</mark>${T.now.length <= T.all / 10 ? '뿐' : ''}` : '지금 싼 건 없어요'}</h2><p><b>2주마다 새로 바뀌어요</b><br>AI 답 ${md(D.week)} 주, 마트 값 ${md(D.days.at(-1))}</p></div>${lists(sale, 8)}${later.length ? `<h2>기다리면 싸지는 것</h2>${lists(later, 4)}` : ''}
 <ul class="rows pl">${link1('find.html', 'shelf', '종류로 찾기')}${link1('quiz.html', 'calendar', '오늘의 퀴즈', '그날 그 가격, 사 뒀어야 했을까?')}<li><button type="button" data-week>${pic({ p: 'tag' })}<span><b>친구에게 싼 것 보내기</b></span>${icon('send')}</button></li></ul></section>`, 'index'));
 // 신호가 없을 때 아무 물건이나 열 수 있는 빈 틀. 주소의 g번호로 물건을 정한다
 writeFileSync('site/item.html', tool(first.g, first.m, { up: '', path: `g/${first.g.id}.html`, og: 'og/home.png', title: NAME, desc: '물건마다 지금 사도 되는지 봅니다.' }).replace('<title>', '<meta name="robots" content="noindex"><title>'));
@@ -92,7 +94,7 @@ setBase('');
 writeFileSync('site/quiz.html', shell({ up: '', path: 'quiz.html', og: 'og/quiz.png', v: 'need', title: `오늘의 퀴즈: 그날 그 가격, 사 뒀어야 했을까. ${NAME}`, desc: '실제 마트 가격 기록으로 만든 다섯 문제가 날마다 바뀝니다. 살 때와 기다릴 때를 가려 보고 친구에게 같은 문제를 보내세요.' }, 'data-page="quiz"', `
 ${top('', 'quiz', '오늘의 퀴즈')}${say}<div id="quiz"><section class="qz"><h1>그날 그 가격, 사 둘까?</h1><p class="sub">날마다 새 문제 다섯 개</p></section></div>`, 'quiz'));
 ogs.push({ f: 'quiz', k: 'need', a: '오늘의 퀴즈', b: '그날 그 가격, 사 둘까?', c: '날마다 새 문제 다섯 개', i: 'calendar' });
-const M = moved(D), mr = a => a.map(x => row(x, toG)), mv = (M.up.length ? `<h2>이번 주 AI 추천에 새로 나온 것</h2>${lists(mr(M.up), 4)}` : '') + (M.gone.length ? `<h2>이번 주에는 빠진 것</h2>${lists(mr(M.gone), 4)}` : '');
+const M = moved(D), mr = a => a.map(x => rowAi(x, toG, won(x.p))), mv = (M.up.length ? `<h2>이번 주 AI 추천에 새로 나온 것</h2>${lists(mr(M.up), 4)}` : '') + (M.gone.length ? `<h2>이번 주에는 빠진 것</h2>${lists(mr(M.gone), 4)}` : '');
 writeFileSync('site/find.html', shell({ up: '', path: 'find.html', og: 'og/find.png', v: 'need', title: `물건 찾기: AI에게 물으면 나오는 물건 ${T.all}개. ${NAME}`, desc: `물건 ${D.goods.length}개를 종류와 이름으로 찾습니다. AI에게 한 질문 ${D.qs.length}개마다 답에 나온 물건을 지금 사도 되는지 볼 수 있습니다.` }, 'data-page="find"', `
 ${top('', 'find', '찾기')}${say}<div class="pad0">${seek}</div><section class="sec" id="found"></section><section class="sec rest">${kinds(D)}<h2>AI에게 이렇게 물었어요</h2>${questionList(D, '')}${mv}
 <ul class="rows pl">${link1('value.html', 'coins', 'AI가 말한 가성비, 정말일까?', `${A.n}번 비교해 ${A.ok}번 가장 쌌어요`)}</ul></section>`, 'find'));

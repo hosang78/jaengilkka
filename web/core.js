@@ -152,6 +152,11 @@ const more = (a, n, t) => `<ul class="rows">${a.slice(0, n).join('')}</ul>${a.le
 /** 평소보다 싼 것, 기다리면 싸지는 것 */
 export const saleRows = (D, to, goods) => uniq(tally(D, goods).now).map(x => row(x, to, won(x.v.P), `${won(x.v.j.u - x.v.P)} 싸요`));
 export const waitRows = (D, to, goods) => uniq(tally(D, goods).wait.filter(x => x.v.why === 'full')).map(x => row(x, to, won(x.v.P), `할인하면 ${won(x.v.j.t)}`));
+/** 물건 줄. 이름은 물건 화면으로, "AI n곳 추천"은 그 이름이 나온 GenRank 질문으로 간다 */
+export const rowAi = (x, to, big, small) => `<li class="ai">${pic(x.g)}<span><a class="nme" href="${to(x.g, x.m)}"><b>${esc(x.g.n)}</b></a><small>${esc(x.g.z)}, ${x.m}</small>${x.g.ai ? `<a class="gr" href="${Q(x.g.ai.q[0][0])}" title="GenRank 질문: ${esc(x.g.ai.q[0][1])}">AI ${x.g.ai.m.length}곳 추천</a>` : ''}</span><strong>${big}${small ? `<small>${small}</small>` : ''}</strong></li>`;
+/** 첫 화면. 싼 것은 센 개수와 줄 수가 같게 모두 보여 준다 */
+export const homeSale = (D, to) => tally(D).now.map(x => rowAi(x, to, won(x.v.P), `${won(x.v.j.u - x.v.P)} 싸요`));
+export const homeWait = (D, to) => uniq(tally(D).wait.filter(x => x.v.why === 'full')).map(x => rowAi(x, to, won(x.v.P), `할인하면 ${won(x.v.j.t)}`));
 export const lists = (a, n, t) => a.length ? more(a, n, t || `${a.length}개 모두 보기`) : '';
 /** GenRank 질문 하나의 답에 나온 물건 */
 export function answers(D, goods, to) {
@@ -314,7 +319,7 @@ export function aiHtml(D, g, mart, P) {
   const a = g.ai, n = a.m.length, all = D.ais.length, w = worth(D, g, mart, P);
   return `<p class="qq">AI에게 ${topic(g)}${jong(topic(g)) ? '을' : '를'} 추천해 달라고 했더니</p><ul class="who">${D.ais.map(x => a.m.includes(x) ? `<li class="on">${icon('ok')}${esc(x)}</li>` : `<li>${esc(x)}<span class="sr"> 답에는 없음</span></li>`).join('')}</ul>
 <p class="so">${n === all ? `${all}곳 모두` : `${all}곳 중 <b>${n}곳</b>이`} ${esc(called(g))}${jong(called(g)) ? '을' : '를'} 답했어요</p>${a.v ? `<div class="val"><p>${esc(ga(a.v[0][0]))} “가성비”라고 했어요</p>${w ? `<p>${limText(w)}</p>` : ''}</div>` : ''}
-<p class="more1"><a href="${Q(a.q[0][0])}">GenRank에서 답 보기${icon('go')}</a></p>`;
+<p class="more1"><a href="${Q(a.q[0][0])}">GenRank에서 답 보기 (${md(D.week)} 주)${icon('go')}</a></p>`;
 }
 // ===== 버티기 =====
 /** 이 값일 때 안 사고 버텼다면. at은 결과가 나온 것 가운데 가장 최근 것이고, 잘된 것만 고르지 않는다. n번 버텨 ok번 싸졌다.
@@ -380,7 +385,7 @@ export const mi = (D, mart) => D.marts.findIndex(m => m[0] === mart);
 /** GenRank가 AI에게 한 질문. 싼 물건이 많은 순서 */
 export function questionList(D, up) {
   const a = D.qs.map(q => { const g = q.i.map(x => D.goods.find(o => o.id === x[0])).filter(x => x?.ai), t = tally(D, g); return { q, g: g[0], n: t.now.length, all: t.all }; }).filter(x => x.g).sort((x, y) => y.n - x.n || y.all - x.all);
-  return more(a.map(x => `<li><a href="${up}q/${x.q.s}.html">${pic(x.g)}<span><b>${esc(x.q.t)}</b><small>${x.n ? `평소보다 싼 것 ${x.n}개` : `물건 ${x.all}개`}</small></span>${icon('go')}</a></li>`), 5, `질문 ${a.length}개 모두 보기`);
+  return more(a.map(x => `<li><a href="${up}q/${x.q.s}.html">${pic(x.g)}<span><b>${esc(x.q.t)}</b><small>${x.n ? `평소보다 싼 것 ${x.n}개` : `물건 ${x.all}개`}</small></span>${icon('go')}</a><a class="gr" href="${Q(x.q.s)}">GenRank 답 보기</a></li>`), 5, `질문 ${a.length}개 모두 보기`);
 }
 
 /** 장보기 목록 한 줄. 마트에서 가격표와 비교할 기준만 적는다 */

@@ -198,3 +198,18 @@ test('같은 물건 같은 값이면 어느 마트에서 봐도 답이 같다. �
     for (const v of a) if (!buy(v)) assert.match(v.why, /^(held|fresh|full|last|over|bit|else|go|enough|stay)$/, `${g.n} ${P}원: ${v.why}`);
   }
 });
+
+test('AI 추천을 보여 주는 곳마다 그 GenRank 질문으로 가는 링크가 첫 HTML에 있다', { skip: !existsSync('site/index.html') }, () => {
+  const R = load(), T = tally(R), h = readFileSync('site/index.html', 'utf8'), known = readFileSync('data/ai.json', 'utf8');
+  const li = h.match(/<li class="ai">.*?<\/li>/gs);
+  assert.ok(li.length >= T.now.length); for (const x of li) assert.match(x, /class="gr" href="https:\/\/www\.genrank\.com\/ko-kr\/q\/[\w-]+"[^>]*>AI \d곳 추천</);
+  // 크게 적은 개수와 "싸요"가 붙은 줄 수가 같다
+  assert.equal(li.filter(x => /원 싸요</.test(x)).length, T.now.length);
+  if (T.now.length) assert.ok(h.includes(`AI가 추천한 ${T.all}개 중<br>지금 싼 건 <mark>${T.now.length}개</mark>`));
+  for (const g of R.goods) {
+    const p = readFileSync(`site/g/${g.id}.html`, 'utf8');
+    if (g.ai) { assert.equal(p.split(`href="https://www.genrank.com/ko-kr/q/${g.ai.q[0][0]}"`).length, 3, g.n); assert.ok(known.includes(`"${g.ai.q[0][0]}"`), g.n); }
+    else assert.ok(!/ko-kr\/q\//.test(p), g.n);
+  }
+  for (const q of R.qs) assert.ok(readFileSync('site/find.html', 'utf8').includes(`https://www.genrank.com/ko-kr/q/${q.s}"`) || !q.i.some(([id]) => R.goods.find(g => g.id === id)?.ai), q.s);
+});

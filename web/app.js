@@ -1,4 +1,4 @@
-import { useDays, verdict, word, lead, why, gauge, reason, skin, marts, aiHtml, pack, unpack, each, dealText, askForm, duoAsk, duoDone, tally, match, found, noteRow, oneStop, daily, chart, eun, won, esc, day, md, martName, mi, gUrl } from './core.js';
+import { useDays, verdict, word, lead, why, gauge, reason, skin, marts, aiHtml, pack, unpack, each, dealText, askForm, duoAsk, duoDone, tally, match, found, noteRow, oneStop, daily, chart, eun, won, esc, day, md, martName, mi, gUrl, Q } from './core.js';
 import { setBase, pic, dress, icon, kind, KIND } from './art.js';
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s), root = document.documentElement, main = $('main'), { up, site, page } = main.dataset;
 // 저장이 막힌 브라우저에서도 화면은 그대로 쓸 수 있다
@@ -34,6 +34,7 @@ function item(id, m, x) {
   g = good(id) || g; if (!g.m[m]) m = D.marts.map(y => y[0]).find(k => g.m[k]);
   mart = m; mem.set('mart', m); tag = x ? x.p : g.m[m].l; k1 = x ? x.k : 1; own = !!x;
   $('#name').innerHTML = `${esc(g.n)} <small>${esc(g.z)}</small>`; dress($('#ans .pic'), g);
+  const q = $('#gq'); q.href = g.ai ? Q(g.ai.q[0][0]) : 'https://www.genrank.com/ko-kr'; q.textContent = `GenRank.com${g.ai ? ' 답 보기' : ''}`;
   show(); keepText();
 }
 
