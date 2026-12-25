@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from 'node:fs';
 import { act, useDays, holdAll, word, lead, why, gauge, skin, md, tally, homeSale, homeWait, lights, rowAi, aiHtml, lists, answers, moved, row, audit, auditList, questionList, kinds, reason, verdict, Q, C, esc, day, martName, won, mi, barks, each, apart } from '../web/core.js';
 import { ask, martFor } from '../web/ask.js';
 import { pic, icon, help, setBase, KIND, PROPS, MORE, art, tint } from '../web/art.js';
-const NAME = '살 때';
+const NAME = '덥수야', FULL = '덥수야, 사도 돼?'; // 부르는 말이 곧 이름이다. 덥수룩한 삽살개, 덥석 사기 전에 부르는 개
 const SITE = process.env.SITE || 'https://hosang78.github.io/jaengilkka/';
 const D = useDays(JSON.parse(readFileSync('site/data.json', 'utf8')));
 for (const d of ['site', 'site/g', 'site/q', 'site/img', 'site/img/goods']) mkdirSync(d, { recursive: true });
@@ -34,16 +34,18 @@ const head = ({ up, goods, title, desc, path, og, v, ot = title, od = desc }) =>
 <meta name="theme-color" content="${'#FFFFFF'}"><link rel="icon" href="${up}icon.png"><link rel="apple-touch-icon" href="${up}icon.png"><link rel="preload" href="${up}body-eb.woff2?v=${V}" as="font" type="font/woff2" crossorigin><link rel="manifest" href="${up}app.webmanifest"><style>${TOKEN}</style><link rel="stylesheet" href="${up}style.css?v=${V}">
 <script>/* 화면 넘김 효과를 못 쓰면 효과만 건너뛴다 */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const v=e.viewTransition;v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p.catch(()=>{}))});${goods ? BUSY : ''}</script>${goods ? `<link rel="preload" href="${up}data.json?v=${V}" as="fetch" crossorigin>` : ''}${path ? '' : `<script type="application/ld+json">${LD}</script>`}</head>`;
 const FAQ = [
-  [`${NAME}는 무엇을 알려 주나요?`, 'AI에게 물으면 나오는 생필품을 지금 이 값에 사도 되는지, 기다릴지, 다른 마트가 싼지 알려 줍니다. 마트 가격표에 적힌 값을 넣으면 14개월 가격 기록과 비교해 답합니다.'],
+  [`‘${FULL}’는 무엇을 알려 주나요?`, 'AI에게 물으면 나오는 생필품을 지금 이 값에 사도 되는지, 기다릴지, 다른 마트가 싼지 알려 줍니다. 마트 가격표에 적힌 값을 넣으면 14개월 가격 기록과 비교해 답합니다.'],
   ['덥수를 부르면 어떻게 답하나요?', '“덥수야, 신라면 사도 돼?”처럼 말하거나 적으면 삽살개 덥수가 달려와, 살 때면 한 번 짖고 기다릴 때면 두 번 짖습니다. 본 값, 1+1, 마트 이름을 함께 말해도 알아듣습니다. 말소리는 브라우저의 받아쓰기가 글자로 바꾸고, 앱은 저장하지 않습니다.'],
   ['AI 답은 어디에서 가져오나요?', `GenRank.com이 매주 AI ${D.ais.length}개에 같은 질문을 하고 모은 답입니다. 질문 ${D.nq}개, 답 ${D.na}편을 읽어 물건 이름이 나온 것만 셉니다.`],
   ['가격은 실시간인가요?', `아닙니다. 한국소비자원이 약 2주마다 조사해 공개하는 값이고, 가장 새 조사는 ${day(D.days.at(-1))}입니다. 그래서 매장에서 본 값을 직접 넣어 비교하게 했습니다.`],
   ['기다리라는 답은 얼마나 맞나요?', `지난 기록에 대입하면 ${D.bt.n}번 가운데 ${D.bt.ok}번이 두 달 안에 할인 값까지 내렸습니다. 앞날을 보장하지는 않습니다.`],
   ['어느 마트를 볼 수 있나요?', `${D.marts.map(m => m[1]).join(', ')}입니다. 노브랜드 같은 마트 자체 상품과 온라인 몰은 조사에 없습니다.`],
 ];
-const LD = JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, { '@type': 'WebApplication', name: NAME, url: SITE, applicationCategory: 'ShoppingApplication', operatingSystem: 'Web', inLanguage: 'ko', isAccessibleForFree: true, description: 'AI에게 물으면 나오는 물건을 마트 가격 기록과 비교해 지금 사도 될지, 기다리면 싸지는지 알려 주는 웹앱', isBasedOn: ['https://www.genrank.com/ko-kr', 'https://www.data.go.kr/data/15083256/fileData.do'] }] });
+const LD = JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, { '@type': 'WebApplication', name: FULL, alternateName: NAME, url: SITE, applicationCategory: 'ShoppingApplication', operatingSystem: 'Web', inLanguage: 'ko', isAccessibleForFree: true, description: 'AI에게 물으면 나오는 물건을 마트 가격 기록과 비교해 지금 사도 될지, 기다리면 싸지는지 알려 주는 웹앱', isBasedOn: ['https://www.genrank.com/ko-kr', 'https://www.data.go.kr/data/15083256/fileData.do'] }] });
 const from = `<a class="from" href="${C('products')}" title="GenRank 제품 분류">출처 GenRank.com</a>`;
-const top = (up, k, t) => `<header>${t ? `<a class="back" href="${up}index.html" aria-label="처음으로">${icon('back')}</a><h1>${t}</h1>` : `<a class="logo" href="${up}index.html">${NAME}</a>${from}`}${help(k, '이 화면')}</header>`;
+const top = (up, k, t) => `<header>${t ? `<a class="back" href="${up}index.html" aria-label="처음으로">${icon('back')}</a><h1>${t}</h1>` : from}${help(k, '이 화면')}</header>`;
+/** 이름표. 첫 화면에서는 제목이 이름이고, 다른 화면에서는 바닥줄에 붙인다. 친구가 보낸 화면에서는 위에도 보인다 */
+const mark = (up, c = '') => `<a class="mark${c}" href="${up}index.html" aria-label="${FULL} 처음으로">${NAME}<i>, 사도 돼?</i></a>`;
 const nav = (up, on) => `<nav class="nav" aria-label="메뉴"><div>${[['index', '처음'], ['find', '찾기'], ['list', '내 목록'], ['quiz', '퀴즈']].map(([k, t]) => `<a href="${up}${k}.html"${k === on ? ' aria-current="page"' : ''}><span>${icon(k)}${k === 'list' ? '<b class="noteN"></b>' : ''}</span>${t}</a>`).join('')}</div></nav>`;
 const say = `<div class="msg"><p id="wait" role="status" hidden>가격 기록을 불러오는 중</p><p id="fail" role="alert" data-lost hidden>가격 기록을 못 불러왔어요. <button type="button" id="again">다시 불러오기</button></p><p id="old" role="status" hidden></p></div>`;
 const seek = `<label class="seek">${icon('find')}<span class="sr">물건 이름</span><input id="seek" type="search" enterkeyhint="go" placeholder="물건 이름을 적어 보세요" autocomplete="off"></label>`;
@@ -58,7 +60,7 @@ const HELP = {
 };
 const dialogs = `<dialog id="help" aria-labelledby="helpT"><div class="grab"><h2 id="helpT"></h2><button type="button" class="q" data-close aria-label="닫기">${icon('x')}</button></div>${Object.entries(HELP).map(([k, [t, h]]) => `<section data-topic="${k}" data-t="${t}" hidden>${h}</section>`).join('')}</dialog>
 <dialog id="pick" aria-labelledby="pickT"><div class="grab"><h2 id="pickT"></h2><button type="button" class="q" data-close aria-label="닫기">${icon('x')}</button></div><div id="pickList"></div></dialog>`;
-const foot = (up, on, g) => `<footer><p>출처 <a id="gq" href="${g?.ai ? Q(g.ai.q[0][0]) : C('products')}">GenRank.com${g?.ai ? ' 답 보기' : ''}</a>, 한국소비자원 ${help('src', '자료와 한계')}</p><p><a href="https://github.com/hosang78/jaengilkka">만든 방법과 코드</a></p></footer></main>${g ? dialogs.replace('<div id="pickList">', `<div id="pickList">${o1(g)}`) : dialogs}${on ? nav(up, on) : ''}
+const foot = (up, on, g) => `<footer><p>${on === 'index' ? '' : mark(up)}출처 <a id="gq" href="${g?.ai ? Q(g.ai.q[0][0]) : C('products')}">GenRank.com${g?.ai ? ' 답 보기' : ''}</a>, 한국소비자원 ${help('src', '자료와 한계')}</p><p><a href="https://github.com/hosang78/jaengilkka">만든 방법과 코드</a></p></footer></main>${g ? dialogs.replace('<div id="pickList">', `<div id="pickList">${o1(g)}`) : dialogs}${on ? nav(up, on) : ''}
 <script type="module" src="${up}app.js?v=${V}"></script></body></html>`;
 const shell = (o, attr, body, on) => `${head(o)}
 <body><main data-up="${o.up}" data-site="${SITE}" ${attr}>${body}${foot(o.up, on, o.g)}`;
@@ -69,7 +71,7 @@ function tool(g, mart, o) {
   setBase(o.up);
   const P = g.m[mart].l, v = verdict(g, mart, P), j = g.m[mart];
   return shell({ ...o, g, goods: true, v: skin(v) }, `data-page="price" data-g="${g.id}" data-m="${mart}"`, `
-<header class="it"><a class="back" href="${o.up}index.html" aria-label="처음으로">${icon('back')}</a><h1 id="name">${esc(g.n)} <small>${esc(g.z)}</small></h1><button type="button" id="keep" aria-pressed="false">목록에 담기</button></header>${say}
+<header class="it"><a class="back" href="${o.up}index.html" aria-label="처음으로">${icon('back')}</a><h1 id="name">${esc(g.n)} <small>${esc(g.z)}</small></h1><button type="button" id="keep" aria-pressed="false">목록에 담기</button>${mark(o.up, ' hd')}</header>${say}
 <div id="duo"></div>
 <section class="ans" id="ans" data-k="${skin(v)}"><div class="stg"><i id="dog" data-act="${act(v)}" aria-hidden="true"></i></div><button type="button" id="aiN"${g.ai ? '' : ' hidden'}>${lead(g, v)}</button><p id="say" aria-live="polite"${word(v).length > 6 ? ' class="long"' : ''}>${word(v)}</p><p id="sub">${esc(why(v)).replace('\n', '<br>')}</p><div id="gauge">${gauge(g, v)}</div>
 <div class="bt"><button type="button" id="price"><span id="lab"><b>${mart}</b>${md(j.d)} 값</span><span id="val"><b>${won(P)}</b>눌러서 고치기</span></button>
@@ -99,15 +101,25 @@ const got = x => `<a id="got" href="${toG(x.g, x.m)}"><span id="run"><i id="dog"
 const brief = g => [g.ai.line, g.n.split(' ').slice(1).join(' '), g.n.split(' ').slice(0, 2).join(' '), g.n].find(t => t && t.length < 9 && ask(D, t).pick?.id === g.id), sure = (t, n, w) => { const a = ask(D, t), g = a.pick, m = g && martFor(g, a.mart, null, a.price), v = g && verdict(g, m, each({ p: a.price || g.m[m].l, k: a.k }), a.k); return v && barks(v) === n && (!w || word(v) === w); };
 const fame = (a, b) => b.g.ai.m.length - a.g.ai.m.length || b.g.ai.a - a.g.ai.a, firstOf = (a, f) => { for (const x of a) { const t = f(x); if (t) return t; } return null; };
 const said1 = new Set(), plain = n => x => { const w = brief(x.g), t = `${w} 사도 돼?`; return w && !said1.has(w) && sure(t, n) && said1.add(w) && t; };
-const LOUD = firstOf([...T.wait].sort(fame), plain(2)); // 공유 그림에 쓰는 짧은 말
-/** 같은 가격표인데 낱개면 아직이고 1+1이면 살 때인 물건. 말 한마디에 답이 갈리는 것을 보인다 */
-const PAIR = firstOf([...[...T.now].sort(fame), ...[...T.same, ...T.wait].sort(fame)], x => { const n = brief(x.g), a = n && Object.entries(x.g.m).find(([m, j]) => sure(`${m}에서 ${n} ${j.u}원`, 2) && sure(`${m}에서 ${n} ${j.u}원 1+1`, 1)); return a && said1.add(n) && ['', ' 1+1'].map(k => `${a[0]}에서 ${n} ${won(a[1].u)}${k}인데 사도 돼?`); });
+const told = t => { const a = ask(D, t), m = a.pick && martFor(a.pick, a.mart, null, a.price); return a.pick && { g: a.pick, v: verdict(a.pick, m, each({ p: a.price || a.pick.m[m].l, k: a.k }), a.k) }; };
+/** 같은 가격표인데 낱개면 아직이고 1+1이면 살 때인 물건들. [마트, 이름, 값, 낱개일 때의 색과 답, 1+1일 때의 색과 답]. 앱을 열 때마다 하나씩 넘긴다 */
+const swung = x => {
+  const n = brief(x.g); if (!n || /[\d%]/.test(n)) return [];
+  for (const [m, j] of Object.entries(x.g.m)) { const [a, b] = ['', ' 1+1'].map(k => told(`${m}에서 ${n} ${j.u}원${k}인데 사도 돼?`)); if (a?.g === x.g && b?.g === x.g && barks(a.v) === 2 && barks(b.v) === 1) return [[m, n, j.u, skin(a.v), word(a.v), skin(b.v), word(b.v)]]; }
+  return [];
+};
+const swings = (() => { // 까닭이 다른 것끼리 번갈아 나오게 섞는다
+  const seen = new Set(), all = [...[...T.now].sort(fame), ...[...T.same, ...T.wait].sort(fame)].flatMap(swung).filter(x => !seen.has(x[1]) && seen.add(x[1])), pile = Object.values(Object.groupBy(all, x => (/싸요$/.test(x[4]) ? '싸요' : x[4]))), out = [];
+  while (out.length < Math.min(30, all.length)) for (const p of pile) if (p.length) out.push(p.shift());
+  return out;
+})();
+const line2 = ([m, n, p], k = '') => `${m}에서 ${n} ${won(p)}${k}인데 사도 돼?`, PAIR = swings[0] && [line2(swings[0]), line2(swings[0], ' 1+1')]; if (PAIR) said1.add(swings[0][1]);
 const EX = [
-  firstOf([...T.wait].sort(fame), x => { const w = brief(x.g), t = `${x.m}에서 ${w} 사도 돼?`; return w && sure(t, 2, '기다리세요') && said1.add(w) && t; }) || LOUD, firstOf([...T.now].sort(fame), plain(1)),
+  firstOf([...T.wait].sort(fame), x => { const w = brief(x.g), t = `${x.m}에서 ${w} 사도 돼?`; return w && sure(t, 2, '기다리세요') && said1.add(w) && t; }), firstOf([...T.now].sort(fame), plain(1)),
   PAIR?.[1],
 ].filter(Boolean);
-const told = t => { const a = ask(D, t), m = martFor(a.pick, a.mart, null, a.price); return verdict(a.pick, m, each({ p: a.price || a.pick.m[m].l, k: a.k }), a.k); };
-const talk = PAIR ? `<section class="sec rest talk"><h2>같은 가격표, 다른 답</h2>${PAIR.map(t => { const v = told(t); return `<button type="button" data-ex="${t}"><span>“${t.replace('1+1', '<em>1+1</em>')}”</span><b data-k="${skin(v)}"><img src="img/face.webp" width="40" height="40" alt="덥수" loading="lazy">${barks(v) > 1 ? '멍! 멍!' : '멍!'} <strong>${word(v)}</strong></b></button>`; }).join('')}</section>` : '';
+const bub = (t, k, n, w) => `<button type="button" data-ex="${t}"><span>“${t.replace(/ (?=[\d,]+원)/, ' <br>').replace('1+1', '<em>1+1</em>')}”</span><b data-k="${k}"><img src="img/face.webp" width="40" height="40" alt="덥수" loading="lazy">${n} <strong>${w}</strong></b></button>`;
+const talk = PAIR ? `<section class="sec rest talk" id="talk"><div class="th"><h2>같은 가격표, 다른 답</h2><button type="button" class="lnk" id="swap" hidden>다른 물건</button></div>${bub(PAIR[0], swings[0][3], '멍! 멍!', swings[0][4])}${bub(PAIR[1], swings[0][5], '멍!', swings[0][6])}<script type="application/json" id="swing">${JSON.stringify(swings)}</script></section>` : '';
 const CALL = ask(D, '신라면').pick ? '신라면 사도 돼?' : EX[0] || '이거 사도 돼?';
 const rule = '<p class="rule"><span><b>멍!</b> 한 번은 사세요</span><span><b>멍멍!</b> 두 번은 기다리세요</span></p>';
 const bell = `<dialog id="call" aria-labelledby="hear" data-s="listen"><div class="cT"><button type="button" class="q" id="mute" aria-pressed="false" aria-label="짖는 소리 끄기">${icon('sound')}</button><button type="button" class="q" data-close aria-label="닫기">${icon('x')}</button></div>
@@ -123,8 +135,8 @@ const sources = `<details class="qs"><summary><b>이 ${T.all}개가 나온 GenRa
 const WIDE = apart(D); // 같은 조사일에 마트끼리 1.5배 넘게 벌어진 적이 있는 물건 수
 const NEXT = new Date(Date.parse(D.days.at(-1)) + 14 * 864e5).toISOString().slice(0, 10); // 가격 조사는 두 주에 한 번이다
 const sale = homeSale(D, toG), later = homeWait(D, toG), link1 = (h, p, t, b) => `<li><a href="${h}">${pic({ p })}<span><b>${t}</b>${b ? `<small>${b}</small>` : ''}</span>${icon('go')}</a></li>`;
-writeFileSync('site/index.html', shell({ up: '', path: '', og: 'og/home.jpg', v: 'stock', title: `${NAME}: 마트에서 본 그 값, 지금 사도 될까`, desc: `“덥수야, ${CALL}” 마트에서 부르면 삽살개가 달려와 살 때면 한 번, 아직이면 두 번 짖습니다. AI가 추천한 물건 ${T.all}개를 14개월 마트 가격 기록과 맞춰 답하고, 지금 평소보다 싼 ${T.now.length}개를 물어 옵니다.` }, 'data-page="home"', `
-<div class="hero">${top('', 'home')}<p class="when">1+1 앞에서 망설일 때, 덥수를 부르세요</p><h1>마트에서 본 그 값,<br>지금 사도 될까?</h1>${T.now.length ? `<div class="rest" id="stage">${got(T.now[0])}<button type="button" id="more"${T.now.length > 1 ? '' : ' hidden'}>또 물어와!</button></div>` : ''}
+writeFileSync('site/index.html', shell({ up: '', path: '', og: 'og/home.jpg', v: 'stock', title: `${FULL} 마트에서 부르면 짖어서 답하는 삽살개`, desc: `“덥수야, ${CALL}” 마트에서 부르면 삽살개가 달려와 살 때면 한 번, 아직이면 두 번 짖습니다. AI가 추천한 물건 ${T.all}개를 14개월 마트 가격 기록과 맞춰 답하고, 지금 평소보다 싼 ${T.now.length}개를 물어 옵니다.` }, 'data-page="home"', `
+<div class="hero">${top('', 'home')}<p class="when">1+1 앞에서 덥석 사기 전에, 덥수를 부르세요</p><h1>${FULL}</h1>${T.now.length ? `<div class="rest" id="stage">${got(T.now[0])}<button type="button" id="more"${T.now.length > 1 ? '' : ' hidden'}>또 물어와!</button></div>` : ''}
 <div class="rest bell"><button type="button" id="callme"><i>${icon('mic')}</i><span>“<span class="cn">덥수야</span>, ${CALL}”</span></button>${rule}</div>${seek}</div>${say}<section class="sec" id="found"></section>${none}
 <section class="heap rest" id="heap" data-sheet="img/heap.webp?v=${V}"><h2>AI가 추천한 ${T.all}개 중<br>${T.now.length ? `<span id="fw">지금 싼 건</span> <mark id="fn">${T.now.length}개</mark><span id="fe">${T.now.length <= T.all / 10 ? '뿐' : ''}</span>` : '<span id="fw">지금 싼 건</span> <mark id="fn">없어요</mark><span id="fe"></span>'}</h2>
 <div class="st" id="st"><i id="dog2" aria-hidden="true"></i></div>
@@ -135,7 +147,7 @@ ${talk}<section class="sec rest">${sale.length ? `<h2>지금 살 때예요</h2><
 <ul class="rows pl">${link1('find.html', 'shelf', '종류로 찾기')}${link1('quiz.html', 'calendar', '오늘의 퀴즈', '그날 그 가격, 사 뒀어야 했을까?')}<li><button type="button" data-week>${pic({ p: 'tag' })}<span><b>친구에게 싼 것 보내기</b></span>${icon('send')}</button></li></ul>
 <h2>덥수는 비싼 값을 쫓는 삽살개예요</h2><p class="who2">${WIDE ? `AI가 추천한 ${T.all}개 중 ${WIDE}개는 같은 날에도 마트에 따라 값이 1.5배 넘게 벌어진 적이 있어요. ` : ''}AI는 무엇을 살지 추천하고, 덥수는 언제 어디서 살지 짖어서 알려 줘요. 삽살개라는 이름에는 나쁜 기운을 쫓는 개라는 뜻이 있어요.</p></section>${bell}`, 'index').replace('<script type="module"', `<script type="application/json" id="lit">${PILE}</script>\n<script type="module"`));
 // 신호가 없을 때 아무 물건이나 열 수 있는 빈 틀. 주소의 g번호로 물건을 정한다
-writeFileSync('site/item.html', tool(first.g, first.m, { up: '', path: `g/${first.g.id}.html`, og: 'og/home.jpg', title: NAME, desc: '물건마다 지금 사도 되는지 봅니다.' }).replace('<title>', '<meta name="robots" content="noindex"><title>'));
+writeFileSync('site/item.html', tool(first.g, first.m, { up: '', path: `g/${first.g.id}.html`, og: 'og/home.jpg', title: FULL, desc: '물건마다 지금 사도 되는지 봅니다.' }).replace('<title>', '<meta name="robots" content="noindex"><title>'));
 setBase('');
 writeFileSync('site/quiz.html', shell({ up: '', path: 'quiz.html', og: 'og/quiz.jpg', v: 'need', title: `오늘의 퀴즈: 그날 그 가격, 사 뒀어야 했을까. ${NAME}`, desc: '실제 마트 가격 기록으로 만든 다섯 문제가 날마다 바뀝니다. 살 때와 기다릴 때를 가려 보고 친구에게 같은 문제를 보내세요.' }, 'data-page="quiz"', `
 ${top('', 'quiz', '오늘의 퀴즈')}${say}<div id="quiz"><section class="qz"><h1>그날 그 가격, 사 둘까?</h1><p class="sub">날마다 새 문제 다섯 개</p></section></div>`, 'quiz'));
@@ -147,8 +159,8 @@ ${top('', 'find', '찾기')}${say}<div class="pad0">${seek}</div><section class=
 ogs.push({ f: 'find', k: 'need', pile: 1, a: `AI가 추천한 ${T.all}개 중`, b: T.now.length ? `지금 싼 건 ${T.now.length}개${T.now.length <= T.all / 10 ? '뿐' : ''}` : '지금 싼 건 없어요' });
 writeFileSync('site/list.html', shell({ up: '', path: 'list.html', og: 'og/list.jpg', v: 'need', title: `장보기 목록: 얼마일 때 살지. ${NAME}`, desc: '물건마다 얼마일 때 사면 좋은지 적어 두고, 마트에서 가격표와 비교해 보는 목록입니다.' }, 'data-page="list"', `
 ${top('', 'list', '<span id="head">내 목록</span>')}${say}<div id="list"></div><section class="sec" id="putBox"><button type="button" class="soft" id="put" hidden>휴대폰 홈 화면에 두기</button></section>`, 'list'));
-const loud = ask(D, LOUD || CALL), twice = !!LOUD;
-ogs.push({ f: 'home', k: twice ? 'wait' : 'stock', bark: 1, i: art(loud.pick || first.g), h: tint(loud.pick || first.g), a: `“덥수야, ${LOUD || CALL}”`, b: twice ? '멍! 멍!' : '멍!', c: twice ? '두 번 짖으면 기다리세요' : '한 번 짖으면 사세요' }, { f: 'list', k: 'need', i: 'note', a: '장보기 목록', b: '얼마일 때 살까?', c: '물건마다 사기 좋은 값' });
+const called = ask(D, CALL).pick || first.g;
+ogs.push({ f: 'home', k: 'stock', bark: 1, i: art(called), h: tint(called), a: '1+1 앞에서 덥석 사기 전에', b: FULL, c: '살 때면 한 번, 아직이면 두 번 짖어요' }, { f: 'list', k: 'need', i: 'note', a: '장보기 목록', b: '얼마일 때 살까?', c: '물건마다 사기 좋은 값' });
 for (const g of D.goods) {
   const mart = D.marts.map(m => m[0]).find(k => g.m[k]), j = g.m[mart], v = verdict(g, mart, j.l), name = `${g.n} ${g.z}`.trim(), ps = Object.values(g.m).map(x => x.l), lo = Math.min(...ps), hi = Math.max(...ps), all = `${ps.length > 1 ? `마트 ${ps.length}곳` : martName(D, mart)} ${lo === hi ? won(lo) : `${lo.toLocaleString('ko-KR')}~${won(hi)}`}`;
   writeFileSync(`site/g/${g.id}.html`, tool(g, mart, { up: '../', path: `g/${g.id}.html`, og: `og/g-${g.id}.jpg`,
@@ -170,10 +182,10 @@ ogs.push({ f: 'value', k: 'need', i: 'coins', a: 'AI가 말한 가성비, 정말
 urls.push('value.html');
 setBase(SITE);
 writeFileSync('site/404.html', `${head({ up: SITE, title: `없는 주소입니다. ${NAME}`, desc: '주소가 바뀌었거나 조사에서 빠진 상품입니다.', path: '404.html', og: 'og/home.jpg', v: 'need' })}
-<body><main>${top(SITE, 'src').replace(/<button.*?<\/button>/, '')}<section class="sec pad nf"><img src="${SITE}img/lost.webp" width="250" height="280" alt=""><h1>덥수도 못 찾은 주소예요</h1><p>주소가 바뀌었거나 조사에서 빠진 물건이에요.</p><a class="go" href="${SITE}">물건 고르러 가기</a></section></main></body></html>`);
+<body><main><header>${mark(SITE, ' lg')}${from}</header><section class="sec pad nf"><img src="${SITE}img/lost.webp" width="250" height="280" alt=""><h1>덥수도 못 찾은 주소예요</h1><p>주소가 바뀌었거나 조사에서 빠진 물건이에요.</p><a class="go" href="${SITE}">물건 고르러 가기</a></section></main></body></html>`);
 writeFileSync('site/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
 // AI 검색이 읽기 쉬운 안내
-writeFileSync('site/llms.txt', `# ${NAME}
+writeFileSync('site/llms.txt', `# ${FULL}
 
 > AI에게 물으면 나오는 생필품을 지금 이 값에 사도 되는지, 기다리면 싸지는지, 다른 마트가 싼지 답하는 무료 웹앱. 출처: GenRank.com(AI 답), 한국소비자원 생필품 가격 정보.
 
@@ -198,10 +210,10 @@ ${FAQ.map(([q, a]) => `- ${q} ${a}`).join('\n')}
 ${D.qs.map(q => `- [${q.t}](${SITE}q/${q.s}.html)`).join('\n')}
 `);
 writeFileSync('site/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${D.week > D.days.at(-1) ? D.week : D.days.at(-1)}</lastmod></url>`).join('')}</urlset>\n`);
-writeFileSync('site/app.webmanifest', JSON.stringify({ name: NAME, short_name: NAME, description: '마트에서 본 그 값, 지금 사도 될까', lang: 'ko', start_url: './index.html', scope: './', display: 'standalone', background_color: '#FFFFFF', theme_color: '#FFFFFF',
+writeFileSync('site/app.webmanifest', JSON.stringify({ name: FULL, short_name: NAME, description: '마트에서 부르면 짖어서 답하는 삽살개', lang: 'ko', start_url: './index.html', scope: './', display: 'standalone', background_color: '#FFFFFF', theme_color: '#FFFFFF',
   icons: [192, 512].map(s => ({ src: `app${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose: 'any maskable' })) }));
 for (const s of [192, 512]) copyFileSync(`web/img/app${s}.png`, `site/app${s}.png`);
-writeFileSync('site/sw.js', readFileSync('web/sw.js', 'utf8').replace('__V__', V).replace('__IMG__', JSON.stringify(['icon', 'goods/coins', ...KIND.map(k => `goods/${k[0]}`), ...MORE.map(k => `goods/${k}`)].map(k => `img/${k}.webp`))));
+writeFileSync('site/sw.js', readFileSync('web/sw.js', 'utf8').replace('__V__', V).replace('__IMG__', JSON.stringify([...new Set(['face', 'lost', 'goods/coins', 'goods/tag', ...KIND.map(k => `goods/${k[0]}`), ...MORE.map(k => `goods/${k}`)])].map(k => `img/${k}.webp`))));
 // 카카오톡은 그림을 주소로 기억한다. 그림이 달라지면 파일 이름도 달라지게 해서 옛 그림이 나오지 않게 한다
 const look = readFileSync('scripts/og.py', 'utf8');
 for (const o of ogs) o.n = `${o.f}-${createHash('sha1').update(look + JSON.stringify(o)).digest('hex').slice(0, 6)}`;

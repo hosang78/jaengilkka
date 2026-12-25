@@ -6,7 +6,7 @@ const G = 2600, STEP = 1 / 120, CELL = 80, { random, hypot, min, max, sin, cos, 
 const rnd = (a, b) => a + random() * (b - a);
 
 /** open(id): 물건을 눌렀을 때 갈 주소. still: 움직임을 줄인 설정 */
-export function heap(box, { open, still, fur }) {
+export function heap(box, { open, still, fur, born }) {
   const $ = s => box.querySelector(s), st = $('#st'), bars = [...box.querySelectorAll('.bars i')], range = $('#wr');
   const { k: kinds, g: goods, d: days } = JSON.parse(document.querySelector('#lit').textContent), last = days.length - 1, now = new Set(days[last][1]);
   const cv = box.appendChild(document.createElement('canvas')), c2 = cv.getContext('2d'), layer = box.appendChild(document.createElement('div')), sheet = new Image();
@@ -129,7 +129,7 @@ export function heap(box, { open, still, fur }) {
   };
 
   new IntersectionObserver(async (v, o) => { // 가까이 오면 준비하고
-    if (!v[0].isIntersecting) return; o.disconnect(); sheet.src = box.dataset.sheet; pet = dog($('#dog2'), 'hold', null, fur); fit(); try { await sheet.decode(); } catch { seen = true; } try { seen ||= !!sessionStorage.getItem('heap'); } catch { /* 저장이 막혀도 볼 수 있다 */ }
+    if (!v[0].isIntersecting) return; o.disconnect(); sheet.src = box.dataset.sheet; pet = dog($('#dog2'), 'hold', null, fur()); born(pet); fit(); try { await sheet.decode(); } catch { seen = true; } try { seen ||= !!sessionStorage.getItem('heap'); } catch { /* 저장이 막혀도 볼 수 있다 */ }
     if (seen || still) rest(); else { ready(false); say('지금 싼 건', '몇 개', '?'); }
     new IntersectionObserver(w => { // 눈에 들어오면 쏟는다
       near = w[0].isIntersecting; if (!near || seen || still) return; seen = true; try { sessionStorage.setItem('heap', 1); } catch { /* 다음에 또 보여도 괜찮다 */ } rain();

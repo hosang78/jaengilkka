@@ -247,6 +247,10 @@ test('덥수의 더미: 쏟아지는 수, 남는 수, 막대가 모두 계산과
   assert.deepEqual([...h.matchAll(/<i style="--v:(\d+)"/g)].map(m => +m[1]), d.map(x => x[1].length));
 });
 test('앱을 이루는 코드는 모두 신호 없이도 열리게 저장한다', { skip: !existsSync('site/sw.js') }, () => {
-  const sw = readFileSync('site/sw.js', 'utf8'); for (const f of ['app.js', 'dog.js', 'heap.js', 'core.js', 'art.js', 'style.css']) { assert.ok(sw.includes(`'${f}'`), f); assert.ok(existsSync(`site/${f}`), f); }
+  const sw = readFileSync('site/sw.js', 'utf8'), img = JSON.parse(sw.match(/IMG = (\[.*?\])/)[1]); assert.ok(img.length > 40);
+  assert.equal(new Set(img).size, img.length, '같은 파일을 두 번 적으면 브라우저가 저장을 통째로 그만둔다');
+  // 하나라도 없는 파일이어도 그렇다
+  for (const f of [...img, ...sw.match(/CORE = \[(.*?)\.\.\.\[/)[1].match(/[\w-]+\.html/g), ...sw.match(/\.\.\.\[(.*?)\]\.map/)[1].match(/[\w.-]+/g)]) assert.ok(existsSync(`site/${f}`), f);
+  for (const f of ['app.js', 'dog.js', 'heap.js', 'core.js', 'art.js', 'style.css']) { assert.ok(sw.includes(`'${f}'`), f); assert.ok(existsSync(`site/${f}`), f); }
   for (const f of ['app.js', 'heap.js']) for (const [, u] of readFileSync(`site/${f}`, 'utf8').matchAll(/(?:from|import\() ?'(\.\/[^']+)'/g)) assert.match(u, /\?v=[0-9a-f]{8}$/, `${f}: ${u}`);
 });

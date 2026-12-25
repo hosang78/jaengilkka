@@ -65,16 +65,28 @@ function like(b, x, w) {
   for (const y of x.words) if (Math.min(w.length, y.length) > 2 || w.length === y.length) { const d = apart(a, jam(b, y), lim); if (d <= lim) s = Math.max(s, 1 - d / a.length * .9); }
   return s;
 }
+/** 화면에 보일 말. 잘못 받아쓴 이름("접수야", "더 수야")은 부르려던 이름으로 고치고, 받아쓰기가 빼먹는 물음표를 붙인다 */
+function shown(said, w, at, pet) {
+  const t = said.replace(/사도 되$/, '사도 돼'), end = /(?:돼|되나요|돼요|될까|될까요|살까|어때|얼마야|얼마)$/.test(t) ? `${t}?` : t, names = [call(pet), '덥수야'];
+  if (at < 0 || [...names, pet, '덥수'].includes(w[at])) return end;
+  for (const n of at ? [1, 0] : [0]) {
+    const heard = jamo(w.slice(at - n, at + 1).join('')), [d, name] = names.map(x => [apart(heard, jamo(x), 3), x]).sort((a, b) => a[0] - b[0])[0], i = end.indexOf(w[at]);
+    if (d <= 3 && i >= 0) return `${n ? end.slice(0, end.indexOf(w[at - 1])) : end.slice(0, i)}${name}${end.slice(i + w[at].length)}`;
+  }
+  return end;
+}
+const call = w => w + ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? '아' : '야');
 const family = g => `${g.ai?.line || g.n.split(' ')[0]}|${g.c}`;
 const COUNT = { 두: 2, 세: 3, 네: 4, 다섯: 5, 여섯: 6, 열: 10, 열두: 12, 열두어: 12, 스무: 20, 서른: 30 };
 
-/** 알아들은 것. goods는 맞을 것 같은 순서, pick은 하나로 정해졌을 때 그 물건, price는 가격표 값, k는 받는 개수(1+1이면 2), sure는 얼마나 들어맞는지 */
+/** 알아들은 것. show는 화면에 보일 말, goods는 맞을 것 같은 순서, pick은 하나로 정해졌을 때 그 물건, price는 가격표 값, k는 받는 개수(1+1이면 2), sure는 얼마나 들어맞는지 */
 export function ask(D, said, pet = '덥수') {
-  const b = book(D), out = { said: said.trim(), words: [], goods: [], pick: null, price: 0, k: 1, mart: null, away: '', sure: 0, maybe: false };
+  const b = book(D), out = { said: said.trim(), show: said.trim(), words: [], goods: [], pick: null, price: 0, k: 1, mart: null, away: '', sure: 0, maybe: false };
   const known = x => x.length > 1 && b.all.includes(flat(x).replace(/\s/g, ''));
   let s = ` ${said.replace(/삼\s*분/g, '3분')} `;
   // 1. 부른 이름: "덥수야", "우리 호두야". 잘못 받아써도(덕수야, 접수야) 물건 이름에 없는 말이면 부른 것으로 본다
   const w0 = s.trim().split(/[\s,.!]+/).filter(Boolean), at = w0.slice(0, 4).findIndex((x, i) => (x === pet && i < 2) || (/.[야아]$/.test(x) && (x.startsWith(pet) || !known(x.slice(0, -1)))));
+  out.show = shown(out.said, w0, at, pet);
   if (at >= 0) { const all = said.trim().replace(/삼\s*분/g, '3분').split(/\s+/), after = all.slice(at + 1); s = ` ${(after.some(x => known(x.replace(/[?!.,]/g, ''))) ? after : [...w0.slice(0, at), ...after]).join(' ')} `; }
   s = s.replace(/\S+\s*말고(?=\s)/g, ' '); // "우유 말고 두유"
   // 2. 마트와 행사

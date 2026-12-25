@@ -82,7 +82,8 @@ def draw(o, path):
         d.text((64, y), x, INK, F[s])
         y += s * 1.18
     d.text((64, y + 18), o["c"], INK, F[lines(d, o["c"], 40, 640, 1)[0]])
-    d.text((64, 486), "살 때", INK, F[48])
+    if o["f"] != "home":  # 첫 화면 그림은 제목이 곧 이름이다
+        d.text((64, 569), "덥수야, 사도 돼?", INK, F[44])
     it = dog(o)
     k, y = (1.0, -18) if o.get("bark") else (1.18, -10)
     it = it.resize((round(it.width * k), round(it.height * k)), Image.LANCZOS)

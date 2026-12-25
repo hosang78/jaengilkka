@@ -2,7 +2,7 @@
 // 받아쓰기는 휴대폰 브라우저가 하고, 뜻은 ask.js가 읽고, 답은 물건 화면과 같은 계산(core.js)으로 낸다. 소리와 글자를 저장하지 않는다
 import { dog } from './dog.js';
 import { ask, options, martFor } from './ask.js';
-import { verdict, word, lead, why, skin, act, barks, each, won, esc, md, martName, mi, Q } from './core.js';
+import { verdict, word, lead, why, skin, act, barks, each, won, esc, md, martName, mi, Q, ya } from './core.js';
 import { toy, pic, icon } from './art.js';
 
 const GAP = .46, CUT = [[.09, .32], [.545, .32]]; // 두 번 짖는 사이(초), 소리 파일에서 짖는 자리(시작, 길이)
@@ -15,8 +15,8 @@ const tight = s => s.replace(/\s/g, ''), join = (a, b) => tight(b).startsWith(ti
 
 /** box: 부르기 창. env: data() 가격 자료, pet() 내 개, keep() 목록에 담기, mem 저장, calm 움직임 줄이기, up과 bark는 주소 */
 export function caller(box, env) {
-  const $ = s => box.querySelector(s), hear = $('#hear'), run = $('#cR'), out = $('#cA'), input = $('#cI'), mute = $('#mute'), woofs = [...box.querySelectorAll('.woof')], { calm, mem } = env;
-  const SR = !INAPP && (window.SpeechRecognition || window.webkitSpeechRecognition), prompt = hear.textContent;
+  const $ = s => box.querySelector(s), hear = $('#hear'), run = $('#cR'), out = $('#cA'), input = $('#cI'), mute = $('#mute'), ask1 = hear.textContent.replace(/^[^,]*,/, ''), woofs = [...box.querySelectorAll('.woof')], { calm, mem } = env;
+  const SR = !INAPP && (window.SpeechRecognition || window.webkitSpeechRecognition), prompt = () => `“${ya(env.pet().n)},${ask1}`;
   let rec = null, turn = 0, buddy = null, fur = -1, ac = null, clip = null, now = null;
   const scene = s => { box.dataset.s = s; if (!/run|said/.test(s)) delete box.dataset.tall; if (s !== 'said') { delete box.dataset.k; woofs.forEach(w => w.classList.remove('on')); } $('#mic b').textContent = s === 'listen' ? '듣고 있어요' : s === 'said' ? '또 부르기' : '덥수 부르기'; };
 
@@ -61,14 +61,14 @@ export function caller(box, env) {
   /** 받아쓴 글이 여러 가지면 물건을 알아듣는 것을 고른다 */
   async function answer(said) {
     const me = ++turn, D = await env.data(); if (me !== turn) return;
-    const all = said.map(t => ask(D, t, env.pet().n)), a = all.find(x => x.pick) || all.find(x => x.goods.length) || all[0]; hear.textContent = `“${a.said}”`; hear.classList.remove('dim');
+    const all = said.map(t => ask(D, t, env.pet().n)), a = all.find(x => x.pick) || all.find(x => x.goods.length) || all[0]; hear.textContent = `“${a.show}”`; hear.classList.remove('dim');
     if (a.pick) reply(me, D, a, a.pick); else if (a.goods.length) choose(D, a); else fail(a.words.length ? 'none' : 'what');
   }
 
   // ===== 듣기 =====
   const stop = () => { const r = rec; rec = null; ac?.resume?.(); try { r?.abort(); } catch { /* 이미 멈췄다 */ } };
   function listen() {
-    stop(); turn++; run.getAnimations?.().forEach(x => x.cancel()); buddy.do('listen', 0); out.innerHTML = ''; hear.textContent = prompt; hear.classList.add('dim');
+    stop(); turn++; run.getAnimations?.().forEach(x => x.cancel()); buddy.do('listen', 0); out.innerHTML = ''; hear.textContent = prompt(); hear.classList.add('dim');
     if (!SR) { fail('cannot'); return; }
     ac?.suspend?.(); scene('listen'); const r = rec = new SR(); // 듣는 동안에는 소리 장치를 비워 둔다
     let got = [], bad = '', cap = 0, t = setTimeout(() => { if (rec === r) { stop(); fail('quiet'); } }, 25000); r.lang = 'ko-KR'; r.interimResults = true; r.maxAlternatives = 5; // 아무 신호도 안 오는 기기에서 마냥 기다리지 않는다

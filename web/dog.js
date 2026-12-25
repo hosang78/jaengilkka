@@ -490,6 +490,7 @@ CC.fur = (() => {
     const me = {
       el, id, frame, rest, on: false,
       do(v, things) { set(v, things); return me; },
+      wear(v) { p = CC.pal(c, v); draw(); rest(); return me; }, // 털 색을 바로 갈아입힌다
       hop(h = 44, d = .62) { if (!still.matches) hop = { t: performance.now() / 1000, d, h }; return me; },
       show(v) { me.on = v; L.forEach(r => { r.s.style.willChange = v && !still.matches ? 'transform' : ''; }); if (v) wake(); }
     };

@@ -9,14 +9,18 @@ let D, g, mart, sent = null, tag = 0, k1 = 1, own = false, friend = null, me = n
 
 const digits = t => +t.replace(/\D/g, '') || 0, one = () => each({ p: tag, k: k1 }), lines = t => esc(t).replace('\n', '<br>');
 // 내 개: 털 색과 이름. 첫 화면을 친구가 보낸 주소로 열면 이번에는 친구네 개가 나온다
-const mine = () => { const x = mem.get('my', null); return { f: FUR[x?.f] ? x.f : 0, n: petName(x?.n) }; }, guest = page === 'home' ? readDog(location.hash) : null, host = guest || mine();
-const pet = $('#dog') && dog($('#dog'), $('#dog').dataset.act, null, host.f);
+const mine = () => { const x = mem.get('my', null); return { f: FUR[x?.f] ? x.f : 0, n: petName(x?.n) }; }, guest = page === 'home' ? readDog(location.hash) : null, host = () => guest || mine();
+const kin = new Set(), kept = d => { kin.add(d); return d; }; // 지금 화면에 있는 내 개들
+const pet = $('#dog') && dog($('#dog'), $('#dog').dataset.act, null, host().f); if (pet && !guest) kept(pet);
 const callName = () => $$('.cn').forEach(x => { x.textContent = ya(mine().n); }); callName();
+/** 털 색이나 이름을 바꾸면 화면에 있는 내 개를 모두 바로 갈아입힌다 */
+function groom() { const { f } = mine(); kin.forEach(d => { if (d.el.isConnected) d.wear(f).hop(26); else kin.delete(d); }); callName(); pals1(); }
+addEventListener('pageshow', e => { if (e.persisted) groom(); });
 // 빈 화면에는 갸우뚱하는 덥수를, 오류에는 울상인 덥수를 하나만 옮겨 다니며 쓴다
-let blue; const lost = () => { const q = [...$$('[data-lost]')].find(x => x.offsetParent); if (!q) return; if (!blue) { blue = document.createElement('i'); blue.className = 'blue'; blue.setAttribute('aria-hidden', 'true'); q.prepend(blue); dog(blue, q.id === 'fail' ? 'sad' : 'tilt', null, mine().f); } else if (blue.parentNode !== q) q.prepend(blue); };
+let blue; const lost = () => { const q = [...$$('[data-lost]')].find(x => x.offsetParent); if (!q) return; if (!blue) { blue = document.createElement('i'); blue.className = 'blue'; blue.setAttribute('aria-hidden', 'true'); q.prepend(blue); kept(dog(blue, q.id === 'fail' ? 'sad' : 'tilt', null, mine().f)); } else if (blue.parentNode !== q) q.prepend(blue); };
 const today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), stamp = d => d.slice(5).replace('-', '');
 // ===== 덥수의 더미: 첫 화면에서만 불러온다 =====
-const heapUp = () => $('#heap') && import('./heap.js').then(m => m.heap($('#heap'), { still: calm, fur: host.f, open: id => { // 싼 까닭이 된 마트의 답으로 간다
+const heapUp = () => $('#heap') && import('./heap.js').then(m => m.heap($('#heap'), { still: calm, fur: () => host().f, born: d => guest || kept(d), open: id => { // 싼 까닭이 된 마트의 답으로 간다
   const x = D && good(id), T = x && tally(D, [x]), y = T && [...T.now, ...T.wait, ...T.same][0]; return y ? to(x, y.m) : `g/${id}.html`;
 } }));
 // ===== 덥수: "또 물어와!"를 누르면 달려가서 지금 싼 물건을 하나씩 물어 온다. 물어 온 것을 누르면 그 물건 화면으로 간다 =====
@@ -73,7 +77,7 @@ const duo = (h, k) => { root.dataset.duo = k; $('#duo').innerHTML = h; if (k ===
 /** 내가 있는 마트는 마지막에 고른 곳. 친구와 같은 곳이면 다른 마트부터 */
 function askDuo() { const a = [mem.get('mart'), ...D.marts.map(x => x[0])].filter(k => g.m[k]); fm = a.find(k => k !== friend.m) || a[0]; fk = 1; duo(duoAsk(D, g, friend, fm, fk, pal), 'ask'); const p = dog($('#pal'), calm ? 'fetch' : 'run', toy(g), pal.f); if (!calm) $('#pal').animate([{ transform: 'translateX(-130%)' }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2,.7,.3,1)' }).finished.then(() => p.do('fetch', toy(g)).hop(30)).catch(() => {}); }
 /** 비교한 결과. 싼 쪽의 개가 춤춘다 */
-function doneDuo() { duo(duoDone(D, g, friend, me, pal, mine()), 'done'); for (const [id, f] of [['pal', pal.f], ['mine', mine().f]]) { const e = $('#' + id); dog(e, e.dataset.act, toy(g), f); } }
+function doneDuo() { duo(duoDone(D, g, friend, me, pal, mine()), 'done'); for (const [id, f] of [['pal', pal.f], ['mine', mine().f]]) { const e = $('#' + id), d = dog(e, e.dataset.act, toy(g), f); if (id === 'mine') kept(d); } }
 function solo() { delete root.dataset.duo; $('#duo').innerHTML = ''; const x = me; friend = me = null; history.replaceState(null, '', location.pathname); item(g.id, x ? x.m : mart, x); }
 const link = h => `${site}g/${g.id}.html${h}`, name = () => `${g.n} ${g.z}`;
 function tell() {
@@ -105,7 +109,7 @@ function openPet(t, go, u) {
   my = mine(); openBox(`<div class="mk"><i id="pup" aria-hidden="true"></i><div class="fur" role="group" aria-label="털 색">${FUR.map(([n, c], i) => `<button type="button" data-fur="${i}" aria-pressed="${i === my.f}" aria-label="${n}" style="--c:${c}"></button>`).join('')}</div><label class="nm"><span>이름</span><input id="nm" maxlength="6" autocomplete="off" value="${esc(my.n)}"></label><button type="button" class="go" data-pet="${go}">${go === 'send' ? '친구에게 보내기' : '이 개로 할게요'}</button></div>`, t);
   pup = dog($('#pup'), u ? 'fetch' : 'dance', u, my.f);
 }
-function savePet() { my.n = petName($('#nm').value); mem.set('my', my); callName(); $('#pick').close(); }
+function savePet() { my.n = petName($('#nm').value); mem.set('my', my); $('#pick').close(); groom(); }
 function openHelp(k) { $$('#help [data-topic]').forEach(s => { s.hidden = s.dataset.topic !== k; }); open('help', $(`#help [data-topic=${k}]`).dataset.t); }
 
 // ===== 오늘의 문제 =====
@@ -124,7 +128,7 @@ const oks = () => quiz.a.map((x, k) => x === quiz.qs[k].a);
 const about = (q, art = pic(q.g), more = '') => `<div class="about">${art}<p><b>${esc(q.g.n)}</b><small>${esc(q.g.z)}, ${martName(D, q.m)}${more}</small><small>${day(D.days[q.i])}</small></p></div>`;
 const whose = g => g.ai ? `, <a href="${Q(g.ai.q[0][0])}" title="GenRank 질문: ${esc(g.ai.q[0][1])}">AI ${g.ai.m.length}곳 추천</a>` : '';
 /** 퀴즈에서도 덥수가 묻고, 다 풀면 함께 기뻐하거나 아쉬워한다 */
-const BUD = '<i class="bud" aria-hidden="true"></i>', bud = (a, g) => dog($('#quiz .bud'), a, g && toy(g), mine().f);
+const BUD = '<i class="bud" aria-hidden="true"></i>', bud = (a, g) => kept(dog($('#quiz .bud'), a, g && toy(g), mine().f));
 function drawQuiz() {
   const { fr, qs, a } = quiz, i = a.length, q = qs[i];
   if (!q) { drawScore(); return; }
@@ -187,7 +191,7 @@ document.addEventListener('click', e => {
   }
   else if (b.id === 'ask') openPet('누가 물고 갈까요?', 'send', toy(g));
   else if (d.fur) { my.f = +d.fur; press('fur', d.fur); const u = page === 'price' ? toy(g) : null; pup = dog($('#pup'), u ? 'fetch' : 'dance', u, my.f); pup.hop(24); }
-  else if (d.pet) { savePet(); if (d.pet === 'send') tell(); else { pals1(); toast(`${ga(my.n)} 됐어요`); } }
+  else if (d.pet) { savePet(); if (d.pet === 'send') tell(); else toast(`${ga(my.n)} 됐어요`); }
   else if (b.id === 'myPet') openPet('우리 집 개', 'keep');
   else if (b.id === 'callme' || (d.ex && !b.closest('#call'))) ring(d.ex);
   else if ('reply' in d) reply();
@@ -276,7 +280,16 @@ function news() {
   if (guest) { $('.when').textContent = `친구네 ${ga(guest.n)} 놀러 왔어요`; meet(guest); } else if (n) $('.when').textContent = `지난번 뒤로 ${n}개가 새로 싸졌어요`;
   if (was?.d !== d) mem.set('sale', { d, i: now });
 }
-yard(); heapUp();
+/** 같은 가격표, 다른 답: 열 때마다 다음 물건을 보이고, 단추를 눌러도 넘어간다 */
+function swing() {
+  const box = $('#talk'), a = box ? JSON.parse($('#swing').textContent) : []; if (a.length < 2) return;
+  const next = () => {
+    const i = (a.findIndex(x => x[1] === mem.get('swing', '')) + 1) % a.length, [m, n, p, k1, w1, k2, w2] = a[i]; mem.set('swing', n);
+    box.querySelectorAll('[data-ex]').forEach((b, j) => { const t = `${m}에서 ${n} ${won(p)}${j ? ' 1+1' : ''}인데 사도 돼?`, c = b.querySelector('b'); b.dataset.ex = t; b.querySelector('span').innerHTML = `“${esc(t).replace(/ (?=[\d,]+원)/, ' <br>').replace('1+1', '<em>1+1</em>')}”`; c.dataset.k = j ? k2 : k1; c.querySelector('strong').textContent = j ? w2 : w1; if (j) { const e = [...$$('#call [data-ex]')].at(-1); e.dataset.ex = t; e.textContent = `“${t}”`; } }); // 부르기 창의 보기 문장도 함께 바뀐다
+  };
+  next(); $('#swap').hidden = false; $('#swap').addEventListener('click', () => { next(); box.querySelectorAll('[data-ex]').forEach(b => again(b, 'pop')); });
+}
+yard(); heapUp(); swing();
 load();
 // 한 번 열면 신호가 약한 곳에서도 열린다
 if ('serviceWorker' in navigator) navigator.serviceWorker.register(`${up}sw.js`).catch(() => {});

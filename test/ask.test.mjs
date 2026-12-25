@@ -21,6 +21,9 @@ test('본 값, 1+1, 마트를 함께 말하면 모두 알아듣는다', () => {
   assert.equal(hear('지에스 더 프레시 너구리').mart, 'GS더프레시'); assert.equal(hear('농협에서 도브').mart, '농협');
   const d = hear('홈플러스에서 맥심 모카골드 삼만 이천원'); assert.equal(d.away, '홈플러스'); assert.equal(d.mart, null, '조사에 없는 마트를 있는 것처럼 답하지 않는다');
 });
+test('이름을 잘못 받아써도 부른 이름으로 보인다', () => {
+  for (const [t, x, pet] of [['접수야 신라면 사도 돼', '덥수야 신라면 사도 돼?'], ['더 수야 신라면 사도 되', '덥수야 신라면 사도 돼?'], ['덕수야, 신라면 4380원', '덥수야, 신라면 4380원'], ['덥수야 신라면', '덥수야 신라면'], ['우리 호두야 우유 살까', '우리 호두야 우유 살까?', '호두'], ['후두야 우유 살까', '호두야 우유 살까?', '호두'], ['복실아 우유', '복실아 우유'], ['신라면 사도 돼?', '신라면 사도 돼?']]) assert.equal(ask(D, t, pet).show, x);
+});
 test('여러 물건이 떠오르면 고르게 하고, 모르면 모른다고 한다', () => {
   for (const t of ['휴지', '콜라', '커피 사도 돼', '카누', '비비고', '우유']) { const a = hear(t); assert.ok(a.goods.length, t); if (options(a.goods).length > 1) assert.equal(a.pick, null, t); }
   if (has('비비고 소고기미역국')) { const a = hear('소고기 사도 돼'); assert.equal(a.pick, null); assert.ok(a.maybe, '이름 한 조각만 맞으면 되묻는다'); }
@@ -46,7 +49,8 @@ test('첫 화면: 보기 문장은 정말 알아듣고, 물건이 나온 질문�
   const h = readFileSync('site/index.html', 'utf8'), ex = [...h.matchAll(/data-ex="([^"]+)"/g)].map(x => x[1]);
   assert.ok(ex.length > 0); for (const t of ex) assert.ok(ask(D, t).pick, t);
   for (const q of D.qs) assert.ok(h.includes(`href="https://www.genrank.com/ko-kr/q/${q.s}"`), q.s); for (const c of new Set(D.qs.map(q => q.c))) assert.ok(h.includes(`href="https://www.genrank.com/ko-kr/c/${c}"`), c);
-  for (const k of ['none', 'what', 'quiet', 'deny', 'cannot', 'net']) assert.match(h, new RegExp(`data-why="${k}">[^|<]+\\|[^<]+<`)); assert.match(h, /id="none" hidden/); assert.doesNotMatch(h, /NaN|undefined/); for (const [, t, k, n, big] of h.matchAll(/data-ex="([^"]+)"><span>.*?<\/span><b data-k="(\w+)"><img[^>]+>(멍![^<]*?) <strong>([^<]+)</g)) { const a = ask(D, t), m = martFor(a.pick, a.mart, null, a.price), v = verdict(a.pick, m, each({ p: a.price, k: a.k }), a.k); assert.deepEqual([skin(v), n.split('멍').length - 1, word(v)], [k, barks(v), big], t); } const w = apart(D); if (w) assert.ok(h.includes(`개 중 ${w}개는 같은 날에도`));
+  for (const k of ['none', 'what', 'quiet', 'deny', 'cannot', 'net']) assert.match(h, new RegExp(`data-why="${k}">[^|<]+\\|[^<]+<`)); assert.match(h, /id="none" hidden/); assert.doesNotMatch(h, /NaN|undefined/); for (const [, t, k, n, big] of h.matchAll(/data-ex="([^"]+)"><span>.*?<\/span><b data-k="(\w+)"><img[^>]+>(멍![^<]*?) <strong>([^<]+)</g)) { const a = ask(D, t), m = martFor(a.pick, a.mart, null, a.price), v = verdict(a.pick, m, each({ p: a.price, k: a.k }), a.k); assert.deepEqual([skin(v), n.split('멍').length - 1, word(v)], [k, barks(v), big], t); } for (const [m, n, p, k1, w1, k2, w2] of JSON.parse(h.match(/id="swing">(.*?)<\/script>/s)?.[1] || '[]')) for (const [k, s, big, c] of [['', k1, w1, 2], [' 1+1', k2, w2, 1]]) { const a = ask(D, `${m}에서 ${n} ${p.toLocaleString('ko-KR')}원${k}인데 사도 돼?`), v = verdict(a.pick, a.mart, each({ p: a.price, k: a.k }), a.k); assert.deepEqual([a.mart, a.price, skin(v), word(v), barks(v)], [m, p, s, big, c], `${m} ${n} ${p}${k}`); }
+  const w = apart(D); if (w) assert.ok(h.includes(`개 중 ${w}개는 같은 날에도`));
 });
 // 받아쓰기는 가끔 틀린다. AI가 추천한 157개의 이름에서 한 글자의 홀소리나 받침을 바꿔 세 번씩 부른다
 test('한 글자를 잘못 받아써도 찾는다', t => {
