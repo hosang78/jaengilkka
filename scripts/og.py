@@ -57,7 +57,7 @@ def draw(o, path):
     d.text((64, 518), "살 때", INK, F[48])
     it = goods(o.get("i", "packet"), o.get("h", 0), 440)
     im.paste(it, (730, 158), it)
-    im.quantize(128).save(path)
+    im.quantize(200).save(path)
 
 
 if __name__ == "__main__":
