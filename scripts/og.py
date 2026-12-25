@@ -57,7 +57,8 @@ def draw(o, path):
     d.text((64, 518), "살 때", INK, F[48])
     it = goods(o.get("i", "packet"), o.get("h", 0), 440)
     im.paste(it, (730, 158), it)
-    im.quantize(200).save(path)
+    # 카레는 작은 건더기 색이 많아 색을 줄이면 회색이 된다
+    (im if o.get("i") == "curry" else im.quantize(128)).save(path)
 
 
 if __name__ == "__main__":
