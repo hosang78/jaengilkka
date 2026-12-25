@@ -20,22 +20,22 @@ const lag = Object.entries(Object.groupBy(D.marts.map(([k, n]) => [n, D.goods.re
   .map(([d, a]) => `${a.map(x => x[0]).join(', ')}: ${day(d)} 조사까지 나왔어요.`).join(' ');
 const A = audit(D);
 
-const head = ({ up, title, desc, path, og, v }) => `<!doctype html>
+const head = ({ up, title, desc, path, og, v, ot = title, od = desc }) => `<!doctype html>
 <html lang="ko" data-v="${v}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${path}">
 <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="${NAME}">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}">
+<meta property="og:title" content="${esc(ot)}"><meta property="og:description" content="${esc(od)}"><meta property="og:url" content="${SITE}${path}">
 <meta property="og:image" content="${SITE}${og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${'#FFFFFF'}"><link rel="icon" href="${up}icon.png"><link rel="apple-touch-icon" href="${up}icon.png"><link rel="preload" href="${up}body-eb.woff2?v=${V}" as="font" type="font/woff2" crossorigin><link rel="manifest" href="${up}app.webmanifest"><link rel="stylesheet" href="${up}style.css?v=${V}">
 <script>/* 화면 넘김 효과를 못 쓰면 효과만 건너뛴다 */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const v=e.viewTransition;v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p.catch(()=>{}))})</script>${path ? '' : `<script type="application/ld+json">${LD}</script>`}</head>`;
 const FAQ = [
-  [`${NAME}는 무엇을 알려 주나요?`, 'AI에게 물으면 나오는 생필품을 지금 이 값에 사도 되는지, 기다릴지, 다른 마트가 싼지 알려 줍니다. 마트 가격표에 적힌 값을 넣으면 14개월 가격 기록과 견줘 답합니다.'],
+  [`${NAME}는 무엇을 알려 주나요?`, 'AI에게 물으면 나오는 생필품을 지금 이 값에 사도 되는지, 기다릴지, 다른 마트가 싼지 알려 줍니다. 마트 가격표에 적힌 값을 넣으면 14개월 가격 기록과 비교해 답합니다.'],
   ['AI 답은 어디에서 가져오나요?', `GenRank.com이 매주 AI ${D.ais.length}개에 같은 질문을 하고 모은 답입니다. 질문 ${D.nq}개, 답 ${D.na}편을 읽어 물건 이름이 나온 것만 셉니다.`],
-  ['가격은 실시간인가요?', `아닙니다. 한국소비자원이 약 2주마다 조사해 공개하는 값이고, 가장 새 조사는 ${day(D.days.at(-1))}입니다. 그래서 매장에서 본 값을 직접 넣어 견주게 했습니다.`],
+  ['가격은 실시간인가요?', `아닙니다. 한국소비자원이 약 2주마다 조사해 공개하는 값이고, 가장 새 조사는 ${day(D.days.at(-1))}입니다. 그래서 매장에서 본 값을 직접 넣어 비교하게 했습니다.`],
   ['기다리라는 답은 얼마나 맞나요?', `지난 기록에 대입하면 ${D.bt.n}번 가운데 ${D.bt.ok}번이 두 달 안에 할인 값까지 내렸습니다. 앞날을 보장하지는 않습니다.`],
   ['어느 마트를 볼 수 있나요?', `${D.marts.map(m => m[1]).join(', ')}입니다. 노브랜드 같은 마트 자체 상품과 온라인 몰은 조사에 없습니다.`],
 ];
-const LD = JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, { '@type': 'WebApplication', name: NAME, url: SITE, applicationCategory: 'ShoppingApplication', operatingSystem: 'Web', inLanguage: 'ko', isAccessibleForFree: true, description: 'AI에게 물으면 나오는 물건을 마트 가격 기록과 견줘 지금 사도 될지, 기다리면 싸지는지 알려 주는 웹앱', isBasedOn: ['https://www.genrank.com/ko-kr', 'https://www.data.go.kr/data/15083256/fileData.do'] }] });
+const LD = JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, { '@type': 'WebApplication', name: NAME, url: SITE, applicationCategory: 'ShoppingApplication', operatingSystem: 'Web', inLanguage: 'ko', isAccessibleForFree: true, description: 'AI에게 물으면 나오는 물건을 마트 가격 기록과 비교해 지금 사도 될지, 기다리면 싸지는지 알려 주는 웹앱', isBasedOn: ['https://www.genrank.com/ko-kr', 'https://www.data.go.kr/data/15083256/fileData.do'] }] });
 const from = '<a class="from" href="https://www.genrank.com/ko-kr">출처 GenRank.com</a>';
 const top = (up, k, t) => `<header>${t ? `<a class="back" href="${up}index.html" aria-label="처음으로">${icon('back')}</a><h1>${t}</h1>` : `<a class="logo" href="${up}index.html">${NAME}</a>${from}`}${help(k, '이 화면')}</header>`;
 const nav = (up, on) => `<nav class="nav" aria-label="메뉴"><div>${[['index', '처음'], ['find', '찾기'], ['list', '내 목록'], ['quiz', '퀴즈']].map(([k, t]) => `<a href="${up}${k}.html"${k === on ? ' aria-current="page"' : ''}><span>${icon(k)}${k === 'list' ? '<b class="noteN"></b>' : ''}</span>${t}</a>`).join('')}</div></nav>`;
@@ -44,10 +44,10 @@ const seek = `<label class="seek">${icon('find')}<span class="sr">물건 이름<
 // 물음표를 눌러야 나오는 설명. 첫 HTML에 들어 있어 검색에서도 읽힌다
 const HELP = {
   home: ['이렇게 써요', `<p>1. 물건 이름을 찾으세요.</p><p>2. 매장에서 본 값을 넣으세요.</p><p>3. 살지, 기다릴지 바로 답해요.</p><h3>아래 물건들</h3><p>GenRank가 매주 AI ${D.ais.length}곳(${D.ais.join(', ')})에 “좋은 화장지 추천해 줘” 같은 질문을 해요. 그 답에 이름이 나온 물건만 모아 마트 가격 기록과 맞춰 봤어요. “AI ${D.ais.length}곳이 추천”은 추천해 달라는 질문의 답에 이름이 나왔다는 뜻이고, 품질이나 판매 순위는 아니에요.</p><p><b>평소보다 싼 것</b>: ${md(D.days.at(-1))} 값이 평소보다 8% 넘게 싸요. 평소 값은 최근 열 번 조사에서 가장 자주 나온 값이에요.</p><p><b>기다리면 싸지는 것</b>: 할인이 넉 달에 한 번보다 잦아요. 지난 기록에서 이런 물건은 ${D.bt.n}번 중 ${D.bt.ok}번이 두 달 안에 할인 값까지 내렸어요. 앞날은 다를 수 있어요.</p>`],
-  find: ['찾기', `<p>종류를 누르거나 이름을 적으면 물건이 나와요.</p><p>AI에게 한 질문은 GenRank가 매주 AI ${D.ais.length}곳에 하는 질문이에요. 새로 나온 것과 빠진 것은 지난주와 이번 주에 모두 답이 있는 질문끼리만 견줬어요.</p>`],
-  value: ['가장 싼 곳', `<p>AI가 “가성비”라고 한 물건이 그 마트에서 같은 양으로 따져 가장 싸면 체크, 가장 싼 것과 10% 안이면 “비슷”이에요. 마지막 조사 값으로 봤어요.</p><p>값만 견준 것이라 AI의 말이 맞다 틀리다는 뜻은 아니에요. AI가 다른 맛이나 용량을 말한 물건 ${A.other}개, 견줄 제품이 모자란 물건 ${A.few}개는 뺐어요.</p>`],
+  find: ['찾기', `<p>종류를 누르거나 이름을 적으면 물건이 나와요.</p><p>AI에게 한 질문은 GenRank가 매주 AI ${D.ais.length}곳에 하는 질문이에요. 새로 나온 것과 빠진 것은 지난주와 이번 주에 모두 답이 있는 질문끼리만 비교했어요.</p>`],
+  value: ['가장 싼 곳', `<p>AI가 “가성비”라고 한 물건이 그 마트에서 같은 양으로 따져 가장 싸면 체크, 가장 싼 것과 10% 안이면 “비슷”이에요. 마지막 조사 값으로 봤어요.</p><p>값만 비교한 것이라 AI의 말이 맞다 틀리다는 뜻은 아니에요. AI가 다른 맛이나 용량을 말한 물건 ${A.other}개, 비교할 제품이 모자란 물건 ${A.few}개는 뺐어요.</p>`],
   quiz: ['퀴즈', '<p>실제 마트 가격으로 만든 다섯 문제예요. 날마다 바뀌고, 같은 날이면 누구에게나 같아요.</p><p>그 뒤 네 번 조사 안에 12% 넘게 싸졌으면 기다린 쪽이, 모두 8% 넘게 비쌌으면 사 둔 쪽이 맞아요.</p>'],
-  list: ['내 목록', '<p>마트 가격표를 노란 값과 견줘 보세요. 산 물건은 동그라미를 누르세요. 목록은 이 휴대폰에만 저장돼요.</p>'],
+  list: ['내 목록', '<p>마트 가격표를 노란 값과 비교해 보세요. 산 물건은 동그라미를 누르세요. 목록은 이 휴대폰에만 저장돼요.</p>'],
   src: ['자료와 한계', `<p><a href="https://www.genrank.com/ko-kr">GenRank.com</a> AI 답: ${day(D.week)} 주, 질문 ${D.nq}개와 답 ${D.na}편.</p><p><a href="https://www.data.go.kr/data/15083256/fileData.do">한국소비자원 생필품 가격 정보</a>: ${day(D.days[0])}부터 ${day(D.days.at(-1))}까지 ${D.days.length}번 조사.${lag ? ` ${lag}` : ''}</p><p>조사한 지점들의 가운데 값이라 지점과 날짜에 따라 달라요. 카드 할인과 1+1 행사는 대부분 빠져 있어요. 평소 값은 최근 열 번 조사에서 가장 자주 나온 값이에요. 그보다 8% 넘게 내렸다가 다시 오른 때만 할인으로 세요.</p><p><b>AI를 쓴 곳</b>: 코드와 글은 Claude, 그림은 ChatGPT로 만들었어요. 앱을 쓰는 동안에는 AI를 부르지 않아요. 답은 모두 가격 기록을 계산한 것이에요.</p>`],
 };
 const dialogs = `<dialog id="help" aria-labelledby="helpT"><div class="grab"><h2 id="helpT"></h2><button type="button" class="q" data-close aria-label="닫기">${icon('x')}</button></div>${Object.entries(HELP).map(([k, [t, h]]) => `<section data-topic="${k}" data-t="${t}" hidden>${h}</section>`).join('')}</dialog>
@@ -93,16 +93,18 @@ ogs.push({ f: 'quiz', k: 'need', a: '오늘의 퀴즈', b: '그날 그 가격, �
 const M = moved(D), mr = a => a.map(x => row(x, toG)), mv = (M.up.length ? `<h2>이번 주 AI 추천에 새로 나온 것</h2>${lists(mr(M.up), 4)}` : '') + (M.gone.length ? `<h2>이번 주에는 빠진 것</h2>${lists(mr(M.gone), 4)}` : '');
 writeFileSync('site/find.html', shell({ up: '', path: 'find.html', og: 'og/find.png', v: 'need', title: `물건 찾기: AI에게 물으면 나오는 물건 ${T.all}개. ${NAME}`, desc: `물건 ${D.goods.length}개를 종류와 이름으로 찾습니다. AI에게 한 질문 ${D.qs.length}개마다 답에 나온 물건을 지금 사도 되는지 볼 수 있습니다.` }, 'data-page="find"', `
 ${top('', 'find', '찾기')}${say}<div class="pad0">${seek}</div><section class="sec" id="found"></section><section class="sec rest">${kinds(D)}<h2>AI에게 이렇게 물었어요</h2>${questionList(D, '')}${mv}
-<ul class="rows pl">${link1('value.html', 'coins', 'AI가 말한 가성비, 정말일까?', `${A.n}번 견줘 ${A.ok}번 가장 쌌어요`)}</ul></section>`, 'find'));
+<ul class="rows pl">${link1('value.html', 'coins', 'AI가 말한 가성비, 정말일까?', `${A.n}번 비교해 ${A.ok}번 가장 쌌어요`)}</ul></section>`, 'find'));
 ogs.push({ f: 'find', k: 'need', i: 'packet', a: `AI 추천에 나온 ${T.all}개 중`, b: `지금 싼 것 ${T.now.length}개`, c: '마트 다섯 곳 가격 기록과 맞춰 봤어요' });
-writeFileSync('site/list.html', shell({ up: '', path: 'list.html', og: 'og/list.png', v: 'need', title: `장보기 목록: 얼마일 때 살지. ${NAME}`, desc: '물건마다 얼마일 때 사면 좋은지 적어 두고, 마트에서 가격표와 견줘 보는 목록입니다.' }, 'data-page="list"', `
+writeFileSync('site/list.html', shell({ up: '', path: 'list.html', og: 'og/list.png', v: 'need', title: `장보기 목록: 얼마일 때 살지. ${NAME}`, desc: '물건마다 얼마일 때 사면 좋은지 적어 두고, 마트에서 가격표와 비교해 보는 목록입니다.' }, 'data-page="list"', `
 ${top('', 'list', '<span id="head">내 목록</span>')}${say}<div id="list"></div><section class="sec" id="putBox"><button type="button" class="soft" id="put" hidden>휴대폰 홈 화면에 두기</button></section>`, 'list'));
-ogs.push({ f: 'home', k: 'stock', i: 'roll', a: '마트에서 본 그 값', b: '지금 사도 될까?', c: '14개월 마트 가격으로 답해요' }, { f: 'list', k: 'need', i: 'note', a: '장보기 목록', b: '얼마일 때 살까?', c: '물건마다 사기 좋은 값' });
+ogs.push({ f: 'home', k: 'stock', i: 'roll', a: '마트에서 본 그 값', b: '지금 사도 될까?', most: 1, c: '14개월 마트 가격으로 답해요' }, { f: 'list', k: 'need', i: 'note', a: '장보기 목록', b: '얼마일 때 살까?', c: '물건마다 사기 좋은 값' });
 for (const g of D.goods) {
   const mart = D.marts.map(m => m[0]).find(k => g.m[k]), j = g.m[mart], v = verdict(g, mart, j.l), name = `${g.n} ${g.z}`.trim(), ps = Object.values(g.m).map(x => x.l), lo = Math.min(...ps), hi = Math.max(...ps), all = `${ps.length > 1 ? `마트 ${ps.length}곳` : martName(D, mart)} ${lo === hi ? won(lo) : `${lo.toLocaleString('ko-KR')}~${won(hi)}`}`;
   writeFileSync(`site/g/${g.id}.html`, tool(g, mart, { up: '../', path: `g/${g.id}.html`, og: `og/g-${g.id}.png`,
-    title: `${name}, 지금 사도 될까? ${all}`, desc: `${word(v)}. ${reason(D, g, mart, v)}${g.ai ? ` AI ${g.ai.m.length}곳의 답에 나온 물건입니다.` : ''}` }));
-  ogs.push({ f: `g-${g.id}`, k: skin(v), a: `${name}, ${mart} ${won(j.l)}`, b: word(v), i: art(g), h: tint(g), c: why(v).replace('\n', ' ') });
+    title: `${name}, 지금 사도 될까? ${all}`, desc: `${word(v)}. ${reason(D, g, mart, v)}${g.ai ? ` AI ${g.ai.m.length}곳의 답에 나온 물건입니다.` : ''}`,
+    // 친구에게 물으며 보낸 링크의 미리보기가 답을 먼저 말하지 않게 한다
+    ot: `${name}, 지금 사도 될까?`, od: '매장에서 본 값을 넣으면 살지 기다릴지 바로 답해요.' }));
+  ogs.push({ f: `g-${g.id}`, k: 'stock', a: name, b: '지금 사도 될까?', most: 1, i: art(g), h: tint(g), c: '14개월 마트 가격으로 답해요' });
   urls.push(`g/${g.id}.html`);
 }
 for (const q of D.qs) {
@@ -111,9 +113,9 @@ for (const q of D.qs) {
   urls.push(`q/${q.s}.html`);
 }
 setBase('');
-writeFileSync('site/value.html', shell({ up: '', path: 'value.html', og: 'og/value.png', v: 'need', title: `AI가 가성비라고 한 물건, ${A.n}번 견줘 ${A.ok}번 가장 쌌어요`, desc: `ChatGPT, Gemini, Claude 같은 AI가 가성비라고 한 물건 ${A.a.length}개를 같은 양의 값으로 견줬습니다. ${A.near}번은 비슷했고 ${A.more}번은 더 싼 제품이 있었습니다.` }, 'data-page="value"', `
-${top('', 'value', 'AI가 말한 가성비, 정말일까?')}${say}<section class="sec"><h2>${A.n}번 견줘 ${A.ok}번 가장 쌌어요</h2>${auditList(D, toG)}</section>`, 'find'));
-ogs.push({ f: 'value', k: 'need', i: 'coins', a: 'AI가 말한 가성비, 정말일까', b: `${A.n}번 중 ${A.ok}번 가장 쌌어요`, c: '같은 양의 값으로 견줬어요' });
+writeFileSync('site/value.html', shell({ up: '', path: 'value.html', og: 'og/value.png', v: 'need', title: `AI가 가성비라고 한 물건, ${A.n}번 비교해 ${A.ok}번 가장 쌌어요`, desc: `ChatGPT, Gemini, Claude 같은 AI가 가성비라고 한 물건 ${A.a.length}개를 같은 양의 값으로 비교했습니다. ${A.near}번은 비슷했고 ${A.more}번은 더 싼 제품이 있었습니다.` }, 'data-page="value"', `
+${top('', 'value', 'AI가 말한 가성비, 정말일까?')}${say}<section class="sec"><h2>${A.n}번 비교해 ${A.ok}번 가장 쌌어요</h2>${auditList(D, toG)}</section>`, 'find'));
+ogs.push({ f: 'value', k: 'need', i: 'coins', a: 'AI가 말한 가성비, 정말일까', b: `${A.n}번 중 ${A.ok}번 가장 쌌어요`, c: '같은 양의 값으로 비교했어요' });
 urls.push('value.html');
 setBase(SITE);
 writeFileSync('site/404.html', `${head({ up: SITE, title: `없는 주소입니다. ${NAME}`, desc: '주소가 바뀌었거나 조사에서 빠진 상품입니다.', path: '404.html', og: 'og/home.png', v: 'need' })}
@@ -133,7 +135,7 @@ writeFileSync('site/llms.txt', `# ${NAME}
 - [처음](${SITE}): AI 추천에 나온 물건 ${T.all}개 중 ${md(D.days.at(-1))} 조사에서 평소보다 싼 것 ${T.now.length}개와 기다리면 싸지는 것
 - 물건 화면(예: ${SITE}g/${first.g.id}.html): 매장에서 본 값을 넣으면 사세요, 기다리세요 가운데 하나로 답하고 까닭을 한 줄로 적음
 - [찾기](${SITE}find.html): 종류, AI에게 한 질문, 지난주와 달라진 답
-- [가성비](${SITE}value.html): AI가 가성비라고 한 물건을 같은 양의 값으로 ${A.n}번 견줘 ${A.ok}번 가장 쌈
+- [가성비](${SITE}value.html): AI가 가성비라고 한 물건을 같은 양의 값으로 ${A.n}번 비교해 ${A.ok}번 가장 쌈
 - [퀴즈](${SITE}quiz.html): 그날 그 가격에 샀어야 했는지 맞히는 다섯 문제
 
 ## 자주 묻는 말
@@ -149,6 +151,11 @@ writeFileSync('site/app.webmanifest', JSON.stringify({ name: NAME, short_name: N
   icons: [192, 512].map(s => ({ src: `app${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose: 'any maskable' })) }));
 for (const s of [192, 512]) copyFileSync(`web/img/app${s}.png`, `site/app${s}.png`);
 writeFileSync('site/sw.js', readFileSync('web/sw.js', 'utf8').replace('__V__', V).replace('__IMG__', JSON.stringify(['icon', 'goods/coins', ...KIND.map(k => `goods/${k[0]}`), ...COLA.map(k => `goods/${k}`)].map(k => `img/${k}.webp`))));
+// 카카오톡은 그림을 주소로 기억한다. 그림이 달라지면 파일 이름도 달라지게 해서 옛 그림이 나오지 않게 한다
+const look = readFileSync('scripts/og.py', 'utf8');
+for (const o of ogs) o.n = `${o.f}-${createHash('sha1').update(look + JSON.stringify(o)).digest('hex').slice(0, 6)}`;
+const png = Object.fromEntries(ogs.map(o => [o.f, o.n]));
+for (const f of ['404.html', 'item.html', 'list.html', ...urls.map(u => u || 'index.html')]) writeFileSync(`site/${f}`, readFileSync(`site/${f}`, 'utf8').replace(/(content="[^"]*og\/)([\w-]+)\.png"/, (_, a, k) => { if (!png[k]) throw new Error(`공유 그림 없음: ${k}`); return `${a}${png[k]}.png"`; }));
 writeFileSync('site/og.json', JSON.stringify(ogs));
 console.log('버티기', H);
 console.log(`첫 화면 1, 상품 ${D.goods.length}, 질문 ${D.qs.length} 페이지`);

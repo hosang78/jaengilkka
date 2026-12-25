@@ -37,14 +37,15 @@ function item(id, m, x) {
   show(); keepText();
 }
 
-// ===== 친구와 견주기 =====
+// ===== 친구와 비교 =====
 let fm = null, fk = 1;
 const duo = (h, k) => { root.dataset.duo = k; $('#duo').innerHTML = h; if (k === 'done') root.dataset.v = $('.done').dataset.k; scrollTo(0, 0); };
-function askDuo() { fm = g.m[mem.get('mart')] ? mem.get('mart') : Object.keys(g.m)[0]; fk = 1; duo(duoAsk(D, g, friend, fm, fk), 'ask'); }
+/** 내가 있는 마트는 마지막에 고른 곳. 친구와 같은 곳이면 다른 마트부터 */
+function askDuo() { const a = [mem.get('mart'), ...D.marts.map(x => x[0])].filter(k => g.m[k]); fm = a.find(k => k !== friend.m) || a[0]; fk = 1; duo(duoAsk(D, g, friend, fm, fk), 'ask'); }
 function solo() { delete root.dataset.duo; $('#duo').innerHTML = ''; const x = me; friend = me = null; history.replaceState(null, '', location.pathname); item(g.id, x ? x.m : mart, x); }
 const link = h => `${site}g/${g.id}.html${h}`, name = () => `${g.n} ${g.z}`;
 function tell() {
-  const x = { m: mart, p: tag, k: k1, t: stamp(own ? today() : g.m[mart].d) }, w = martName(D, mart);
+  const x = { m: mart, p: tag, k: k1, t: stamp(own ? today() : g.m[mart].d), ...(own ? {} : { s: 1 }) }, w = martName(D, mart);
   send(`${name()}\n${own ? `여기 ${eun(w)}` : `${w} ${md(g.m[mart].d)} 조사 값은`} ${k1 > 1 ? '하나에 ' : ''}${won(one())}${dealText(x) ? ` (${dealText(x)})` : ''}. 거기는 얼마야?`, link(pack(D, x)));
 }
 function reply() {

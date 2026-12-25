@@ -48,7 +48,7 @@ def draw(o, path):
     for x in t:
         d.text((64, y), x, INK, F[s])
         y += s * 1.3
-    s, t = lines(d, o["b"], 108, 690, 2)
+    s, t = lines(d, o["b"], 108, 690, o.get("most", 2))
     y = max(y + 18, 170)
     for x in t:
         d.text((64, y), x, INK, F[s])
@@ -64,9 +64,11 @@ def draw(o, path):
 if __name__ == "__main__":
     out = ROOT / "site/og"
     out.mkdir(parents=True, exist_ok=True)
+    for f in out.glob("*.png"):  # 이름이 바뀐 옛 그림은 치운다
+        f.unlink()
     src = ROOT / "site/og.json"
     items = json.loads(src.read_text())
     for o in items:
-        draw(o, out / f"{o['f']}.png")
+        draw(o, out / f"{o['n']}.png")
     src.unlink()
     print("공유 그림", len(items))

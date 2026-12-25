@@ -45,6 +45,12 @@ test('보낸 값은 행사와 날짜까지 그대로 돌아온다', () => {
   assert.equal(unpack(D, '#g12m0p14900').one.p, 14900); assert.equal(unpack(D, '#m0').one, null); assert.equal(unpack(D, '#m9p1'), null); assert.equal(unpack(D, '#<script>'), null);
   assert.match(duoDone(D, G, fr, me), /여기가 싸요.*하나에 550원 차이.*1\+1, 2개에 14,900원/s); assert.match(duoAsk(D, G, me, '가', 1), /친구가 나마트에서.*하나에 7,450원.*거기는 얼마예요/s); assert.doesNotMatch(duoAsk(D, G, me, '가', 1), /싸요/);
 });
+test('직접 보지 않은 조사 값을 보내면 봤다고 하지 않는다', () => {
+  const fr = { m: '가', p: 8000, k: 1, t: '1218', s: 1 }, me = { m: '나', p: 9000, k: 1, t: '1225' }, x = unpack(D, pack(D, me, fr));
+  assert.match(pack(D, fr), /s1218$/); assert.deepEqual(unpack(D, pack(D, fr)).one, fr); assert.deepEqual(x.two, fr); assert.deepEqual(x.one, me);
+  assert.match(duoAsk(D, G, fr, '나', 1), /가마트 12월 18일 값/); assert.doesNotMatch(duoAsk(D, G, fr, '나', 1), /봤어요/);
+  assert.match(duoAsk(D, G, me, '가', 1), /친구가 나마트에서 봤어요/); assert.match(duoDone(D, G, fr, me), /12월 18일 값/);
+});
 test('이름의 낱말과 용량이 섞여도 찾는다', () => { assert.ok(match(G, '치약 시험')); assert.ok(match(G, '시험 치약 3개')); assert.ok(!match(G, '칫솔')); });
 test('1+1은 받는 개수에 맞추고, 행사로 나눈 값은 의심하지 않는다', () => {
   assert.equal(verdict(G, '가', 5000, 2).n, 4); assert.equal(verdict(G, '가', 5000).n, 3); assert.match(why(verdict(G, '가', 5000)), /3개까지/);
@@ -82,7 +88,7 @@ test('이름에 든 기호는 글자로만 나온다', () => assert.equal(esc('<
 test('그 무렵 보통 값은 가장 자주 나온 값, 횟수가 같으면 비싼 쪽', () => { assert.equal(usual([5, 9, 9, 5]), 9); assert.equal(usual([5, 5, 0, 9]), 5); });
 
 import { existsSync, readFileSync } from 'node:fs';
-test('한 곳에서 산 값은 모두 조사된 마트만 견준다', () => assert.equal(oneStop(D, [{ g: '1', m: '가' }]), ''));
+test('한 곳에서 산 값은 모두 조사된 마트만 비교한다', () => assert.equal(oneStop(D, [{ g: '1', m: '가' }]), ''));
 test('오래 못 두는 물건은 쟁이라고도 기다리라고도 하지 않는다', () => { const g = { ...G, c: '우유' }; assert.match(kindOf(g, '가', 5000), /good|need/); assert.equal(kindOf(g, '가', 10000), 'need'); });
 test('물건마다 그림이 있다', { skip: !existsSync('site/data.json') }, () => {
   for (const k of [...KIND.map(k => k[0]), ...PROPS, ...COLA]) assert.ok(existsSync(`web/img/goods/${k}.webp`), k);
@@ -116,7 +122,7 @@ test('반년 넘게 할인이 없으면 기다리라고 하지 않는다', () =>
   assert.match(reason(D, q, '가', verdict(q, '가', 10000)), /7개월/);
 });
 
-test('가성비: 같은 제품만, 견줄 제품이 둘은 있을 때만 따진다', () => {
+test('가성비: 같은 제품만, 비교할 제품이 둘은 있을 때만 따진다', () => {
   const R = load(), A = audit(R);
   assert.equal(A.ok + A.near + A.more, A.n);
   for (const { g, at } of A.a) for (const { m, w } of at) {
