@@ -58,7 +58,7 @@ const HELP = {
 };
 const dialogs = `<dialog id="help" aria-labelledby="helpT"><div class="grab"><h2 id="helpT"></h2><button type="button" class="q" data-close aria-label="닫기">${icon('x')}</button></div>${Object.entries(HELP).map(([k, [t, h]]) => `<section data-topic="${k}" data-t="${t}" hidden>${h}</section>`).join('')}</dialog>
 <dialog id="pick" aria-labelledby="pickT"><div class="grab"><h2 id="pickT"></h2><button type="button" class="q" data-close aria-label="닫기">${icon('x')}</button></div><div id="pickList"></div></dialog>`;
-const foot = (up, on, g) => `<footer><p>출처 <a id="gq" href="${g?.ai ? Q(g.ai.q[0][0]) : 'https://www.genrank.com/ko-kr'}">GenRank.com${g?.ai ? ' 답 보기' : ''}</a>, 한국소비자원 ${help('src', '자료와 한계')}</p><p><a href="https://github.com/hosang78/jaengilkka">만든 방법과 코드</a></p></footer></main>${g ? dialogs.replace('<div id="pickList">', `<div id="pickList">${o1(g)}`) : dialogs}${on ? nav(up, on) : ''}
+const foot = (up, on, g) => `<footer><p>출처 <a id="gq" href="${g?.ai ? Q(g.ai.q[0][0]) : C('products')}">GenRank.com${g?.ai ? ' 답 보기' : ''}</a>, 한국소비자원 ${help('src', '자료와 한계')}</p><p><a href="https://github.com/hosang78/jaengilkka">만든 방법과 코드</a></p></footer></main>${g ? dialogs.replace('<div id="pickList">', `<div id="pickList">${o1(g)}`) : dialogs}${on ? nav(up, on) : ''}
 <script type="module" src="${up}app.js?v=${V}"></script></body></html>`;
 const shell = (o, attr, body, on) => `${head(o)}
 <body><main data-up="${o.up}" data-site="${SITE}" ${attr}>${body}${foot(o.up, on, o.g)}`;

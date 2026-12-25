@@ -1,4 +1,4 @@
-import { useDays, verdict, word, lead, why, gauge, reason, skin, marts, aiHtml, pack, unpack, each, dealText, askForm, duoAsk, duoDone, tally, match, found, noteRow, oneStop, daily, chart, eun, won, esc, day, md, martName, mi, gUrl, Q, act, FUR, petName, packDog, readDog, ya, ga } from './core.js';
+import { C, useDays, verdict, word, lead, why, gauge, reason, skin, marts, aiHtml, pack, unpack, each, dealText, askForm, duoAsk, duoDone, tally, match, found, noteRow, oneStop, daily, chart, eun, won, esc, day, md, martName, mi, gUrl, Q, act, FUR, petName, packDog, readDog, ya, ga } from './core.js';
 import { setBase, pic, dress, thing, toy, icon, kind, KIND } from './art.js';
 import { dog } from './dog.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = s => document.querySelectorAll(s), root = document.documentElement, main = $('main'), { up, site, page } = main.dataset;
@@ -63,7 +63,7 @@ function item(id, m, x) {
   g = good(id) || g; if (!g.m[m]) m = D.marts.map(y => y[0]).find(k => g.m[k]);
   mart = m; mem.set('mart', m); tag = x ? x.p : g.m[m].l; k1 = x ? x.k : 1; own = !!x;
   $('#name').innerHTML = `${esc(g.n)} <small>${esc(g.z)}</small>`; 
-  const q = $('#gq'); q.href = g.ai ? Q(g.ai.q[0][0]) : 'https://www.genrank.com/ko-kr'; q.textContent = `GenRank.com${g.ai ? ' 답 보기' : ''}`;
+  const q = $('#gq'); q.href = g.ai ? Q(g.ai.q[0][0]) : C('products'); q.textContent = `GenRank.com${g.ai ? ' 답 보기' : ''}`;
   show(); keepText();
 }
 
@@ -121,7 +121,8 @@ function openQuiz(date, fr = null) {
 }
 const steps = (ok, i, n) => `<ol class="steps">${Array.from({ length: n }, (_, k) => `<li class="${k < ok.length ? ok[k] ? 'ok' : 'no' : k === i ? 'here' : ''}"><span class="sr">${k + 1}번 ${k < ok.length ? ok[k] ? '맞음' : '틀림' : ''}</span>${k < ok.length ? icon(ok[k] ? 'ok' : 'x') : k + 1}</li>`).join('')}</ol>`;
 const oks = () => quiz.a.map((x, k) => x === quiz.qs[k].a);
-const about = (q, art = pic(q.g)) => `<div class="about">${art}<p><b>${esc(q.g.n)}</b><small>${esc(q.g.z)}, ${martName(D, q.m)}</small><small>${day(D.days[q.i])}</small></p></div>`;
+const about = (q, art = pic(q.g), more = '') => `<div class="about">${art}<p><b>${esc(q.g.n)}</b><small>${esc(q.g.z)}, ${martName(D, q.m)}${more}</small><small>${day(D.days[q.i])}</small></p></div>`;
+const whose = g => g.ai ? `, <a href="${Q(g.ai.q[0][0])}" title="GenRank 질문: ${esc(g.ai.q[0][1])}">AI ${g.ai.m.length}곳 추천</a>` : '';
 /** 퀴즈에서도 덥수가 묻고, 다 풀면 함께 기뻐하거나 아쉬워한다 */
 const BUD = '<i class="bud" aria-hidden="true"></i>', bud = (a, g) => dog($('#quiz .bud'), a, g && toy(g), mine().f);
 function drawQuiz() {
@@ -136,7 +137,7 @@ function answerQuiz(said) {
   const { qs, a } = quiz, q = qs[a.length]; if (!q) return;
   a.push(said); const right = said === q.a, last = a.length === qs.length;
   root.dataset.v = right ? 'stock' : 'wait';
-  $('#quiz').innerHTML = `${steps(oks(), -1, qs.length)}<section class="qz" data-k="${right ? 'stock' : 'wait'}">${about(q)}<h1 tabindex="-1">${right ? '맞았어요!' : '아쉬워요'} <b>${won(q.d)}</b> ${right ? '아꼈어요' : '놓쳤어요'}</h1><p class="sub">${q.a === 'wait' ? `두 달 안에 ${won(q.lo)}까지 내렸어요` : `그 뒤 ${q.k}번 조사에서 모두 ${won(q.lo)} 이상이었어요`}</p>
+  $('#quiz').innerHTML = `${steps(oks(), -1, qs.length)}<section class="qz" data-k="${right ? 'stock' : 'wait'}">${about(q, pic(q.g), whose(q.g))}<h1 tabindex="-1">${right ? '맞았어요!' : '아쉬워요'} <b>${won(q.d)}</b> ${right ? '아꼈어요' : '놓쳤어요'}</h1><p class="sub">${q.a === 'wait' ? `두 달 안에 ${won(q.lo)}까지 내렸어요` : `그 뒤 ${q.k}번 조사에서 모두 ${won(q.lo)} 이상이었어요`}</p>
 ${chart(D, q.g, q.m, q.P, Math.min(D.days.length, q.i + 5), q.i)}<button type="button" class="go" data-next>${last ? '결과 보기' : '다음 문제'}</button></section>`;
   $('#quiz h1').focus({ preventScroll: true }); scrollTo(0, 0);
   if (last) saveDay();
