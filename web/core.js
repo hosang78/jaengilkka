@@ -6,7 +6,6 @@ export const day = d => { const [y, m, dd] = d.split('-'); return `${+y}년 ${+m
 const jong = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 ? c % 28 > 0 : /[013678lmnr]$/i.test(w); };
 export const md = d => { const [, m, dd] = d.split('-'); return `${+m}월 ${+dd}일`; };
 const ga = w => w + (jong(w) ? '이' : '가');
-const wa = w => w + (jong(w) ? '과' : '와');
 export const eun = w => w + (jong(w) ? '은' : '는');
 export const martName = (D, k) => (D.marts.find(m => m[0] === k) || [k, k])[1];
 export const C = k => `https://www.genrank.com/ko-kr/c/${k}`;
@@ -78,8 +77,8 @@ export function verdict(g, mart, price, pack = 1) {
   if (drop && !stays) return { ...r, kind: 'wait', why: 'last', gap: P - j.l };
   if (P >= j.u * OVER && near(j.u)) return { ...r, kind: 'wait', why: 'over', gap: P - j.u };
   if (o && !(often && near(j.t) && P > j.t * 1.02)) return { ...r, kind: 'go', why: 'go', o, gap: P - o.p };
-  // 할인이 잦으면, 할인 값까지 8% 넘게 남은 동안은 기다린다
-  if (drop || (often && (P > j.u * .92 || P * .92 >= j.t))) return stays ? { ...r, kind: 'need', why: 'stay', h } : { ...r, kind: 'wait', why: 'full', gap: P - j.t };
+  // 할인이 잦으면, 평소 값이거나 할인 값까지 12% 넘게 남은 동안은 기다린다
+  if (drop || (often && (P > j.u * .92 || P * .88 >= j.t))) return stays ? { ...r, kind: 'need', why: 'stay', h } : { ...r, kind: 'wait', why: 'full', gap: P - j.t };
   const alt = usualElse(g, mart), base = Math.min(j.u, alt?.p ?? j.u);
   if (alt && P <= j.u * .92 && P > alt.p * 1.08) return { ...r, kind: 'need', why: 'else', alt };
   if (P <= mid(Object.values(g.m).map(x => x.u)) * .92 && !(alt && P > alt.p * 1.08)) {
@@ -101,83 +100,89 @@ function rose(j, P) {
   const v = j.p.filter(Boolean), low = v.filter(x => x < P * .96).length;
   return low >= 5 && v.slice(-6).every(x => x >= P * .96);
 }
-/** 답마다 쓰는 색 */
-export const SKIN = { stock: 'stock', good: 'stock', need: 'need', wait: 'wait', go: 'wait' };
-export const skin = v => SKIN[v.kind] || 'none';
-/** 화면의 큰 답 */
-export const word = v => ({ stock: `${v.n}개까지 사 두세요`, good: '지금 사도 좋아요', need: v.pack > 1 ? `${v.pack}개만 사세요` : '하나만 사세요', wait: v.why === 'over' ? '지금은 비싸요' : '기다려 보세요', go: v.o && `${ga(v.o.m)} 더 싸요`, odd: '가격이 맞나요?' }[v.kind] || '가격을 넣어 주세요');
-/** 큰 글씨는 두 줄로 */
-export const two = w => esc(w).replace(w.includes('\n') ? '\n' : ' ', '<br>');
+/** 답마다 쓰는 색. 노랑은 살 때, 하늘은 기다리거나 다른 마트로 갈 때, 연두는 필요한 만큼만 */
+export const skin = v => ({ stock: 'stock', good: v.why === 'here' ? 'need' : 'stock', need: 'need', wait: 'wait', go: 'wait' }[v.kind] || 'none');
+/** 화면의 큰 답. 한 줄 */
+export const word = v => ({ stock: '사 두세요', good: v.why === 'here' ? '사도 돼요' : '사세요', need: v.pack > 1 ? `${v.pack}개만 사세요` : '하나만 사세요', wait: v.why === 'over' ? '비싸요' : '기다리세요', go: v.o && `${ga(v.o.m)} 싸요`, odd: '맞는 값인가요?' }[v.kind] || '얼마예요?');
 /** AI가 부른 이름. 여러 종류를 묶은 이름은 이 물건의 종류로 바꾼다 */
 const called = g => g.ai.line.replace(/화장지·티슈|장류/, g.c).split('·')[0];
 export const fresh = (D, j) => j.d === D.days.at(-1);
-/** AI 답에 나온 물건을 셋으로 나눈다. 마지막 조사에서 한 마트라도 쌌으면 now, 버티면 싸질 때가 많으면 wait, 나머지는 same */
+/** AI 답에 나온 물건을 셋으로 나눈다. 마지막 조사에서 한 마트라도 평소보다 8% 넘게 쌌으면 now, 버티면 싸질 때가 많으면 wait, 나머지는 same */
 export function tally(D, goods = D.goods.filter(g => g.ai)) {
   const r = { now: [], wait: [], same: [] }, said = x => x.g.ai.m.length;
   for (const g of goods) {
     const a = Object.keys(g.m).map(m => ({ g, m, v: verdict(g, m, g.m[m].l) })).sort((x, y) => g.m[x.m].l - g.m[y.m].l);
-    const now = a.find(x => /stock|good/.test(x.v.kind) && fresh(D, x.v.j)), wait = a.find(x => x.v.why === 'full') || a.find(x => x.v.why === 'held');
+    const now = a.find(x => /stock|good/.test(x.v.kind) && x.v.P <= x.v.j.u * .92 && fresh(D, x.v.j)), wait = a.find(x => x.v.why === 'full') || a.find(x => x.v.why === 'held');
     if (now) r.now.push(now); else if (wait) r.wait.push(wait); else r.same.push(a.find(x => x.v.kind === 'need') || a[0]);
   }
-  r.now.sort((x, y) => said(y) - said(x) || y.v.off - x.v.off);
+  r.now.sort((x, y) => y.v.off - x.v.off);
   r.wait.sort((x, y) => said(y) - said(x) || y.v.gap / y.v.P - x.v.gap / x.v.P);
   r.same.sort((x, y) => said(y) - said(x) || y.g.ai.a - x.g.ai.a);
   r.all = r.now.length + r.wait.length + r.same.length;
   return r;
 }
-/** 같은 그림이 이어지지 않게 종류를 섞는다. 앞 순서는 되도록 지킨다 */
-const mix = a => { const rest = [...a], out = []; while (rest.length) { const used = out.slice(-6).map(x => kind(x.g.c)), i = rest.findIndex(x => !used.includes(kind(x.g.c))); out.push(...rest.splice(Math.max(0, i), 1)); } return out; };
-const card = (x, to) => `<li><a href="${to(x.g, x.m)}">${pic(x.g)}<strong>${won(x.p ?? x.v.P)}</strong><b>${esc(x.g.n)}</b><small>${esc(x.g.z)}, ${x.m}</small></a></li>`;
-/** 물건 격자. 처음에는 아홉 개만 보인다 */
-export const grid = (a, to, n = 9) => { const l = x => x.map(y => card(y, to)).join(''); return `<ul class="grid">${l(a.slice(0, n))}</ul>${a.length > n ? `<details class="more"><summary>${a.length}개 모두 보기</summary><ul class="grid">${l(a.slice(n))}</ul></details>` : ''}`; };
-/** 칸 이름을 누르면 그 내용만 보인다. a: [{ id, h, n, html }] */
-export const tabs = (a, cls = '', on = 0) => `<div class="p tabs ${cls}"><div role="tablist">${a.map((x, i) => `<button type="button" role="tab" id="t-${x.id}" aria-controls="p-${x.id}" aria-selected="${i === on}">${x.n == null ? '' : `<b>${x.n}</b>`}${x.h}</button>`).join('')}</div>${a.map((x, i) => `<div role="tabpanel" id="p-${x.id}" aria-labelledby="t-${x.id}"${i === on ? '' : ' hidden'}>${x.html}</div>`).join('')}</div>`;
-export const CUT = { now: '지금 사기', wait: '기다리기', same: '잘 안 내림' };
-/** 지금 사기, 기다리기, 잘 안 내림 */
-export function board(D, to, goods) {
-  const t = tally(D, goods), k = Object.keys(CUT);
-  return tabs(k.map(x => ({ id: x, h: CUT[x], n: t[x].length, html: t[x].length ? grid(mix(t[x]), to) : '<p class="empty">이번에는 없어요</p>' })), 'big', Math.max(0, k.findIndex(x => t[x].length)));
+/** 맛만 다르고 값이 같은 것은 하나만 */
+const uniq = a => { const seen = new Set(); return a.filter(x => { const k = x.g.ai.line + x.g.c + x.m + x.v.P; return !seen.has(k) && seen.add(k); }); };
+/** 물건 한 줄. 오른쪽에는 얼마나 싼지 */
+export const row = (x, to, big, small) => `<li><a href="${to(x.g, x.m)}">${pic(x.g)}<span><b>${esc(x.g.n)}</b><small>${esc(x.g.z)}, ${x.m} ${won(x.p ?? x.v.P)}</small></span>${big ? `<strong>${big}<small>${small}</small></strong>` : icon('go')}</a></li>`;
+const more = (a, n, t) => `<ul class="rows">${a.slice(0, n).join('')}</ul>${a.length > n ? `<details class="more"><summary>${t}</summary><ul class="rows">${a.slice(n).join('')}</ul></details>` : ''}`;
+/** 평소보다 싼 것, 기다리면 싸지는 것 */
+export const saleRows = (D, to, goods) => uniq(tally(D, goods).now).map(x => row(x, to, won(x.v.j.u - x.v.P), '평소보다 싸요'));
+export const waitRows = (D, to, goods) => uniq(tally(D, goods).wait.filter(x => x.v.why === 'full')).map(x => row(x, to, won(x.v.gap), '할인하면 싸요'));
+export const lists = (a, n, t) => a.length ? more(a, n, t || `${a.length}개 모두 보기`) : '';
+/** GenRank 질문 하나의 답에 나온 물건 */
+export function answers(D, goods, to) {
+  const t = tally(D, goods), rest = [...t.wait.filter(x => x.v.why !== 'full'), ...t.same], sec = (h, a) => a.length ? `<h2>${h}</h2>${lists(a, 6)}` : '';
+  return sec('평소보다 싼 것', saleRows(D, to, goods)) + sec('기다리면 싸지는 것', waitRows(D, to, goods)) + sec('필요할 때 살 것', uniq(rest).map(x => row(x, to)));
 }
-export function brief(v) {
-  const j = v.j, u = won(j.u);
-  if (v.kind === 'none') return `보통 ${u}이에요`;
-  if (v.kind === 'odd') return `보통 ${u}이에요. 숫자를 확인해 주세요`;
-  if (v.kind === 'go') return `${md(v.o.d)}에 ${won(v.o.p)}이었어요`;
-  // 다른 마트의 보통 값과 견줄 때는 어느 마트인지 적는다
-  if (v.why === 'here' || ((v.kind === 'stock' || v.kind === 'good') && v.base < j.u)) return v.P < v.alt.p * .99 ? `${v.alt.m} 보통 값보다 ${won(v.alt.p - v.P)} 싸요` : v.why === 'here' ? `${wa(v.alt.m)} 함께 싼 곳이에요` : `${v.alt.m} 보통 값과 비슷해요`;
-  if (v.kind === 'stock' || v.kind === 'good') return `보통 ${u}보다 ${won(j.u - v.P)} 싸요`;
-  if (v.why === 'last') return `${md(j.d)}에는 여기서 ${won(j.l)}이었어요`;
-  if (v.why === 'else') return `${v.alt.m}에서는 보통 ${won(v.alt.p)}이에요`;
-  if (v.why === 'same') return `${v.alt.m}에서도 보통 이 값쯤이에요`;
-  if (v.why === 'held') return v.h.n > 1 && v.h.ok * 2 > v.h.n ? `버틴 ${v.h.n}번 중 ${v.h.ok}번 더 싸졌어요` : '더 싸질 때가 많았어요';
-  if (v.why === 'stay') return v.h.ok ? `버틴 ${v.h.n}번 중 ${v.h.n - v.h.ok}번은 안 내렸어요` : `${v.h.n}번 버텨도 안 내렸어요`;
-  return { full: `할인하면 ${won(j.t)}까지 내려요`, over: `보통 ${u}보다 ${won(v.gap)} 비싸요`, bit: `보통 ${u}보다 ${won(v.gap)} 비싸요`, flat: '늘 이 값쯤이에요', once: '할인이 드물어요', seldom: j.r > QUIET ? `할인한 지 ${Math.round(j.r / 4.345)}개월 됐어요` : '할인이 드물어요', rose: '예전보다 값이 올랐어요', settled: '요즘 보통 값이에요', fresh: '오래 두기 어려워요' }[v.why];
+/** 큰 답 아래의 까닭. 한두 줄 */
+export function why(v) {
+  const j = v.j, w = v.why, less = won(j.u - v.P);
+  if (v.kind === 'none') return '매장에서 본 값을 넣어 주세요';
+  if (v.kind === 'odd') return `평소 ${won(j.u)}이에요.\n숫자를 확인해 주세요`;
+  if (v.kind === 'go') return `${md(v.o.d)}에 ${won(v.o.p)}이었어요.\n${won(v.gap)} 차이예요`;
+  if (v.kind === 'stock') return `평소보다 ${less} 싸요.\n${v.n}개까지 사 둬도 좋아요`;
+  if (w === 'here') return v.alt.p > v.P * 1.01 ? `${v.alt.m} 평소 값보다\n${won(v.alt.p - v.P)} 싸요` : '다른 마트보다 싼 편이에요';
+  if (v.kind === 'good') return `평소보다 ${less} 싸요`;
+  if (w === 'held') return v.h.n > 1 && v.h.ok * 2 > v.h.n ? `전에 이 값일 때 ${v.h.n}번 중 ${v.h.ok}번은\n반년 안에 더 내렸어요` : '전에 이 값일 때는\n더 내린 때가 많았어요';
+  return { full: `평균 ${j.g}주에 한 번 할인해요.\n그때 ${won(v.gap)} 싸요`, last: `${md(j.d)}에는 여기서\n${won(j.l)}이었어요`, over: `평소보다 ${won(v.gap)} 비싸요`, bit: `평소보다 ${won(v.gap)} 비싸요`, else: `${v.alt?.m}에서는 평소 ${won(v.alt?.p || 0)}이에요`, same: '다른 마트에서도 평소 이 값이에요', stay: '전에 기다려 봐도\n잘 안 내렸어요', fresh: '오래 두기 어려우니\n먹을 만큼만 사세요', rose: '예전보다 값이 올랐어요.\n기다려도 잘 안 내려요', flat: '늘 비슷한 값이라\n미리 살 까닭이 없어요', once: '할인이 드물어요.\n필요할 때 사세요', seldom: '할인이 드물어요.\n필요할 때 사세요', settled: '요즘 평소 값이에요.\n필요할 때 사세요' }[w];
 }
-
+/** 눈금 하나. 지금 값이 싼 쪽인지 비싼 쪽인지 보인다. 견줄 값이 없으면 그리지 않는다 */
+export function gauge(g, v) {
+  if (/none|odd/.test(v.kind)) return '';
+  const j = v.j, P = v.P, near = (a, b) => Math.abs(a - b) <= b * .025, us = Object.values(g.m).map(x => x.u);
+  let a = [v.kind === 'go' ? [v.o.p, v.o.m] : v.why === 'last' ? [j.l, md(j.d)] : v.why === 'else' ? [v.alt.p, `${v.alt.m} 평소`] : j.t ? [j.t, '할인할 때'] : [j.min, '가장 쌀 때'], v.why === 'here' ? [mid(us), '다른 마트'] : [j.u, '평소']];
+  const now = near(j.u, P) && v.why !== 'here' ? '지금, 평소 값' : '지금';
+  a = a.filter(([p]) => !near(p, P)); if (!a.length) return '';
+  const all = [P, ...a.map(x => x[0])], lo = Math.min(...all), hi = Math.max(...all), x = p => 8 + 84 * (p - lo) / (hi - lo);
+  if (a.length > 1 && Math.abs(x(a[0][0]) - x(a[1][0])) < 32) a.splice(v.kind === 'go' || /last|full|else/.test(v.why) ? 1 : 0, 1);
+  const put = t => Math.max(13, Math.min(87, t)).toFixed(1);
+  return `<div class="gauge" role="img" aria-label="지금 ${won(P)}, ${a.map(([p, t]) => `${t} ${won(p)}`).join(', ')}">${a.map(([p, t]) => `<i style="left:${x(p).toFixed(1)}%"></i><p style="left:${put(x(p))}%"><b>${won(p)}</b>${t}</p>`).join('')}<i class="me" style="left:${x(P).toFixed(1)}%"></i><p class="up" style="left:${put(x(P))}%">${now}<b>${won(P)}</b></p></div>`;
+}
 export function reason(D, g, mart, v) {
   const m = martName(D, mart), j = v.j, per = `${Math.round(j.w / 4.345)}개월 동안 ${j.n}번 조사`, u = won(j.u), last = `${m}의 마지막 조사는 ${md(j.d)}입니다.`;
-  if (v.kind === 'none') return `${m}에서 보통 ${u}입니다. ${last}`;
+  if (v.kind === 'none') return `${m}에서 평소 ${u}입니다. ${last}`;
   if (v.kind === 'odd') return `${m}에서 ${per}한 값은 ${won(Math.min(...j.p.filter(Boolean)))}부터 ${won(Math.max(...j.p))}까지입니다. 숫자를 빠뜨렸거나 여러 개 묶음의 값이 아닌지 확인해 주세요.`;
   if (v.kind === 'go') return `이 값이면 ${v.o.m}보다 ${won(v.gap)} 비쌉니다. ${v.o.m}에서는 ${day(v.o.d)} 조사에서 ${won(v.o.p)}이었습니다. 조사 뒤에 값이 바뀌었을 수 있으니, 멀다면 확인하고 가세요.`;
-  if (v.kind === 'stock') return `${m} 보통 값 ${u}보다 ${won(j.u - v.P)} 쌉니다. ${per}하는 동안 이렇게 할인한 때는 ${j.e}차례였습니다. 하나를 4주 쓴다고 보고 다음 할인 무렵까지, 길어도 석 달 쓸 만큼만 셌습니다. ${last}`;
+  if (v.kind === 'stock') return `${m} 평소 값 ${u}보다 ${won(j.u - v.P)} 쌉니다. ${per}하는 동안 이렇게 할인한 때는 ${j.e}차례였습니다. 하나를 4주 쓴다고 보고 다음 할인 무렵까지, 길어도 석 달 쓸 만큼만 셌습니다. ${last}`;
   if (v.why === 'last') return `${m}의 ${day(j.d)} 조사에서는 ${won(j.l)}이었습니다. 이 값은 그때보다 ${won(v.gap)} 비쌉니다. 급하지 않으면 다시 내릴 때를 보세요.`;
-  if (v.why === 'else') return `${m} 보통 값 ${u}보다는 쌉니다. 하지만 ${v.alt.m}에서는 보통 ${won(v.alt.p)}이라 이 값이 더 비쌉니다. 필요한 만큼만 사세요.`;
-  if (v.why === 'rose') return `${per}하는 동안 이보다 쌌던 때가 있지만 모두 예전입니다. 요즘은 ${u}이 보통 값이라 기다려도 예전 값으로 돌아온다고 보기 어렵습니다.`;
-  if (v.why === 'here') return `${m}에서는 보통 ${u}이고, 다른 마트 대부분은 보통 이보다 8% 넘게 비쌉니다. 늘 싼 곳이라 많이 사 둘 까닭은 없습니다. ${last}`;
-  if (v.why === 'same') return `${m} 보통 값 ${u}보다 쌉니다. 하지만 ${v.alt.m}에서는 보통 ${won(v.alt.p)}이라 많이 사 둘 까닭은 없습니다.`;
+  if (v.why === 'else') return `${m} 평소 값 ${u}보다는 쌉니다. 하지만 ${v.alt.m}에서는 평소 ${won(v.alt.p)}이라 이 값이 더 비쌉니다. 필요한 만큼만 사세요.`;
+  if (v.why === 'rose') return `${per}하는 동안 이보다 쌌던 때가 있지만 모두 예전입니다. 요즘은 ${u}이 평소 값이라 기다려도 예전 값으로 돌아온다고 보기 어렵습니다.`;
+  if (v.why === 'here') return `${m}에서는 평소 ${u}이고, 다른 마트 대부분은 평소 이보다 8% 넘게 비쌉니다. 늘 싼 곳이라 많이 사 둘 까닭은 없습니다. ${last}`;
+  if (v.why === 'same') return `${m} 평소 값 ${u}보다 쌉니다. 하지만 ${v.alt.m}에서는 평소 ${won(v.alt.p)}이라 많이 사 둘 까닭은 없습니다.`;
   if (v.why === 'held') return `지난 기록에서 값이 이쯤일 때 버티면 반년 안에 8% 넘게 더 싸진 때가 많았습니다. 다만 할인이 잦지는 않아 몇 달이 걸리기도 합니다. 쓸 만큼만 사세요.`;
   if (v.why === 'stay') return `지난 기록에서 값이 이쯤일 때 반년까지 버틴 ${v.h.n}번 가운데 ${v.h.ok}번만 8% 넘게 싸졌습니다. 기다려도 아낄 때가 드무니 필요한 만큼만 사세요.`;
-  if (v.why === 'bit') return `${m} 보통 값은 ${u}입니다. 조금 비싸지만 할인이 잦지 않아, 급하면 하나만 사세요.`;
-  if (v.why === 'more') return `보통 값 ${u}보다 쌉니다. ${m}에서 ${won(j.t)}까지 내린 때도 ${j.e}차례 있었으니, 많이 사 두지는 마세요.`;
-  if (v.why === 'low') return `보통 값 ${u}보다 쌉니다. 오래 두기 어려운 물건이라 먹을 만큼만 사세요.`;
-  if (v.why === 'rare') return `${m} 보통 값 ${u}보다 ${Math.round(v.off * 100)}% 쌉니다. 되풀이되는 할인인지는 기록이 모자라 알 수 없습니다.`;
+  if (v.why === 'bit') return `${m} 평소 값은 ${u}입니다. 조금 비싸지만 할인이 잦지 않아, 급하면 하나만 사세요.`;
+  if (v.why === 'more') return `평소 값 ${u}보다 쌉니다. ${m}에서 ${won(j.t)}까지 내린 때도 ${j.e}차례 있었으니, 많이 사 두지는 마세요.`;
+  if (v.why === 'low') return `평소 값 ${u}보다 쌉니다. 오래 두기 어려운 물건이라 먹을 만큼만 사세요.`;
+  if (v.why === 'rare') return `${m} 평소 값 ${u}보다 ${Math.round(v.off * 100)}% 쌉니다. 되풀이되는 할인인지는 기록이 모자라 알 수 없습니다.`;
   if (v.why === 'full') return `${m}에서는 평균 ${j.g}주에 한 번 할인했고, 그때 ${won(j.t)}까지 내렸습니다. ${per}하는 동안 ${j.e}차례입니다.${D.bt ? ` 할인이 이렇게 잦은 물건은 지난 기록에서 ${D.bt.n}번 가운데 ${D.bt.ok}번이 두 달 안에 할인 값까지 내렸습니다.` : ''} 급하면 하나만 사세요.`;
-  if (v.why === 'over') return `${m} 보통 값은 ${u}입니다. 이 값은 ${won(v.gap)} 더 비쌉니다.`;
+  if (v.why === 'over') return `${m} 평소 값은 ${u}입니다. 이 값은 ${won(v.gap)} 더 비쌉니다.`;
   if (v.why === 'fresh') return `${m}에서 할인할 때도 있지만 오래 두기 어려운 물건입니다. 기다리지 말고 먹을 만큼만 사세요.`;
   if (v.why === 'seldom') return j.r > QUIET ? `${m}에서 마지막으로 할인한 지 ${Math.round(j.r / 4.345)}개월이 지났습니다. 언제 또 내릴지 알기 어려우니 필요한 만큼만 사세요.` : `${m}에서 할인은 평균 ${j.g}주에 한 번뿐입니다. 언제 또 내릴지 알기 어려우니 필요한 만큼만 사세요.`;
   if (v.why === 'once') return `${per}하는 동안 ${m}에서 할인은 한 차례뿐이었습니다. 필요한 만큼만 사세요.`;
   if (v.why === 'flat') return `${per}하는 동안 ${m}에서는 거의 같은 값이었습니다. 미리 사 둬도 아끼는 돈이 없습니다.`;
-  return `${m}에서 값이 오르내린 적은 있지만 요즘은 ${u}이 보통 값입니다. 되풀이되는 할인은 없었습니다.`;
+  return `${m}에서 값이 오르내린 적은 있지만 요즘은 ${u}이 평소 값입니다. 되풀이되는 할인은 없었습니다.`;
 }
 
 const holds = p => { let v = p.find(Boolean); return p.map(x => (v = x || v)); };
@@ -282,7 +287,7 @@ export const topic = g => (TOPIC.find(x => x[0].test(g.c)) || [0, g.c])[1];
 export function aiHtml(D, g, mart, P) {
   if (!g.ai) return `<p class="empty">AI에게 물었을 때 아직 안 나온 물건이에요</p>`;
   const a = g.ai, n = a.m.length, all = D.ais.length, w = worth(D, g, mart, P);
-  return `<p class="qq">AI에게 어떤 ${ga(topic(g))} 좋은지 물었더니</p><ul class="who">${D.ais.map(x => a.m.includes(x) ? `<li class="on">${icon('ok')}${esc(x)}</li>` : `<li>${esc(x)}<span class="sr"> 답에는 없음</span></li>`).join('')}</ul>
+  return `<p class="qq">AI에게 ${topic(g)}${jong(topic(g)) ? '을' : '를'} 추천해 달라고 했더니</p><ul class="who">${D.ais.map(x => a.m.includes(x) ? `<li class="on">${icon('ok')}${esc(x)}</li>` : `<li>${esc(x)}<span class="sr"> 답에는 없음</span></li>`).join('')}</ul>
 <p class="so">${n === all ? `${all}곳 모두` : `${all}곳 중 <b>${n}곳</b>이`} ${esc(called(g))}${jong(called(g)) ? '을' : '를'} 답했어요</p>${a.v ? `<div class="val"><p>${esc(ga(a.v[0][0]))} “가성비”라고 했어요</p>${w ? `<p>${limText(w)}</p>` : ''}</div>` : ''}
 <p class="more1"><a href="${Q(a.q[0][0])}">GenRank에서 답 보기${icon('go')}</a></p>`;
 }
@@ -298,26 +303,6 @@ export function holdAll(D) {
   const a = D.goods.filter(g => g.ai).flatMap(g => Object.keys(g.m).map(m => hold(D, g, m, g.m[m].l))).filter(h => h.at?.over);
   return { n: a.length, ok: a.filter(h => h.at.win).length };
 }
-/** 버틴 결과. [큰 글씨 두 줄, 그날의 실제 값, 몇 번 중 몇 번]. 넣은 값을 기록인 것처럼 적지 않는다 */
-export function holdSay(D, g, mart, P, h) {
-  const x = h.at, p = g.m[mart].p, min = Math.min(...p.filter(Boolean));
-  if (!x) return ['이보다 비싼\n적이 없어요', `보통 ${won(g.m[mart].u)}이에요`, ''];
-  if (h.from && P < min) return ['이보다 싼\n적이 없어요', `가장 쌌던 값이 ${won(min)}이에요`, ''];
-  const a = p[x.i], q = p[x.end], d = D.days[x.i], ago = (Date.parse(D.days.at(-1)) - Date.parse(d)) / WK, m = `${ago < 48 ? '지난' : `${d.slice(0, 4)}년`} ${+d.slice(5, 7)}월`;
-  const note = h.from ? '이 값이던 날은 없었어요' : h.n < 2 ? h.n ? '버틴 기록이 한 번뿐이에요' : '아직 결과가 다 안 나왔어요' : h.ok ? `버틴 ${h.n}번 중 ${h.ok}번 싸졌어요` : `${h.n}번 버텨 한 번도 안 싸졌어요`;
-  const t = Math.abs(q - a) <= a * .01 ? 0 : q - a;
-  return [t ? `${x.weeks}주 뒤\n${won(q)}` : `${x.weeks}주${x.over ? ' 뒤에도' : '째'}\n그대로`, t ? `${m} ${won(a)}에서 ${t > 0 ? '올랐어요' : x.win ? '내렸어요' : '조금 내렸어요'}` : `${m}부터 ${won(a)}`, note];
-}
-/** 그 주에 가장 가까운 앞 조사 값 */
-const priceAt = (D, j, w) => D.days.findLastIndex((d, i) => d <= w && j.p[i]);
-/** 최근 아홉 주의 값. 값이 같은 주는 한 덩어리로 묶고 그 안에 값을 적는다 */
-export function flowHtml(D, g, mart) {
-  const j = g.m[mart], q = D.weeks.map(w => j.p[priceAt(D, j, w)] || 0), s = [];
-  q.forEach((v, i) => { if (s.length && s.at(-1).v === v) s.at(-1).n++; else s.push({ v, n: 1, w: D.weeks[i] }); });
-  const hi = Math.max(...q), a = j.p.filter(Boolean), lo = Math.min(...a), up = Math.max(...a);
-  return `<ol class="flow">${s.map(x => `<li style="flex:${x.n} 0 0" class="${x.v && x.v <= hi * .92 ? 'low' : ''}"><i style="height:${x.v ? Math.max(38, x.v / hi * 100).toFixed(0) : 38}%">${x.v ? x.v.toLocaleString('ko-KR') : '?'}</i><small>${+x.w.slice(5, 7)}/${+x.w.slice(8)}</small></li>`).join('')}</ol><p class="cap">${Math.round((T.at(-1) - T[0]) / 4.345)}개월 동안 ${lo === up ? `내내 ${won(lo)}` : `${won(lo)}~${won(up)}`}</p>`;
-}
-
 // ===== 달라진 AI 답 =====
 /** 지난주와 이번 주의 AI 답에서 새로 나온 물건과 빠진 물건 */
 export function moved(D) {
@@ -341,17 +326,16 @@ const DEAL = { 1: '', 2: '1+1', 3: '2+1' };
 const cash = x => x.p * Math.max(1, (x.k || 1) - 1);
 /** 행사면 조건과 실제로 내는 돈. 보내는 말과 목록에도 똑같이 적는다 */
 export const dealText = x => x.k > 1 ? `${DEAL[x.k]}, ${x.k}개에 ${won(cash(x))}` : '';
+/** 값 넣기. 마트, 행사, 값 셋만 묻는다 */
+export const askForm = (D, g, m, k, p, go) => `<form class="ask"><div class="ms">${D.marts.filter(x => g.m[x[0]]).map(x => `<button type="button" data-fm="${x[0]}" aria-pressed="${x[0] === m}">${x[0]}</button>`).join('')}</div>${deal('fd', k)}<label class="inp"><input id="fprice" inputmode="numeric" autocomplete="off" aria-label="본 값" placeholder="0" value="${p ? p.toLocaleString('ko-KR') : ''}"><em>원</em></label><button type="submit" class="go">${go}</button></form>`;
 /** 친구가 보낸 링크를 연 화면. 친구 값과 물음 하나만 있다 */
-export function duoAsk(D, g, fr, m, k) {
-  return `<section class="p fr">${pic(g)}<p><small>친구가 ${martName(D, fr.m)}에서 봤어요</small><b>${fr.k > 1 ? '하나에 ' : ''}${won(each(fr))}</b>${dealText(fr) ? `<small>${dealText(fr)}</small>` : ''}</p></section>
-<form class="p ask"><h2>거기는 얼마예요?</h2><div class="ms">${D.marts.filter(x => g.m[x[0]]).map(x => `<button type="button" data-fm="${x[0]}" aria-pressed="${x[0] === m}">${x[0]}</button>`).join('')}</div>${deal('fd', k)}<label class="inp"><span>본 값</span><input id="fprice" inputmode="numeric" autocomplete="off" placeholder="0"><em>원</em></label><button type="submit" class="go">견주기</button></form>`;
-}
+export const duoAsk = (D, g, fr, m, k) => `<section class="fr">${pic(g)}<p>친구가 ${martName(D, fr.m)}에서 봤어요</p><h2>${fr.k > 1 ? '하나에 ' : ''}${won(each(fr))}</h2>${dealText(fr) ? `<p>${dealText(fr)}</p>` : ''}</section><section class="fa"><h2>거기는 얼마예요?</h2>${askForm(D, g, m, k, 0, '견주기')}</section>`;
 export const deal = (k, on = 1) => `<div class="deal" role="group" aria-label="행사">${[[1, '낱개'], [2, '1+1'], [3, '2+1']].map(([v, t]) => `<button type="button" data-${k}="${v}" aria-pressed="${v === +on}">${t}</button>`).join('')}</div>`;
-/** 견준 결과. 큰 글씨 한 줄과 두 칸 */
+/** 견준 결과 */
 export function duoDone(D, g, fr, me) {
-  const d = each(me) - each(fr), cell = (who, x, win) => `<div${win ? ' class="win"' : ''}><small>${who}, ${x.m}</small><b>${won(each(x))}</b><small>${dealText(x) || '하나 값'}</small></div>`;
-  return `<section class="p big1"><p class="nm">${pic(g)}${esc(g.n)} ${esc(g.z)}</p><h2 aria-live="polite">${!d ? '두 곳이 같아요' : `${d > 0 ? '친구' : '내'} 쪽이<br>${fr.k > 1 || me.k > 1 ? '하나에 ' : ''}${won(Math.abs(d))} 싸요`}</h2></section><section class="p vs">${cell('친구', fr, d > 0)}${cell('나', me, d < 0)}</section>
-<section class="p ask"><button type="button" class="go" data-reply>친구에게 답장하기</button><button type="button" class="soft" data-solo>이 물건 자세히 보기</button></section>`;
+  const d = each(me) - each(fr), cell = (who, x, win) => `<div${win ? ' class="win"' : ''}><small>${who}, ${x.m}</small><b>${won(each(x))}</b>${dealText(x) ? `<small>${dealText(x)}</small>` : ''}</div>`;
+  return `<section class="done" data-k="${!d ? 'need' : d > 0 ? 'wait' : 'stock'}">${pic(g)}<h2 aria-live="polite">${!d ? '똑같아요' : d > 0 ? '친구 쪽이 싸요' : '여기가 싸요'}</h2><p>${!d ? '두 곳 값이 같아요' : `하나에 ${won(Math.abs(d))} 차이예요`}</p><div class="vs">${cell('친구', fr, d > 0)}${cell('나', me, d < 0)}</div>
+<div class="bt"><button type="button" class="go" data-reply>친구에게 답장하기</button><button type="button" class="lnk" data-solo>이 물건 자세히 보기</button></div></section>`;
 }
 /** 이름의 낱말이 모두 들어 있으면 찾은 것으로 본다. 용량까지 함께 찾는다 */
 export const match = (g, w) => { const t = `${g.n}${g.z}${g.c}`.replace(/\s/g, '').toLowerCase(); return w.toLowerCase().split(/\s+/).filter(Boolean).every(x => t.includes(x)); };
@@ -367,24 +351,23 @@ const race = (a, tag) => { const hi = Math.max(...a.map(x => x.p)), lo = Math.mi
 /** 상품 페이지와 질문 페이지 주소 */
 export const gUrl = (D, up, g, m) => `${up}g/${g.id}.html#m${mi(D, m)}`;
 export const mi = (D, mart) => D.marts.findIndex(m => m[0] === mart);
-/** GenRank 질문마다 지금 사도 되는 물건이 몇 개인지 */
+/** GenRank가 AI에게 한 질문. 싼 물건이 많은 순서 */
 export function questionList(D, up) {
-  const row = q => { const g = q.i.map(x => D.goods.find(o => o.id === x[0])).filter(x => x?.ai), t = tally(D, g); return { q, g: g[0], n: t.now.length, all: t.all }; };
-  const a = D.qs.map(row).filter(x => x.g).sort((x, y) => y.n - x.n || y.all - x.all), li = x => `<li><a href="${up}q/${x.q.s}.html">${pic(x.g)}<span><b>${esc(x.q.t)}</b><small>${x.n ? `지금 사기 ${x.n}개` : `물건 ${x.all}개`}</small></span>${icon('go')}</a></li>`;
-  return `<ul class="rows">${a.slice(0, 6).map(li).join('')}</ul><details class="more"><summary>질문 ${a.length}개 모두 보기</summary><ul class="rows">${a.slice(6).map(li).join('')}</ul></details>`;
+  const a = D.qs.map(q => { const g = q.i.map(x => D.goods.find(o => o.id === x[0])).filter(x => x?.ai), t = tally(D, g); return { q, g: g[0], n: t.now.length, all: t.all }; }).filter(x => x.g).sort((x, y) => y.n - x.n || y.all - x.all);
+  return more(a.map(x => `<li><a href="${up}q/${x.q.s}.html">${pic(x.g)}<span><b>${esc(x.q.t)}</b><small>${x.n ? `평소보다 싼 것 ${x.n}개` : `물건 ${x.all}개`}</small></span>${icon('go')}</a></li>`), 5, `질문 ${a.length}개 모두 보기`);
 }
 
 /** 장보기 목록 한 줄. 마트에서 가격표와 견줄 기준만 적는다 */
 export function noteRow(D, x, sent, to) {
   const g = D.goods.find(o => o.id === x.g), j = g.m[x.m], d = Math.abs(j.l - x.p);
-  const rule = j.t && !short(g) ? `<mark>${won(j.t)}</mark> 이하면 사기 좋아요` : `보통 <mark>${won(j.u)}</mark>`;
+  const rule = j.t && !short(g) ? `<mark>${won(j.t)}</mark>이면 사세요` : `평소 <mark>${won(j.u)}</mark>`;
   return `<li${x.ok ? ' class="done"' : ''}><a href="${to(g, x.m)}">${pic(g)}<span><b>${esc(g.n)}</b><small>${esc(g.z)} ${martName(D, x.m)}</small><em>${rule}</em>${x.s ? `<em class="seen">내가 본 값 ${won(x.s)}${x.k > 1 ? ` (${dealText({ p: x.q, k: x.k })})` : ''}</em>` : ''}${x.p && x.d < j.d && d ? `<em class="mv ${j.l < x.p ? 'dn' : 'up'}">${md(j.d)} 조사에서 ${won(d)} ${j.l < x.p ? '내렸어요' : '올랐어요'}</em>` : ''}</span></a>${sent ? '' : `<button type="button" class="del" data-del="${g.id}" data-m="${x.m}" aria-label="${esc(g.n)} 목록에서 빼기">${icon('x')}</button><button type="button" class="chk" data-ok="${g.id}" data-m="${x.m}" aria-pressed="${!!x.ok}" aria-label="${esc(g.n)} 샀음">${icon('ok')}</button>`}</li>`;
 }
 /** 목록을 한 마트에서 모두 산다면. 모든 물건이 조사된 마트만 견준다 */
 export function oneStop(D, list) {
   const ids = [...new Set(list.filter(x => !x.ok).map(x => x.g))].map(id => D.goods.find(g => g.id === id));
   const a = D.marts.filter(([k]) => ids.every(g => g.m[k])).map(([k, n]) => ({ n, p: ids.reduce((s, g) => s + g.m[k].l, 0) })).sort((x, y) => x.p - y.p);
-  return ids.length > 1 && a.length > 1 ? `<section class="p"><h2 class="ph">한 곳에서 다 산다면</h2>${race(a, () => 'div class="rw"')}</section>` : '';
+  return ids.length > 1 && a.length > 1 ? `<section class="sec"><h2>한 곳에서 다 산다면</h2>${race(a, () => 'div class="rw"')}</section>` : '';
 }
 /** 종류 그림 */
 export function kinds(D) {
@@ -394,5 +377,5 @@ export function kinds(D) {
 /** 찾은 물건. AI 답에 나온 것이 먼저, 값은 가장 싼 마트 */
 export function found(D, f, to) {
   const a = D.goods.filter(f).sort((x, y) => (y.ai?.m.length || 0) - (x.ai?.m.length || 0) || (y.ai?.a || 0) - (x.ai?.a || 0));
-  return a.length ? `<ul class="rows">${a.slice(0, 80).map(g => { const m = Object.keys(g.m).sort((x, y) => g.m[x].l - g.m[y].l)[0]; return `<li><a href="${to(g, m)}">${pic(g)}<span><b>${esc(g.n)}</b><small>${esc(g.z)}${g.ai ? `, AI ${g.ai.m.length}곳의 답에 나와요` : ''}</small></span><strong>${won(g.m[m].l)}</strong></a></li>`; }).join('')}</ul>` : '<p class="empty">조사하는 물건 가운데에는 없어요</p>';
+  return a.length ? `<ul class="rows">${a.slice(0, 80).map(g => { const m = Object.keys(g.m).sort((x, y) => g.m[x].l - g.m[y].l)[0]; return `<li><a href="${to(g, m)}">${pic(g)}<span><b>${esc(g.n)}</b><small>${esc(g.z)}${g.ai ? `, AI ${g.ai.m.length}곳 추천` : ''}</small></span><strong>${won(g.m[m].l)}</strong></a></li>`; }).join('')}</ul>` : '<p class="empty">조사하는 물건 가운데에는 없어요</p>';
 }

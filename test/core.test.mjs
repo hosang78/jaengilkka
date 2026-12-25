@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { useDays, two, tabs, board, moved, flowHtml, aiHtml, topic, found, dealText, hold, holdSay, pack, unpack, each, duoAsk, duoDone, match, limText, verdict, reason, brief, word, noteRow, esc, daily, chart, oneStop, won, tally, worth, record, audit, usual } from '../web/core.js';
+import { useDays, why, gauge, saleRows, waitRows, answers, skin, moved, aiHtml, topic, found, dealText, hold, pack, unpack, each, duoAsk, duoDone, match, limText, verdict, reason, word, noteRow, esc, daily, chart, oneStop, won, tally, worth, record, audit, usual } from '../web/core.js';
 import { KIND, PROPS, COLA } from '../web/art.js';
 const days = Array.from({ length: 16 }, (_, i) => new Date(Date.UTC(2026, 0, 2 + i * 14)).toISOString().slice(0, 10));
 const j = (k, o) => ({ u: 10000, l: 10000, d: days[15], n: 16, w: 30, min: 5000, p: days.map((_, i) => i % 5 ? 10000 : 5000), k, ...o });
@@ -20,7 +20,7 @@ test('가격표 숫자에 따라 답이 바뀐다', () => {
 });
 test('다른 마트가 훨씬 싸면 그곳을 알린다', () => {
   const g = { ...G, m: { 가: j('flat', { min: 10000, p: days.map(() => 10000) }), 나: j('flat', { l: 6000, u: 6000, p: days.map(() => 6000) }) } }, v = verdict(g, '가', 10000);
-  assert.equal(v.kind, 'go'); assert.equal(v.o.p, 6000); assert.match(word(v), /^나[가이] 더 싸요$/);
+  assert.equal(v.kind, 'go'); assert.equal(v.o.p, 6000); assert.match(word(v), /^나[가이] 싸요$/);
   assert.equal(verdict(g, '가', 6300).why, 'same', '다른 마트의 보통 값과 비슷하면 쟁이라고 하지 않는다');
   assert.equal(verdict(g, '가', 6900).why, 'else', '다른 마트에서 늘 더 싸면 사도 좋다고 하지 않는다');
   assert.notEqual(kindOf(G, '가', 10000), 'go');
@@ -30,36 +30,32 @@ test('더 오래된 조사 값이나, 여기서도 나오는 값으로는 다른
   assert.equal(kindOf({ ...G, m: { 가: j('flat', { min: 10000, p: days.map(() => 10000) }), 나: { ...na, d: days[14] } } }, '가', 10000), 'need', '앞선 조사 값');
   assert.equal(verdict({ ...G, m: { ...G.m, 나: na } }, '가', 10000).why, 'full', '여기도 할인하면 더 싸다');
   const now = { ...G, m: { 가: { ...G.m['가'], l: 6000 }, 나: na } };
-  assert.equal(verdict(now, '가', 9000).why, 'last'); assert.match(brief(verdict(now, '가', 9000)), /여기서 6,000원/);
+  assert.equal(verdict(now, '가', 9000).why, 'last'); assert.match(why(verdict(now, '가', 9000)), /여기서\n6,000원/);
 });
 test('버티기: 이 값이 된 날부터 반년, 잘된 때와 안 된 때를 모두 센다', () => {
   const h = hold(D, G, '가', 10000);
   assert.equal(D.days[h.at.i], days[11]); assert.equal(h.at.win, 15); assert.equal(h.at.weeks, 8); assert.equal(h.ok, h.n);
-  assert.deepEqual(holdSay(D, G, '가', 10000, h).slice(0, 2), ['8주 뒤\n5,000원', '지난 6월 10,000원에서 내렸어요']);
-  const f = hold(D, G, '나', 10000); assert.equal(f.ok, 0); assert.match(holdSay(D, G, '나', 10000, f)[0], /그대로/);
+  const f = hold(D, G, '나', 10000); assert.equal(f.ok, 0);
   assert.equal(hold(D, G, '가', 30000).at, null);
-  // 그 값이던 날이 없으면 실제 값을 적고 횟수를 말하지 않는다
-  const x = hold(D, G, '가', 7000), t = holdSay(D, G, '가', 7000, x); assert.ok(x.from); assert.equal(x.n, 0); assert.match(t[1], /10,000원에서/); assert.equal(t[2], '이 값이던 날은 없었어요');
-  assert.match(holdSay(D, G, '나', 7000, hold(D, G, '나', 7000))[0], /싼\n적이 없어요/);
+  const x = hold(D, G, '가', 7000); assert.ok(x.from); assert.equal(x.n, 0, '그 값이던 날이 없으면 횟수를 말하지 않는다');
 });
 test('보낸 값은 행사와 날짜까지 그대로 돌아온다', () => {
   const me = { m: '나', p: 14900, k: 2, t: '1225' }, fr = { m: '가', p: 8000, k: 1, t: '1224' }, x = unpack(D, pack(D, me, fr));
   assert.deepEqual(x.one, me); assert.deepEqual(x.two, fr);
   assert.equal(unpack(D, '#g12m0p14900').one.p, 14900); assert.equal(unpack(D, '#m0').one, null); assert.equal(unpack(D, '#m9p1'), null); assert.equal(unpack(D, '#<script>'), null);
-  assert.match(duoDone(D, G, fr, me), /내 쪽이<br>하나에 550원 싸요.*1\+1, 2개에 14,900원/s); assert.match(duoAsk(D, G, me, '가', 1), /친구가 나마트에서.*하나에 7,450원.*거기는 얼마예요/s); assert.doesNotMatch(duoAsk(D, G, me, '가', 1), /싸요/);
+  assert.match(duoDone(D, G, fr, me), /여기가 싸요.*하나에 550원 차이.*1\+1, 2개에 14,900원/s); assert.match(duoAsk(D, G, me, '가', 1), /친구가 나마트에서.*하나에 7,450원.*거기는 얼마예요/s); assert.doesNotMatch(duoAsk(D, G, me, '가', 1), /싸요/);
 });
 test('이름의 낱말과 용량이 섞여도 찾는다', () => { assert.ok(match(G, '치약 시험')); assert.ok(match(G, '시험 치약 3개')); assert.ok(!match(G, '칫솔')); });
 test('1+1은 받는 개수에 맞추고, 행사로 나눈 값은 의심하지 않는다', () => {
-  assert.equal(verdict(G, '가', 5000, 2).n, 4); assert.equal(verdict(G, '가', 5000).n, 3); assert.match(word(verdict(G, '가', 5000)), /3개까지/);
+  assert.equal(verdict(G, '가', 5000, 2).n, 4); assert.equal(verdict(G, '가', 5000).n, 3); assert.match(why(verdict(G, '가', 5000)), /3개까지/);
   assert.equal(kindOf(G, '가', 1500), 'odd'); assert.notEqual(verdict(G, '가', 1500, 2).kind, 'odd');
   assert.equal(each({ p: 10000, k: 2 }), 5000); assert.equal(each({ p: 9000, k: 3 }), 6000); assert.equal(dealText({ p: 7400, k: 3 }), '2+1, 3개에 14,800원'); assert.equal(dealText({ p: 7400, k: 1 }), '');
 });
-test('큰 글씨는 두 줄이다', () => { assert.equal(two('농협이 더 싸요'), '농협이<br>더 싸요'); assert.equal(two('2주 뒤\n2,980원'), '2주 뒤<br>2,980원'); });
 test('빈 값, 없는 마트, 이상한 값', () => {
   assert.equal(kindOf(G, '가', 0), 'none');
   assert.equal(verdict(G, '다', 1000), null);
   assert.equal(kindOf(G, '가', 100), 'odd'); assert.equal(kindOf(G, '가', 999999), 'odd');
-  assert.match(word(verdict(G, '가', 100)), /맞나요/);
+  assert.match(word(verdict(G, '가', 100)), /맞는 값/);
 });
 test('사 둘 개수는 다음 할인까지, 길어도 석 달 쓸 만큼', () => {
   const rare = { ...G, m: { ...G.m, 가: { ...G.m['가'], g: 32 } } };
@@ -67,18 +63,18 @@ test('사 둘 개수는 다음 할인까지, 길어도 석 달 쓸 만큼', () =
   assert.equal(kindOf(rare, '가', 10000), 'need', '할인이 드물면 기다리라고 하지 않는다');
 });
 test('설명에 빈 값이 새지 않는다', () => {
-  for (const m of ['가', '나']) for (const p of [0, 1, 5000, 8000, 10000, 20000, 90000]) assert.doesNotMatch(word(verdict(G, m, p)) + reason(D, G, m, verdict(G, m, p)) + brief(verdict(G, m, p)) + chart(D, G, m, p) + noteRow(D, { g: '1', m, s: p }, false, () => 'x'), /NaN|undefined|null|Infinity/);
+  for (const m of ['가', '나']) for (const p of [0, 1, 5000, 8000, 10000, 20000, 90000]) assert.doesNotMatch(word(verdict(G, m, p)) + reason(D, G, m, verdict(G, m, p)) + why(verdict(G, m, p)) + gauge(G, verdict(G, m, p)) + chart(D, G, m, p) + noteRow(D, { g: '1', m, s: p }, false, () => 'x'), /NaN|undefined|null|Infinity/);
 });
-test('자세히 칸: 값이 같은 주는 묶고, AI 답변에는 답한 곳만 체크한다', () => {
+test('AI 추천: 답한 곳만 체크한다', () => {
   const R = load();
-  for (const g of R.goods) for (const m in g.m) { const f = flowHtml(R, g, m), a = aiHtml(R, g, m, g.m[m].l); assert.doesNotMatch(f + a, /NaN|undefined|null|Infinity/, g.n + m); assert.equal([...f.matchAll(/flex:(\d+)/g)].reduce((n, x) => n + +x[1], 0), R.weeks.length); if (g.ai) assert.equal(a.split('class="on"').length - 1, g.ai.m.length); }
+  for (const g of R.goods) for (const m in g.m) { const a = aiHtml(R, g, m, g.m[m].l); assert.doesNotMatch(a, /NaN|undefined|null|Infinity/, g.n + m); if (g.ai) assert.equal(a.split('class="on"').length - 1, g.ai.m.length); }
   assert.equal(topic({ c: '콜라' }), '음료'); assert.equal(topic({ c: '치약' }), '치약');
 });
-test('첫 화면의 세 칸: 물건은 한 번씩만 나오고, 칸 이름과 기록이 맞는다', () => {
-  const R = load(), t = tally(R), h = board(R, g => g.id), ids = [...h.matchAll(/<a href="(\d+)">/g)].map(x => x[1]);
-  assert.equal(ids.length, t.all); assert.equal(new Set(ids).size, t.all); assert.doesNotMatch(h, /NaN|undefined|null/);
-  const ok = a => { const c = a.map(x => hold(R, x.g, x.m, x.v.P)); return c.reduce((n, x) => n + x.ok, 0) / Math.max(1, c.reduce((n, x) => n + x.n, 0)); };
-  assert.ok(ok(t.wait) > ok(t.same) + .3, '기다리기 칸이 잘 안 내림 칸보다 훨씬 자주 싸졌어야 한다');
+test('첫 화면: 싼 것은 정말 평소보다 싸고, 한 번만 나온다', () => {
+  const R = load(), t = tally(R), a = saleRows(R, g => g.id), b = waitRows(R, g => g.id), id = x => x.match(/<a href="(\d+)">/)[1];
+  assert.ok(t.now.every(x => x.v.P <= x.v.j.u * .92 && x.v.j.d === R.days.at(-1))); assert.ok(t.wait.filter(x => x.v.why === 'full').every(x => x.v.gap > 0));
+  assert.equal(new Set([...a, ...b].map(id)).size, a.length + b.length); assert.doesNotMatch([...a, ...b].join(''), /NaN|undefined|null|>-/);
+  for (const q of R.qs) assert.doesNotMatch(answers(R, q.i.map(x => R.goods.find(g => g.id === x[0])).filter(g => g?.ai), g => g.id), /NaN|undefined|null/);
   const v = moved(R); assert.ok([...v.up, ...v.gone].every(x => x.p > 0 && x.g.m[x.m]));
 });
 test('찾은 물건은 AI 답에 나온 것부터', () => { const R = load(), h = found(R, x => match(x, '라면'), g => g.id); assert.match(h, /신라면/); assert.match(found(R, () => false, () => ''), /없어요/); });
@@ -147,11 +143,11 @@ test('모든 상품·마트에서 답이 서로 어긋나지 않는다', () => {
       if (buy) { assert.ok(P <= mid(Object.values(g.m).map(y => y.u)) * .92 + 1, `${at}: 마트들의 보통 값인데 사라고 함`); assert.ok(!Object.entries(g.m).some(([k, y]) => k !== m && P > y.u * 1.08), `${at}: 다른 마트에서 늘 더 싼데 사라고 함`); }
       if (v.kind !== 'odd') { assert.ok(!(buy && end), `${at}: ${end}원에서는 말렸는데 더 비싼 값에 사라고 함`); if (!buy) end ||= P; }
       if (v.kind === 'go') { assert.ok(g.m[v.o.m].d >= x.d, `${at}: 더 오래된 값으로 보냄`); assert.ok(v.o.p <= P * .85 && (x.l > v.o.p * 1.05 || x.l > P * .85 || P - x.l < 500 || hold(R, g, m, P).ok * 2 < hold(R, g, m, P).n), `${at}: 여기도 그 값인데 다른 곳으로 보냄`); }
-      if (/할인이 드물/.test(brief(v))) assert.ok(x.p.filter(Boolean).filter(y => y < P * .96).length < 5 || x.p.filter(Boolean).slice(-6).some(y => y < P * .96), `${at}: 오른 물건인데 할인이 드물다고 함`);
-      { const h = hold(R, g, m, P), z = holdSay(R, g, m, P, h).join(); assert.doesNotMatch(z, /NaN|undefined|null/, at); assert.ok(h.ok <= h.n, at); if (h.n > 1 && buy) assert.ok(h.ok * 2 <= h.n, `${at}: 버티면 더 싸진 때가 많은데 사라고 함`); if (h.n > 1 && /full|last/.test(v.why)) assert.ok(h.ok * 2 >= h.n, `${at}: 버텨도 안 내렸는데 기다리라고 함`); if (h.at) assert.ok(z.includes(won(x.p[h.at.i])) || /적이 없어요/.test(z), `${at}: 그날의 실제 값을 적지 않음`); if (h.at?.win) assert.ok(x.p[h.at.win] <= P * .92, at); }
-      if (v.why === 'full') { assert.ok(P > x.u * .92 || P * .92 >= x.t, `${at}: 할인 값과 다름없는데 기다리라고 함`); assert.ok(x.e >= 3 && x.g <= 15, at); assert.ok(!/^(우유|빵|두부|계란)$/.test(g.c), at); }
+      if (/할인이 드물/.test(why(v))) assert.ok(x.p.filter(Boolean).filter(y => y < P * .96).length < 5 || x.p.filter(Boolean).slice(-6).some(y => y < P * .96), `${at}: 오른 물건인데 할인이 드물다고 함`);
+      { const h = hold(R, g, m, P), z = gauge(g, v); assert.doesNotMatch(z, /NaN|undefined|null|Infinity/, at); assert.ok(why(v).split('\n').every(l => l && l.length <= 24), `${at}: ${why(v)}`); assert.ok(h.ok <= h.n, at); if (h.n > 1 && buy) assert.ok(h.ok * 2 <= h.n, `${at}: 버티면 더 싸진 때가 많은데 사라고 함`); if (h.n > 1 && /full|last/.test(v.why)) assert.ok(h.ok * 2 >= h.n, `${at}: 버텨도 안 내렸는데 기다리라고 함`); if (h.at?.win) assert.ok(x.p[h.at.win] <= P * .92, at); }
+      if (v.why === 'full') { assert.ok(P > x.u * .92 || P * .88 >= x.t, `${at}: 할인 값과 다름없는데 기다리라고 함`); assert.ok(x.e >= 3 && x.g <= 15, at); assert.ok(!/^(우유|빵|두부|계란)$/.test(g.c), at); }
       if (v.kind === 'stock') { assert.ok(P <= x.u * .92 && x.e >= 2, at); assert.ok(v.n >= 1 && v.n <= 3, at); assert.ok(Object.values(g.m).every(y => P <= y.u * .92), `${at}: 다른 마트에서 늘 이 값인데 쟁이라고 함`); }
-      assert.doesNotMatch(word(v) + brief(v) + reason(R, g, m, v), /NaN|undefined|null|Infinity/, at);
+      assert.doesNotMatch(word(v) + why(v) + reason(R, g, m, v), /NaN|undefined|null|Infinity/, at);
     }
   }
 });
