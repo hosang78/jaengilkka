@@ -18,7 +18,8 @@ const heapUp = () => $('#heap') && import('./heap.js').then(m => m.heap($('#heap
 } }));
 // ===== 덥수: "또 물어와!"를 누르면 달려가서 지금 싼 물건을 하나씩 물어 온다. 물어 온 것을 누르면 그 물건 화면으로 간다 =====
 function yard() {
-  const run = $('#run'), a = [...$$('#sale .ai')].filter(x => x.querySelector('strong small')); if (!run || !a.length) return;
+  const run = $('#run'), b = [...$$('#sale .ai')].filter(x => x.querySelector('strong small')), img = x => x.querySelector('img').outerHTML, fresh = b.filter((x, i) => b.findIndex(y => img(y) === img(x)) === i), a = [...fresh, ...b.filter(x => !fresh.includes(x))]; // 같은 그림이 잇따라 나오지 않게
+  if (!run || !a.length) return;
   let k = 0, busy = false;
   const it = i => { const m = a[i].querySelector('img'); return thing(m.getAttribute('src'), m.style.filter.match(/[\d.]+/)?.[0]); };
   const tell = () => { const n = a[k].querySelector('.nme'), s = a[k].querySelector('strong'); $('#got').href = n.getAttribute('href'); $('#what').innerHTML = `<b>${n.querySelector('b').innerHTML}${icon('go')}</b><small>${a[k].querySelector('small').textContent}</small><strong>${s.firstChild.textContent}<em>${s.querySelector('small').textContent}</em></strong>`; again($('#what'), 'pop'); };
@@ -42,7 +43,7 @@ const sureOf = v => !/^(none|odd)$/.test(v.kind);
 function show() {
   const P = one(), v = verdict(g, mart, P, k1), w = word(v), a = $('#ans');
   a.dataset.k = root.dataset.v = skin(v); $('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(a).backgroundColor);
-  $('#say').textContent = w; $('#say').classList.toggle('long', w.length > 6); $('#aiN').textContent = lead(g, v); $('#aiN').hidden = !g.ai; $('#sub').innerHTML = lines(why(v)); $('#gauge').innerHTML = gauge(g, v); pet?.do(act(v), toy(g)); plan(v);
+  $('#say').textContent = w; $('#say').classList.toggle('long', w.length > 6); $('#aiN').textContent = lead(g, v); $('#aiN').hidden = !g.ai; $('#sub').innerHTML = lines(why(v)); $('#gauge').innerHTML = gauge(g, v); pet?.do(act(v), { ...toy(g), n: v.kind === 'stock' ? v.n : v.kind === 'need' && v.pack || 1 }); plan(v);
   $('#lab').innerHTML = `<b>${mart}</b>${own ? '내가 본 값' : `${md(g.m[mart].d)} 값`}`;
   $('#val').innerHTML = `<b>${won(P)}</b>${k1 > 1 ? dealText({ p: tag, k: k1 }) : '눌러서 고치기'}`;
   again($('#say'), 'pop');
@@ -187,14 +188,14 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (!D) return;
   if (t.id === 'seek') seek(t.value.trim());
-  if (t.id === 'fprice') comma(t);
+  if (t.id === 'fprice') { comma(t); $('#oops').hidden = true; }
   if (t.className === 'scrub') { const i = +t.value, v = +t.dataset.v.split(',')[i], c = t.closest('.plot').querySelector('.cur'), x = (i + .5) / (+t.max + 1) * 100, s = v ? won(v) : '조사 없음'; c.hidden = false; c.style.setProperty('--cx', x + '%'); c.style.setProperty('--cy', t.dataset.y.split(',')[i] + '%'); c.classList.toggle('rt', x > 66); c.classList.toggle('lf', x < 34); c.firstChild.innerHTML = `<b>${s}</b> ${day(D.days[i]).slice(2)}`; t.setAttribute('aria-valuetext', `${day(D.days[i])} ${s}`); }
 });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = $('#fprice');
   if (!f || !D) { document.activeElement?.blur(); return; }
   const p = digits(f.value), x = { m: fm, p, k: fk, t: stamp(today()) };
-  if (!sureOf(verdict(g, fm, each(x), fk))) { toast(p ? '맞는 값인가요? 숫자를 확인해 주세요' : '본 값을 넣어 주세요'); f.focus(); return; }
+  if (!sureOf(verdict(g, fm, each(x), fk))) { const o = $('#oops'); o.hidden = false; o.textContent = p ? `맞는 값인가요? 평소 ${fk > 1 ? '하나에 ' : ''}${won(g.m[fm].u)}이에요` : '본 값을 넣어 주세요'; again(o, 'pop'); f.focus(); return; }
   f.blur(); mem.set('mart', fm);
   if (friend) { me = x; duo(duoDone(D, g, friend, me), 'done'); } else { $('#pick').close(); item(g.id, fm, x); keepText(); }
 });

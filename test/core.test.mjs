@@ -221,6 +221,8 @@ test('덥수의 몸짓은 큰 답과 짝이 맞고, dog.js에 모두 있다', { 
     assert.equal(a, want[w] || (/^급하면/.test(w) ? 'wait' : /만 사세요$/.test(w) ? 'hold' : 'pull'), `${g.n} ${m} ${w}`);
   }
   for (const a of ['stack', 'dance', 'hold', 'wait', 'bark', 'pull', 'tilt']) assert.ok(seen.has(a), `${a}가 한 번도 안 나옴`);
+  // 여러 개 사 두라고 할 때는 둘이나 셋. 덥수가 그 수만큼 놓는다
+  const many = new Set(R.goods.flatMap(g => Object.keys(g.m).flatMap(m => [.4, .5, .6, .7, .8].map(k => verdict(g, m, Math.round(g.m[m].u * k)))).filter(v => v.kind === 'stock').map(v => v.n))); assert.deepEqual([...many].sort(), [2, 3]);
 });
 test('덥수의 더미: 쏟아지는 수, 남는 수, 막대가 모두 계산과 같다', { skip: !existsSync('site/index.html') }, () => {
   const R = load(), T = tally(R), h = readFileSync('site/index.html', 'utf8'), { k, g, d } = JSON.parse(h.match(/id="lit">(.*?)<\/script>/s)[1]);

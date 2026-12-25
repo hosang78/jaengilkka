@@ -97,7 +97,7 @@ writeFileSync('site/index.html', shell({ up: '', path: '', og: 'og/home.jpg', v:
 <div class="st" id="st"><i id="dog2" aria-hidden="true"></i></div>
 <div class="ctl"><div id="then"><p class="tq"><b>그때는 몇 개였을까?</b><button type="button" class="lnk" id="redo">다시 털어!</button></p><div class="bars" style="--m:${MOST};--c:${LIT.length}">${bars}<input type="range" id="wr" min="0" max="${end}" value="${end}" aria-label="조사한 날"></div></div><button type="button" class="go" id="shake" hidden>탈탈 털어!<small id="tip" hidden>휴대폰을 흔들어도 돼요</small></button></div>
 <p class="fp"><b>덥수가 몸을 털면 평소보다 싼 것만 남아요</b><span>2주마다 새로 바뀌어요.</span> <span>AI 답 ${md(D.week)} 주, 마트 값 ${md(D.days.at(-1))}</span></p></section>
-<section class="sec rest"><h2>지금 살 때예요</h2><div id="sale">${lists(sale, 8)}</div>${later.length ? `<h2>기다리면 싸지는 것</h2>${lists(later, 4)}` : ''}
+<section class="sec rest">${sale.length ? `<h2>지금 살 때예요</h2><div id="sale">${lists(sale, 8)}</div>` : ''}${later.length ? `<h2>기다리면 싸지는 것</h2>${lists(later, 4)}` : ''}
 <ul class="rows pl">${link1('find.html', 'shelf', '종류로 찾기')}${link1('quiz.html', 'calendar', '오늘의 퀴즈', '그날 그 가격, 사 뒀어야 했을까?')}<li><button type="button" data-week>${pic({ p: 'tag' })}<span><b>친구에게 싼 것 보내기</b></span>${icon('send')}</button></li></ul>
 <h2>덥수는 비싼 값을 쫓는 삽살개예요</h2><p class="who2">삽살개라는 이름에는 나쁜 기운을 쫓는 개라는 뜻이 있어요. 덥수는 AI가 추천한 물건 가운데 평소보다 싼 것만 물어 와요. 아직 살 때가 아니면 물건을 머리에 얹고 기다려요.</p></section>`, 'index').replace('<script type="module"', `<script type="application/json" id="lit">${PILE}</script>\n<script type="module"`));
 // 신호가 없을 때 아무 물건이나 열 수 있는 빈 틀. 주소의 g번호로 물건을 정한다

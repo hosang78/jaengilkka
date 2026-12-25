@@ -62,7 +62,7 @@ footer{text-align:center;font-size:12.5px;color:var(--soft);padding:26px 0 14px}
 [data-page=price] footer{padding:0;overflow:hidden;font-size:12px;color:inherit;height:40px}[data-page=price] footer p:last-child{display:none}[data-page=price] footer p{line-height:40px;opacity:.8}
 
 /* 값 넣기, 친구와 견주기 */
-.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.ms{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.ms button{height:46px;border-radius:12px;background:var(--fill);text-align:center;font-size:14.5px}.ms [aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}#oops{font-size:16px;font-weight:700;color:var(--red);text-align:center}.ms{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.ms button{height:46px;border-radius:12px;background:var(--fill);text-align:center;font-size:14.5px}.ms [aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
 .deal{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.deal button{height:40px;border-radius:12px;text-align:center;font-size:14.5px;color:var(--soft)}.deal [aria-pressed=true]{background:var(--fill);color:var(--ink);font-weight:800}
 .inp{display:flex;align-items:center;justify-content:flex-end;gap:5px;height:64px;padding:0 16px;border-bottom:3px solid var(--ink);cursor:text}.inp input{flex:1;width:0;min-width:0;border:0;background:none;outline:0;text-align:right;font-size:38px;font-weight:800;letter-spacing:-.05em;height:100%}.inp input::placeholder{color:#C3CADA}.inp em{font-style:normal;font-size:20px;font-weight:700}
 [data-duo] :is(.ans,#keep){display:none}

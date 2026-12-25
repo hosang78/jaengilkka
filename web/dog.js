@@ -392,13 +392,13 @@ CC.fur = (() => {
     const u = (q - .76) / .24; return [0, 1 - .13 * sin(u * PI)];
   };
 
-  // 물건을 입, 머리 위, 발 옆에 놓는다. u: { src, hue, top, low } top과 low는 그림 위아래 여백(%)
+  // 물건을 입, 머리 위, 발 옆에 놓는다. u: { src, hue, top, low, n } top과 low는 그림 위아래 여백(%), n은 살 개수
   const hold = (a, u) => {
     if (!u) return [];
     const at = (x, y, w, r = 0) => ({ img: u.src, hue: u.hue, r, box: [x - w / 2, y, w, w] }), on = (x, y, w) => at(x, y - w * (1 - (u.low || 0) / 100), w), under = (x, y, w, r) => at(x, y - w * (u.top || 0) / 100, w, r);
     if (a === 'dance' || a === 'wait') return [['top', on(200, 74, 164)]];
-    if (a === 'stack') return [['top', on(200, 74, 142)], ['left', on(34, 414, 136)], ['right', on(366, 414, 136)]];
-    if (/fetch|hold|pull|run/.test(a)) return [['bite', under(200, 214, 172, -11)]];
+    if (a === 'stack') return [['top', on(200, 74, 142)], ['left', on(34, 414, 136)], ['right', on(366, 414, 136)]].slice(u.n === 2 ? 1 : 0);
+    if (/fetch|hold|pull|run/.test(a)) return [['bite', under(200, 214, 172, -11)], ['right', on(366, 414, 136)], ['left', on(34, 414, 136)]].slice(0, u.n || 1);
     if (a === 'tilt' || a === 'bark') return [['right', on(366, 414, 158)]];
     return [];
   };
