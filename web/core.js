@@ -154,6 +154,15 @@ export const saleRows = (D, to, goods) => uniq(tally(D, goods).now).map(x => row
 export const waitRows = (D, to, goods) => uniq(tally(D, goods).wait.filter(x => x.v.why === 'full')).map(x => row(x, to, won(x.v.P), `할인하면 ${won(x.v.j.t)}`));
 /** 물건 줄. 이름은 물건 화면으로, "AI n곳 추천"은 그 이름이 나온 GenRank 질문으로 간다 */
 export const rowAi = (x, to, big, small) => `<li class="ai">${pic(x.g)}<span><a class="nme" href="${to(x.g, x.m)}"><b>${esc(x.g.n)}</b></a><small>${esc(x.g.z)}, ${x.m}</small>${x.g.ai ? `<a class="gr" href="${Q(x.g.ai.q[0][0])}" title="GenRank 질문: ${esc(x.g.ai.q[0][1])}">AI ${x.g.ai.m.length}곳 추천</a>` : ''}</span><strong>${big}${small ? `<small>${small}</small>` : ''}</strong></li>`;
+/** 지난 조사일마다 그날 앱을 열었다면 불이 켜졌을 물건. 모두 다섯에 넷은 판정할 수 있던 날부터 */
+export function lights(D, past) {
+  const a = D.goods.filter(g => g.ai), out = [];
+  for (const { days, m } of past) { useDays({ days }); const t = tally({ days }, a.filter(g => m[g.id]).map(g => ({ ...g, m: m[g.id] }))); if (t.all >= a.length * .8) out.push([days.at(-1), t.now.map(x => x.g.id)]); }
+  useDays(D);
+  return [...out.slice(-15), [D.days.at(-1), tally(D).now.map(x => x.g.id)]];
+}
+/** 답마다 덥수가 하는 일. 여러 개 사 둘 때는 셋을 쌓고, 하나면 하나만 물고, 기다릴 때는 머리에 얹고 꼼짝 않는다 */
+export const act = v => ({ stock: 'stack', good: mild(v) ? 'hold' : 'dance', need: v.why === 'held' ? 'wait' : 'hold', wait: v.why === 'over' ? 'bark' : 'wait', go: 'pull' }[v.kind] || 'tilt');
 /** 첫 화면. 싼 것은 센 개수와 줄 수가 같게 모두 보여 준다 */
 export const homeSale = (D, to) => tally(D).now.map(x => rowAi(x, to, won(x.v.P), `${won(x.v.j.u - x.v.P)} 싸요`));
 export const homeWait = (D, to) => uniq(tally(D).wait.filter(x => x.v.why === 'full')).map(x => rowAi(x, to, won(x.v.P), `할인하면 ${won(x.v.j.t)}`));
@@ -408,5 +417,5 @@ export function kinds(D) {
 /** 찾은 물건. AI 답에 나온 것이 먼저, 값은 가장 싼 마트 */
 export function found(D, f, to) {
   const a = D.goods.filter(f).sort((x, y) => (y.ai?.m.length || 0) - (x.ai?.m.length || 0) || (y.ai?.a || 0) - (x.ai?.a || 0));
-  return a.length ? `<ul class="rows">${a.slice(0, 80).map(g => { const m = Object.keys(g.m).sort((x, y) => g.m[x].l - g.m[y].l)[0]; return `<li><a href="${to(g, m)}">${pic(g)}<span><b>${esc(g.n)}</b><small>${esc(g.z)}${g.ai ? `, AI ${g.ai.m.length}곳 추천` : ''}</small></span><strong>${won(g.m[m].l)}</strong></a></li>`; }).join('')}</ul>` : '<p class="empty">조사하는 물건 가운데에는 없어요</p>';
+  return a.length ? `<ul class="rows">${a.slice(0, 80).map(g => { const m = Object.keys(g.m).sort((x, y) => g.m[x].l - g.m[y].l)[0]; return `<li><a href="${to(g, m)}">${pic(g)}<span><b>${esc(g.n)}</b><small>${esc(g.z)}${g.ai ? `, AI ${g.ai.m.length}곳 추천` : ''}</small></span><strong>${won(g.m[m].l)}</strong></a></li>`; }).join('')}</ul>` : '<p class="empty" data-lost>아직 값을 모으지 않는 물건이에요<br>우유, 라면처럼 짧게 적어 보세요</p>';
 }

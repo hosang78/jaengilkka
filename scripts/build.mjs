@@ -2,19 +2,19 @@
 //   첫 화면, 오늘의 문제, 찾아보기, 장보기 목록, 상품별 g/<번호>.html, 질문별 q/<슬러그>.html, 404, sitemap.xml, robots.txt
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from 'node:fs';
-import { useDays, holdAll, word, lead, why, gauge, skin, md, tally, homeSale, homeWait, rowAi, aiHtml, lists, answers, moved, row, audit, auditList, questionList, kinds, reason, verdict, Q, C, esc, day, martName, won, mi } from '../web/core.js';
-import { pic, icon, help, setBase, KIND, PROPS, COLA, art, tint } from '../web/art.js';
+import { act, useDays, holdAll, word, lead, why, gauge, skin, md, tally, homeSale, homeWait, lights, rowAi, aiHtml, lists, answers, moved, row, audit, auditList, questionList, kinds, reason, verdict, Q, C, esc, day, martName, won, mi } from '../web/core.js';
+import { pic, icon, help, setBase, KIND, PROPS, MORE, art, tint } from '../web/art.js';
 const NAME = '살 때';
 const SITE = process.env.SITE || 'https://hosang78.github.io/jaengilkka/';
 const D = useDays(JSON.parse(readFileSync('site/data.json', 'utf8')));
 for (const d of ['site', 'site/g', 'site/q', 'site/img', 'site/img/goods']) mkdirSync(d, { recursive: true });
 // 내용이 바뀌면 주소도 바뀌게 해서, 브라우저에 남은 옛 파일과 새 페이지가 섞이지 않게 한다
-const FILES = ['core.js', 'art.js', 'app.js', 'style.css', 'body-r.woff2', 'body-b.woff2', 'body-eb.woff2'];
+const FILES = ['dog.js', 'heap.js', 'core.js', 'art.js', 'app.js', 'style.css', 'body-r.woff2', 'body-b.woff2', 'body-eb.woff2'];
 const ver = createHash('sha1'); for (const f of [...FILES.map(f => `web/${f}`), 'site/data.json']) ver.update(readFileSync(f));
-const V = ver.digest('hex').slice(0, 8), stamp = t => t.replace(/\b(core\.js|art\.js|app\.js|style\.css|data\.json|[a-z-]+\.woff2)(?=["'`)])/g, `$1?v=${V}`);
+const V = ver.digest('hex').slice(0, 8), stamp = t => t.replace(/\b(dog\.js|heap\.js|core\.js|art\.js|app\.js|style\.css|data\.json|[a-z-]+\.woff2)(?=["'`)])/g, `$1?v=${V}`);
 for (const f of FILES) if (f.endsWith('woff2')) copyFileSync(`web/${f}`, `site/${f}`); else writeFileSync(`site/${f}`, stamp(readFileSync(`web/${f}`, 'utf8')));
-for (const k of ['icon', ...KIND.map(k => `goods/${k[0]}`), ...COLA.map(k => `goods/${k}`), ...PROPS.map(k => `goods/${k}`)]) copyFileSync(`web/img/${k}.webp`, `site/img/${k}.webp`);
-copyFileSync('web/img/icon.png', 'site/icon.png');
+for (const k of ['icon', ...KIND.map(k => `goods/${k[0]}`), ...MORE.map(k => `goods/${k}`), ...PROPS.map(k => `goods/${k}`)]) copyFileSync(`web/img/${k}.webp`, `site/img/${k}.webp`);
+copyFileSync('web/img/icon.png', 'site/icon.png'); copyFileSync('web/img/dog/tilt.webp', 'site/img/lost.webp');
 // 마트마다 공개가 늦을 수 있다. 다른 마트보다 뒤처진 곳은 언제 값인지 밝힌다
 const lag = Object.entries(Object.groupBy(D.marts.map(([k, n]) => [n, D.goods.reduce((a, g) => g.m[k]?.d > a ? g.m[k].d : a, '')]).filter(x => x[1] && x[1] < D.days.at(-1)), x => x[1]))
   .map(([d, a]) => `${a.map(x => x[0]).join(', ')}: ${day(d)} 조사까지 나왔어요.`).join(' ');
@@ -41,7 +41,7 @@ const LD = JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@typ
 const from = '<a class="from" href="https://www.genrank.com/ko-kr">출처 GenRank.com</a>';
 const top = (up, k, t) => `<header>${t ? `<a class="back" href="${up}index.html" aria-label="처음으로">${icon('back')}</a><h1>${t}</h1>` : `<a class="logo" href="${up}index.html">${NAME}</a>${from}`}${help(k, '이 화면')}</header>`;
 const nav = (up, on) => `<nav class="nav" aria-label="메뉴"><div>${[['index', '처음'], ['find', '찾기'], ['list', '내 목록'], ['quiz', '퀴즈']].map(([k, t]) => `<a href="${up}${k}.html"${k === on ? ' aria-current="page"' : ''}><span>${icon(k)}${k === 'list' ? '<b class="noteN"></b>' : ''}</span>${t}</a>`).join('')}</div></nav>`;
-const say = `<div class="msg"><p id="wait" role="status" hidden>가격 기록을 불러오는 중</p><p id="fail" role="alert" hidden>가격 기록을 못 불러왔어요. <button type="button" id="again">다시 불러오기</button></p><p id="old" role="status" hidden></p></div>`;
+const say = `<div class="msg"><p id="wait" role="status" hidden>가격 기록을 불러오는 중</p><p id="fail" role="alert" data-lost hidden>가격 기록을 못 불러왔어요. <button type="button" id="again">다시 불러오기</button></p><p id="old" role="status" hidden></p></div>`;
 const seek = `<label class="seek">${icon('find')}<span class="sr">물건 이름</span><input id="seek" type="search" placeholder="물건 이름을 적어 보세요" autocomplete="off"></label>`;
 // 물음표를 눌러야 나오는 설명. 첫 HTML에 들어 있어 검색에서도 읽힌다
 const HELP = {
@@ -67,15 +67,15 @@ function tool(g, mart, o) {
   return shell({ ...o, g, goods: true, v: skin(v) }, `data-page="price" data-g="${g.id}" data-m="${mart}"`, `
 <header class="it"><a class="back" href="${o.up}index.html" aria-label="처음으로">${icon('back')}</a><h1 id="name">${esc(g.n)} <small>${esc(g.z)}</small></h1><button type="button" id="keep" aria-pressed="false">목록에 담기</button></header>${say}
 <div id="duo"></div>
-<section class="ans" id="ans" data-k="${skin(v)}">${pic(g).replace(' loading="lazy"', '')}<button type="button" id="aiN"${g.ai ? '' : ' hidden'}>${lead(g, v)}</button><p id="say" aria-live="polite"${word(v).length > 6 ? ' class="long"' : ''}>${word(v)}</p><p id="sub">${esc(why(v)).replace('\n', '<br>')}</p><div id="gauge">${gauge(g, v)}</div>
+<section class="ans" id="ans" data-k="${skin(v)}"><div class="stg"><i id="dog" data-act="${act(v)}" aria-hidden="true"></i></div><button type="button" id="aiN"${g.ai ? '' : ' hidden'}>${lead(g, v)}</button><p id="say" aria-live="polite"${word(v).length > 6 ? ' class="long"' : ''}>${word(v)}</p><p id="sub">${esc(why(v)).replace('\n', '<br>')}</p><div id="gauge">${gauge(g, v)}</div>
 <div class="bt"><button type="button" id="price"><span id="lab"><b>${mart}</b>${md(j.d)} 값</span><span id="val"><b>${won(P)}</b>눌러서 고치기</span></button>
-<p class="lks"><button type="button" class="lnk" id="other">다른 마트 값</button><button type="button" class="lnk" id="ask">친구에게 묻기</button></p></div></section>`, '');
+<p class="lks"><button type="button" class="lnk" id="other">다른 마트 값</button><button type="button" class="lnk" id="ask">친구에게 묻기</button><a class="lnk" id="cal" target="_blank" rel="noopener" hidden>달력에 적기</a></p></div></section>`, '');
 }
 const byId = q => q.i.map(([id]) => D.goods.find(g => g.id === id)).filter(g => g?.ai);
 function question(q) {
   const up = '../'; setBase(up);
   const gs = byId(q), t = tally(D, gs), names = [...new Set(gs.map(g => g.ai.line))];
-  return shell({ up, title: `${q.t.replace(/[?]$/, '')}: AI가 답한 물건, 지금 살 때일까`, desc: `AI ${q.n}곳이 답한 ${names.slice(0, 4).join(', ')}. 마트 가격 기록으로 평소보다 싼 것 ${t.now.length}개, 기다리면 싸질 것 ${t.wait.length}개를 골랐습니다.`, path: `q/${q.s}.html`, og: `og/q-${q.s}.png`, v: 'need' }, `data-page="question"`, `
+  return shell({ up, title: `${q.t.replace(/[?]$/, '')}: AI가 답한 물건, 지금 살 때일까`, desc: `AI ${q.n}곳이 답한 ${names.slice(0, 4).join(', ')}. 마트 가격 기록으로 평소보다 싼 것 ${t.now.length}개, 기다리면 싸질 것 ${t.wait.length}개를 골랐습니다.`, path: `q/${q.s}.html`, og: `og/q-${q.s}.jpg`, v: 'need' }, `data-page="question"`, `
 ${top(up, 'home', 'AI에게 물었더니')}${say}<section class="sec"><p class="qt">“${esc(q.t)}”</p>${answers(D, gs, (g, m) => `../g/${g.id}.html#m${mi(D, m)}`)}
 <ul class="rows pl"><li><a href="${Q(q.s)}"><span><b>GenRank에서 답 보기</b></span>${icon('go')}</a></li><li><a href="${C(q.c)}"><span><b>같은 분류 순위</b></span>${icon('go')}</a></li></ul></section>`, 'find');
 }
@@ -83,28 +83,40 @@ const ogs = [], urls = ['', 'quiz.html', 'find.html'];
 const T = tally(D), H = holdAll(D);
 const toG = (g, m) => `g/${g.id}.html#m${mi(D, m)}`, first = T.now[0] || T.wait[0] || T.same[0];
 setBase('');
+// 덥수의 더미: AI가 추천한 물건과, 조사일마다 살 때였던 것
+const LIT = lights(D, JSON.parse(readFileSync('.cache/past.json', 'utf8'))), ROW = D.goods.filter(g => g.ai), face = g => `${art(g)}:${tint(g)}`, CELL = [...new Set(ROW.map(face))];
+writeFileSync('.cache/heap.json', JSON.stringify(CELL));
+const PILE = JSON.stringify({ k: CELL.map(c => c.split(':').map((x, i) => i ? +x : x)), g: ROW.map(g => [g.id, CELL.indexOf(face(g))]), d: LIT.map(([d, i]) => [md(d), i.map(k => ROW.findIndex(g => g.id === k))]) });
+const MOST = Math.max(...LIT.map(x => x[1].length)), top1 = LIT.findIndex(x => x[1].length === MOST), mon = i => +LIT[i][0].slice(5, 7), end = LIT.length - 1;
+const bars = LIT.map(([, a], i) => `<i style="--v:${a.length}"${i === end ? ' class="on"' : i === top1 ? ' class="top"' : ''}><b>${a.length}</b>${i === end ? '<u>지금</u>' : (!i || mon(i) !== mon(i - 1)) && mon(i) === mon(i + 1) && mon(i) !== mon(end) ? `<u>${mon(i)}월</u>` : ''}</i>`).join('');
+const got = x => `<a id="got" href="${toG(x.g, x.m)}"><span id="run"><i id="dog" data-act="fetch" aria-hidden="true"></i></span><span id="what"><b>${esc(x.g.n)}${icon('go')}</b><small>${esc(x.g.z)}, ${esc(x.m)}</small><strong>${won(x.v.P)}<em>${won(x.v.j.u - x.v.P)} 싸요</em></strong></span></a>`;
 const sale = homeSale(D, toG), later = homeWait(D, toG), link1 = (h, p, t, b) => `<li><a href="${h}">${pic({ p })}<span><b>${t}</b>${b ? `<small>${b}</small>` : ''}</span>${icon('go')}</a></li>`;
-writeFileSync('site/index.html', shell({ up: '', path: '', og: 'og/home.png', v: 'stock', title: `${NAME}: 마트에서 본 그 값, 지금 사도 될까`, desc: `매장에서 본 값을 넣으면 살지 기다릴지 14개월 마트 가격 기록으로 바로 답합니다. AI 추천에 나온 물건 ${T.all}개 중 ${md(D.days.at(-1))} 조사에서 평소보다 싼 것 ${T.now.length}개를 골라 보여 줍니다.` }, 'data-page="home"', `
-<div class="hero">${top('', 'home')}<p class="when">1+1 앞에서 망설일 때</p><h1>마트에서 본 그 값,<br>지금 사도 될까?</h1>${seek}</div>${say}<section class="sec" id="found"></section>
-<section class="sec rest"><div class="fact"><h2>AI가 추천한 ${T.all}개 중<br>${T.now.length ? `지금 싼 건 <mark>${T.now.length}개</mark>${T.now.length <= T.all / 10 ? '뿐' : ''}` : '지금 싼 건 없어요'}</h2><p><b>2주마다 새로 바뀌어요</b><br>AI 답 ${md(D.week)} 주, 마트 값 ${md(D.days.at(-1))}</p></div>${lists(sale, 8)}${later.length ? `<h2>기다리면 싸지는 것</h2>${lists(later, 4)}` : ''}
-<ul class="rows pl">${link1('find.html', 'shelf', '종류로 찾기')}${link1('quiz.html', 'calendar', '오늘의 퀴즈', '그날 그 가격, 사 뒀어야 했을까?')}<li><button type="button" data-week>${pic({ p: 'tag' })}<span><b>친구에게 싼 것 보내기</b></span>${icon('send')}</button></li></ul></section>`, 'index'));
+writeFileSync('site/index.html', shell({ up: '', path: '', og: 'og/home.jpg', v: 'stock', title: `${NAME}: 마트에서 본 그 값, 지금 사도 될까`, desc: `매장에서 본 값을 넣으면 살지 기다릴지 14개월 마트 가격 기록으로 바로 답합니다. AI 추천에 나온 물건 ${T.all}개 중 ${md(D.days.at(-1))} 조사에서 평소보다 싼 것 ${T.now.length}개를 골라 보여 줍니다.` }, 'data-page="home"', `
+<div class="hero">${top('', 'home')}<p class="when">1+1 앞에서 망설일 때</p><h1>마트에서 본 그 값,<br>지금 사도 될까?</h1>${seek}${T.now.length ? `<div class="rest" id="stage">${got(T.now[0])}<button type="button" class="go" id="more"${T.now.length > 1 ? '' : ' hidden'}>또 물어와!</button></div>` : ''}</div>${say}<section class="sec" id="found"></section>
+<section class="heap rest" id="heap" data-sheet="img/heap.webp?v=${V}"><h2>AI가 추천한 ${T.all}개 중<br>${T.now.length ? `<span id="fw">지금 싼 건</span> <mark id="fn">${T.now.length}개</mark><span id="fe">${T.now.length <= T.all / 10 ? '뿐' : ''}</span>` : '<span id="fw">지금 싼 건</span> <mark id="fn">없어요</mark><span id="fe"></span>'}</h2>
+<div class="st" id="st"><i id="dog2" aria-hidden="true"></i></div>
+<div class="ctl"><div id="then"><p class="tq"><b>그때는 몇 개였을까?</b><button type="button" class="lnk" id="redo">다시 털어!</button></p><div class="bars" style="--m:${MOST};--c:${LIT.length}">${bars}<input type="range" id="wr" min="0" max="${end}" value="${end}" aria-label="조사한 날"></div></div><button type="button" class="go" id="shake" hidden>탈탈 털어!<small id="tip" hidden>휴대폰을 흔들어도 돼요</small></button></div>
+<p class="fp"><b>덥수가 몸을 털면 평소보다 싼 것만 남아요</b><span>2주마다 새로 바뀌어요.</span> <span>AI 답 ${md(D.week)} 주, 마트 값 ${md(D.days.at(-1))}</span></p></section>
+<section class="sec rest"><h2>지금 살 때예요</h2><div id="sale">${lists(sale, 8)}</div>${later.length ? `<h2>기다리면 싸지는 것</h2>${lists(later, 4)}` : ''}
+<ul class="rows pl">${link1('find.html', 'shelf', '종류로 찾기')}${link1('quiz.html', 'calendar', '오늘의 퀴즈', '그날 그 가격, 사 뒀어야 했을까?')}<li><button type="button" data-week>${pic({ p: 'tag' })}<span><b>친구에게 싼 것 보내기</b></span>${icon('send')}</button></li></ul>
+<h2>덥수는 비싼 값을 쫓는 삽살개예요</h2><p class="who2">삽살개라는 이름에는 나쁜 기운을 쫓는 개라는 뜻이 있어요. 덥수는 AI가 추천한 물건 가운데 평소보다 싼 것만 물어 와요. 아직 살 때가 아니면 물건을 머리에 얹고 기다려요.</p></section>`, 'index').replace('<script type="module"', `<script type="application/json" id="lit">${PILE}</script>\n<script type="module"`));
 // 신호가 없을 때 아무 물건이나 열 수 있는 빈 틀. 주소의 g번호로 물건을 정한다
-writeFileSync('site/item.html', tool(first.g, first.m, { up: '', path: `g/${first.g.id}.html`, og: 'og/home.png', title: NAME, desc: '물건마다 지금 사도 되는지 봅니다.' }).replace('<title>', '<meta name="robots" content="noindex"><title>'));
+writeFileSync('site/item.html', tool(first.g, first.m, { up: '', path: `g/${first.g.id}.html`, og: 'og/home.jpg', title: NAME, desc: '물건마다 지금 사도 되는지 봅니다.' }).replace('<title>', '<meta name="robots" content="noindex"><title>'));
 setBase('');
-writeFileSync('site/quiz.html', shell({ up: '', path: 'quiz.html', og: 'og/quiz.png', v: 'need', title: `오늘의 퀴즈: 그날 그 가격, 사 뒀어야 했을까. ${NAME}`, desc: '실제 마트 가격 기록으로 만든 다섯 문제가 날마다 바뀝니다. 살 때와 기다릴 때를 가려 보고 친구에게 같은 문제를 보내세요.' }, 'data-page="quiz"', `
+writeFileSync('site/quiz.html', shell({ up: '', path: 'quiz.html', og: 'og/quiz.jpg', v: 'need', title: `오늘의 퀴즈: 그날 그 가격, 사 뒀어야 했을까. ${NAME}`, desc: '실제 마트 가격 기록으로 만든 다섯 문제가 날마다 바뀝니다. 살 때와 기다릴 때를 가려 보고 친구에게 같은 문제를 보내세요.' }, 'data-page="quiz"', `
 ${top('', 'quiz', '오늘의 퀴즈')}${say}<div id="quiz"><section class="qz"><h1>그날 그 가격, 사 둘까?</h1><p class="sub">날마다 새 문제 다섯 개</p></section></div>`, 'quiz'));
-ogs.push({ f: 'quiz', k: 'need', a: '오늘의 퀴즈', b: '그날 그 가격, 사 둘까?', c: '날마다 새 문제 다섯 개', i: 'calendar' });
+ogs.push({ f: 'quiz', k: 'need', tilt: 1, a: '오늘의 퀴즈', b: '그날 그 가격, 사 둘까?', c: '날마다 새 문제 다섯 개' });
 const M = moved(D), mr = a => a.map(x => rowAi(x, toG, won(x.p))), mv = (M.up.length ? `<h2>이번 주 AI 추천에 새로 나온 것</h2>${lists(mr(M.up), 4)}` : '') + (M.gone.length ? `<h2>이번 주에는 빠진 것</h2>${lists(mr(M.gone), 4)}` : '');
-writeFileSync('site/find.html', shell({ up: '', path: 'find.html', og: 'og/find.png', v: 'need', title: `물건 찾기: AI에게 물으면 나오는 물건 ${T.all}개. ${NAME}`, desc: `물건 ${D.goods.length}개를 종류와 이름으로 찾습니다. AI에게 한 질문 ${D.qs.length}개마다 답에 나온 물건을 지금 사도 되는지 볼 수 있습니다.` }, 'data-page="find"', `
+writeFileSync('site/find.html', shell({ up: '', path: 'find.html', og: 'og/find.jpg', v: 'need', title: `물건 찾기: AI에게 물으면 나오는 물건 ${T.all}개. ${NAME}`, desc: `물건 ${D.goods.length}개를 종류와 이름으로 찾습니다. AI에게 한 질문 ${D.qs.length}개마다 답에 나온 물건을 지금 사도 되는지 볼 수 있습니다.` }, 'data-page="find"', `
 ${top('', 'find', '찾기')}${say}<div class="pad0">${seek}</div><section class="sec" id="found"></section><section class="sec rest">${kinds(D)}<h2>AI에게 이렇게 물었어요</h2>${questionList(D, '')}${mv}
 <ul class="rows pl">${link1('value.html', 'coins', 'AI가 말한 가성비, 정말일까?', `${A.n}번 비교해 ${A.ok}번 가장 쌌어요`)}</ul></section>`, 'find'));
 ogs.push({ f: 'find', k: 'need', i: 'packet', a: `AI 추천에 나온 ${T.all}개 중`, b: `지금 싼 것 ${T.now.length}개`, c: '마트 다섯 곳 가격 기록과 맞춰 봤어요' });
-writeFileSync('site/list.html', shell({ up: '', path: 'list.html', og: 'og/list.png', v: 'need', title: `장보기 목록: 얼마일 때 살지. ${NAME}`, desc: '물건마다 얼마일 때 사면 좋은지 적어 두고, 마트에서 가격표와 비교해 보는 목록입니다.' }, 'data-page="list"', `
+writeFileSync('site/list.html', shell({ up: '', path: 'list.html', og: 'og/list.jpg', v: 'need', title: `장보기 목록: 얼마일 때 살지. ${NAME}`, desc: '물건마다 얼마일 때 사면 좋은지 적어 두고, 마트에서 가격표와 비교해 보는 목록입니다.' }, 'data-page="list"', `
 ${top('', 'list', '<span id="head">내 목록</span>')}${say}<div id="list"></div><section class="sec" id="putBox"><button type="button" class="soft" id="put" hidden>휴대폰 홈 화면에 두기</button></section>`, 'list'));
-ogs.push({ f: 'home', k: 'stock', i: 'roll', a: '마트에서 본 그 값', b: '지금 사도 될까?', most: 1, c: '14개월 마트 가격으로 답해요' }, { f: 'list', k: 'need', i: 'note', a: '장보기 목록', b: '얼마일 때 살까?', c: '물건마다 사기 좋은 값' });
+ogs.push({ f: 'home', k: 'need', pile: 1, a: `AI가 추천한 ${T.all}개 중`, b: T.now.length ? `지금 싼 건 ${T.now.length}개${T.now.length <= T.all / 10 ? '뿐' : ''}` : '지금 싼 건 없어요' }, { f: 'list', k: 'need', i: 'note', a: '장보기 목록', b: '얼마일 때 살까?', c: '물건마다 사기 좋은 값' });
 for (const g of D.goods) {
   const mart = D.marts.map(m => m[0]).find(k => g.m[k]), j = g.m[mart], v = verdict(g, mart, j.l), name = `${g.n} ${g.z}`.trim(), ps = Object.values(g.m).map(x => x.l), lo = Math.min(...ps), hi = Math.max(...ps), all = `${ps.length > 1 ? `마트 ${ps.length}곳` : martName(D, mart)} ${lo === hi ? won(lo) : `${lo.toLocaleString('ko-KR')}~${won(hi)}`}`;
-  writeFileSync(`site/g/${g.id}.html`, tool(g, mart, { up: '../', path: `g/${g.id}.html`, og: `og/g-${g.id}.png`,
+  writeFileSync(`site/g/${g.id}.html`, tool(g, mart, { up: '../', path: `g/${g.id}.html`, og: `og/g-${g.id}.jpg`,
     title: `${name}, 지금 사도 될까? ${all}`, desc: `${word(v)}. ${reason(D, g, mart, v)}${g.ai ? ` AI ${g.ai.m.length}곳의 답에 나온 물건입니다.` : ''}`,
     // 친구에게 물으며 보낸 링크의 미리보기가 답을 먼저 말하지 않게 한다
     ot: `${name}, 지금 사도 될까?`, od: '매장에서 본 값을 넣으면 살지 기다릴지 바로 답해요.' }));
@@ -117,13 +129,13 @@ for (const q of D.qs) {
   urls.push(`q/${q.s}.html`);
 }
 setBase('');
-writeFileSync('site/value.html', shell({ up: '', path: 'value.html', og: 'og/value.png', v: 'need', title: `AI가 가성비라고 한 물건, ${A.n}번 비교해 ${A.ok}번 가장 쌌어요`, desc: `ChatGPT, Gemini, Claude 같은 AI가 가성비라고 한 물건 ${A.a.length}개를 같은 양의 값으로 비교했습니다. ${A.near}번은 비슷했고 ${A.more}번은 더 싼 제품이 있었습니다.` }, 'data-page="value"', `
+writeFileSync('site/value.html', shell({ up: '', path: 'value.html', og: 'og/value.jpg', v: 'need', title: `AI가 가성비라고 한 물건, ${A.n}번 비교해 ${A.ok}번 가장 쌌어요`, desc: `ChatGPT, Gemini, Claude 같은 AI가 가성비라고 한 물건 ${A.a.length}개를 같은 양의 값으로 비교했습니다. ${A.near}번은 비슷했고 ${A.more}번은 더 싼 제품이 있었습니다.` }, 'data-page="value"', `
 ${top('', 'value', 'AI가 말한 가성비, 정말일까?')}${say}<section class="sec"><h2>${A.n}번 비교해 ${A.ok}번 가장 쌌어요</h2>${auditList(D, toG)}</section>`, 'find'));
 ogs.push({ f: 'value', k: 'need', i: 'coins', a: 'AI가 말한 가성비, 정말일까', b: `${A.n}번 중 ${A.ok}번 가장 쌌어요`, c: '같은 양의 값으로 비교했어요' });
 urls.push('value.html');
 setBase(SITE);
-writeFileSync('site/404.html', `${head({ up: SITE, title: `없는 주소입니다. ${NAME}`, desc: '주소가 바뀌었거나 조사에서 빠진 상품입니다.', path: '404.html', og: 'og/home.png', v: 'need' })}
-<body><main>${top(SITE, 'src').replace(/<button.*?<\/button>/, '')}<section class="sec pad nf">${pic({ p: 'shelf' })}<h1>여기는 빈 진열대예요</h1><p>주소가 바뀌었거나 조사에서 빠진 물건이에요.</p><a class="go" href="${SITE}">물건 고르러 가기</a></section></main></body></html>`);
+writeFileSync('site/404.html', `${head({ up: SITE, title: `없는 주소입니다. ${NAME}`, desc: '주소가 바뀌었거나 조사에서 빠진 상품입니다.', path: '404.html', og: 'og/home.jpg', v: 'need' })}
+<body><main>${top(SITE, 'src').replace(/<button.*?<\/button>/, '')}<section class="sec pad nf"><img src="${SITE}img/lost.webp" width="250" height="280" alt=""><h1>덥수도 못 찾은 주소예요</h1><p>주소가 바뀌었거나 조사에서 빠진 물건이에요.</p><a class="go" href="${SITE}">물건 고르러 가기</a></section></main></body></html>`);
 writeFileSync('site/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
 // AI 검색이 읽기 쉬운 안내
 writeFileSync('site/llms.txt', `# ${NAME}
@@ -154,12 +166,12 @@ writeFileSync('site/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urls
 writeFileSync('site/app.webmanifest', JSON.stringify({ name: NAME, short_name: NAME, description: '마트에서 본 그 값, 지금 사도 될까', lang: 'ko', start_url: './index.html', scope: './', display: 'standalone', background_color: '#FFFFFF', theme_color: '#FFFFFF',
   icons: [192, 512].map(s => ({ src: `app${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose: 'any maskable' })) }));
 for (const s of [192, 512]) copyFileSync(`web/img/app${s}.png`, `site/app${s}.png`);
-writeFileSync('site/sw.js', readFileSync('web/sw.js', 'utf8').replace('__V__', V).replace('__IMG__', JSON.stringify(['icon', 'goods/coins', ...KIND.map(k => `goods/${k[0]}`), ...COLA.map(k => `goods/${k}`)].map(k => `img/${k}.webp`))));
+writeFileSync('site/sw.js', readFileSync('web/sw.js', 'utf8').replace('__V__', V).replace('__IMG__', JSON.stringify(['icon', 'goods/coins', ...KIND.map(k => `goods/${k[0]}`), ...MORE.map(k => `goods/${k}`)].map(k => `img/${k}.webp`))));
 // 카카오톡은 그림을 주소로 기억한다. 그림이 달라지면 파일 이름도 달라지게 해서 옛 그림이 나오지 않게 한다
 const look = readFileSync('scripts/og.py', 'utf8');
 for (const o of ogs) o.n = `${o.f}-${createHash('sha1').update(look + JSON.stringify(o)).digest('hex').slice(0, 6)}`;
-const png = Object.fromEntries(ogs.map(o => [o.f, o.n]));
-for (const f of ['404.html', 'item.html', 'list.html', ...urls.map(u => u || 'index.html')]) writeFileSync(`site/${f}`, readFileSync(`site/${f}`, 'utf8').replace(/(content="[^"]*og\/)([\w-]+)\.png"/, (_, a, k) => { if (!png[k]) throw new Error(`공유 그림 없음: ${k}`); return `${a}${png[k]}.png"`; }));
+const card = Object.fromEntries(ogs.map(o => [o.f, o.n]));
+for (const f of ['404.html', 'item.html', 'list.html', ...urls.map(u => u || 'index.html')]) writeFileSync(`site/${f}`, readFileSync(`site/${f}`, 'utf8').replace(/(content="[^"]*og\/)([\w-]+)\.jpg"/, (_, a, k) => { if (!card[k]) throw new Error(`공유 그림 없음: ${k}`); return `${a}${card[k]}.jpg"`; }));
 writeFileSync('site/og.json', JSON.stringify(ogs));
 console.log('버티기', H);
 console.log(`첫 화면 1, 상품 ${D.goods.length}, 질문 ${D.qs.length} 페이지`);

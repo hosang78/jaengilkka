@@ -213,8 +213,30 @@ def build():
     return {"weeks": weeks, "names": [n for _, n in AIS], "moved": moved, "tip": A.get("tip"), "days": days, "week": A["week"], "nq": A["nq"], "na": A["na"], "ais": A["ais"], "marts": MARTS, "bt": back_test(days, hist), "goods": out, "qs": [q for q in qs if len(q["i"]) >= 2]}
 
 
+def past(x):
+    """지난 조사일마다 그날까지의 기록만으로 만든 판정 재료. AI 답에 나온 상품만.
+
+    마트마다 조사가 나오는 날이 다르므로, 마지막 조사가 나온 마트로만 맞춰 센다. 그래야 지난 날과 지금을 견줄 수 있다.
+    """
+    days, hist = load_prices()
+    last = [c for c, _ in MARTS if any(g["m"].get(c, {}).get("d") == days[-1] for g in x["goods"])]
+    out = []
+    for n in range(MIN_DAYS, len(days)):
+        ds, m = days[:n], {}
+        for g in x["goods"]:
+            if g["ai"]:
+                t = {c: {**j, "p": [hist[g["id"], c].get(d, 0) for d in ds]} for c in last
+                     if (j := judge(ds, {d: p for d, p in hist.get((g["id"], c), {}).items() if d in ds}))}
+                if t:
+                    m[g["id"]] = t
+        out.append({"days": ds, "m": m})
+    return out
+
+
 if __name__ == "__main__":
     x = build()
+    (ROOT / ".cache").mkdir(exist_ok=True)
+    (ROOT / ".cache/past.json").write_text(json.dumps(past(x), ensure_ascii=False, separators=(",", ":")))
     (ROOT / "site").mkdir(exist_ok=True)
     (ROOT / "site/data.json").write_text(json.dumps(x, ensure_ascii=False, separators=(",", ":")))
     c = collections.Counter(j["k"] for g in x["goods"] for j in g["m"].values())

@@ -16,18 +16,30 @@ export const KIND = [
 ];
 export const kind = c => (KIND.find(k => k[2].test(c)) || ['cbox'])[0];
 export const picUrl = k => `${base}img/${k}.webp`;
+// 갈래 그림보다 더 꼭 맞는 그림이 있는 물건. [그림, 종류, 이름이나 용량(없으면 모두)]. 앞에 있는 것부터 견준다
+const OWN = [
+  ['cola', /^콜라/, /코카/], ['pepsi', /^콜라/], ['packet', /^라면/, /신라면|틈새|열라면/], ['packet2', /^라면/, /삼양|안성|너구리|매운/], ['packet3', /^라면/], ['cupbap', /컵밥/], ['curry', /덮밥|카레/], ['rice', /즉석밥/], ['soup', /국\.탕/], ['nugget', /너겟/], ['cutlet', /돈가스/], ['hotdog', /핫도그/],
+  ['water', /생수/, /2L/], ['spark', /탄산수/], ['ion', /이온/], ['cider', /사이다/], ['juice', /주스/], ['energy', /에너지음료/], ['vita', /비타민음료/], ['protein', /단백질/], ['cancoffee', /캔커피/], ['coffeebox', /커피믹스/], ['capsule', /캡슐/], ['soy', /두유/], ['yogurt', /발효유/, /떠먹|요거트|요플레/],
+  ['chip', /스낵/, /칩/], ['pie', /초코파이/], ['jelly', /젤리/], ['nutbar', /에너지바/], ['icetub', /아이스크림/, /투게더/], ['fish', /아이스크림/, /붕어/], ['cone', /아이스크림/, /콘/],
+  ['ssam', /쌈장/], ['doen', /된장/], ['kimchi', /포기김치/], ['soysauce', /간장/], ['season', /조미료/], ['butter', /버터/],
+  ['towel', /키친타월/], ['wipe', /물티슈|청소포/], ['diaper', /종이기저귀/], ['shampoo', /샴푸/], ['treat', /트리트/], ['mouth', /구강/], ['dye', /염색/], ['dish', /주방세제/], ['powder', /가루형/], ['bleach', /살균|청소용/],
+];
+export const MORE = [...new Set(OWN.map(x => x[0]))];
+export const art = g => g.p || (OWN.find(([, c, n]) => c.test(g.c) && (!n || n.test(`${g.n} ${g.z}`))) || [kind(g.c)])[0];
 // 포장 물건은 상품 번호에 따라 색을 돌려, 같은 종류라도 달라 보이게 한다. 먹거리 제 색은 그대로 둔다
-const TINT = { can: [0, 65, 215], bottle: [0, 290], tub: [0], tube: [0, 60, 195], pump: [0, 60, 195], jug: [0, 215, 140], tin: [0, 290, 160], pad: [0, 225], tissue: [0, 290, 140], carton: [0, 290] };
-export const tint = g => { if (g.c === '주스') return 180; if (g.c === '콜라') return 0; const t = !g.p && TINT[kind(g.c)] || [0]; return t[(+g.id >> 1) % t.length]; };
+const TINT = { can: [0, 65, 215], tube: [0, 60, 195], pump: [0, 60, 195], jug: [0, 215, 140], tin: [0, 290, 160], pad: [0, 225], tissue: [0, 290, 140], carton: [0, 290], shampoo: [0, 215, 280], treat: [0, 60, 300], diaper: [0, 290], dish: [0, 60] };
+export const tint = g => { const t = !g.p && TINT[art(g)] || [0]; return t[(+g.id >> 1) % t.length]; };
 /** 상품이 아닌 그림: trophy coins piggy calendar tag lens note shelf */
 export const PROPS = ['trophy', 'coins', 'piggy', 'calendar', 'tag', 'lens', 'note', 'shelf'];
-/** 콜라와 카레는 그림을 따로 쓴다 */
-export const COLA = ['cola', 'pepsi', 'curry'];
-export const art = g => g.p || (g.c === '콜라' ? COLA[/펩시/.test(g.n) ? 1 : 0] : /카레/.test(g.n) && kind(g.c) === 'bowl' ? COLA[2] : kind(g.c));
 const file = g => picUrl('goods/' + art(g));
 /** 물건 그림. 화면을 바꿀 때 dress()로 옷만 갈아입힌다 */
 export const pic = (g, cls = 'pic') => `<img class="${cls}" src="${file(g)}" width="300" height="300" alt="" loading="lazy" draggable="false"${tint(g) ? ` style="filter:hue-rotate(${tint(g)}deg)"` : ''}>`;
 export const dress = (i, g) => { i.src = file(g); i.style.filter = tint(g) ? `hue-rotate(${tint(g)}deg)` : ''; };
+
+/** 물건 그림의 위, 아래 여백(%). 덥수가 물고 얹는 자리를 맞춘다 */
+const SEAT = { bowl: 14, curry: 14, bread: 18, calendar: 14, cheese: 9, medi: 12, packet: 20, soap: 21, tin: 8, tissue: 15, tofu: 33, tray: 12, tub: 33, wrap: 26, roll: 6, butter: 16, packet2: 14, packet3: 14, rice: 12, cutlet: 29, pie: 7, fish: 24, capsule: 21, kimchi: 20, wipe: 41 };
+export const thing = (src, hue) => ({ src, hue: +hue || 0, top: SEAT[src.match(/(\w+)\.webp/)?.[1]] ?? 4, low: 1 });
+export const toy = g => thing(file(g), tint(g));
 
 const I = { index: '<path d="M4 11l8-7 8 7v9H4z"/>', back: '<path d="M14 5l-7 7 7 7"/>', quiz: '<path d="M7 4v3M17 4v3M4 6h16v14H4z"/><path d="M9 14l2 2 4-4"/>', find: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>', list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', keep: '<path d="M6 4h12v16l-6-4-6 4z"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 114 2c-1 .7-1.500 1.200-1.500 2M12 17h.01"/>', send: '<path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/>', down: '<path d="M7 10l5 5 5-5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', ok: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', go: '<path d="M10 6l6 6-6 6"/>' };

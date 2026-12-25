@@ -1,4 +1,4 @@
-"""site/og.json 으로 공유 그림(1200x630)을 만든다. 답의 색(노랑·파랑·연두)을 그대로 쓴다."""
+"""site/og.json 으로 공유 그림(1200x630)을 만든다. 답의 색(노랑·하늘·연두)을 그대로 쓴다."""
 import json
 from pathlib import Path
 
@@ -38,37 +38,65 @@ def goods(kind, hue, size):
     return im.resize((size, size), Image.LANCZOS)
 
 
+def dog(o):
+    """덥수가 그 물건을 물고 있는 그림. 몸과 얼굴 사이에 물건을 끼운다"""
+    if o.get("tilt"):
+        return Image.open(ROOT / "web/img/dog/tilt.webp").convert("RGBA")
+    im = Image.open(ROOT / "web/img/dog/back.webp").convert("RGBA")
+    it = goods(o.get("i", "packet"), o.get("h", 0), 172)
+    top = it.getchannel("A").point(lambda v: 255 * (v > 40)).getbbox()[1]
+    it = it.rotate(13, Image.BICUBIC, expand=True)
+    im.alpha_composite(it, (250 - it.width // 2, 398 - top - it.height // 2))
+    im.alpha_composite(Image.open(ROOT / "web/img/dog/front.webp").convert("RGBA"))
+    return im
+
+
 def draw(o, path):
-    """앱의 답 칸과 같은 모양: 왼쪽에 글, 오른쪽에 물건, 아래에 선반"""
-    im = Image.new("RGB", (1200, 630), COLOR[o["k"]])
+    """앱의 답 칸과 같은 모양: 왼쪽에 글, 오른쪽에 덥수. 첫 화면은 물건에 파묻힌 덥수"""
+    back = ImageColor.getrgb(COLOR[o["k"]])
+    im = Image.new("RGB", (1200, 630), back)
     d = ImageDraw.Draw(im)
-    d.rectangle((0, 590, 1200, 630), fill=tuple(int(c * .9) for c in ImageColor.getrgb(COLOR[o["k"]])))
-    s, t = lines(d, o["a"], 44, 660, 2)
-    y = 70
+    if o.get("pile"):
+        it = Image.open(ROOT / "web/img/dog/pile.webp").convert("RGBA")
+        d.rectangle((0, 600, 1200, 630), fill=tuple(int(c * .9) for c in back))
+        im.paste(it, (0, 616 - it.height), it)
+        for y, t, n in ((26, o["a"], 52), (88, o["b"], 88)):
+            d.text((600 - d.textlength(t, F[n]) / 2, y), t, INK, F[n])
+        im.save(path, quality=88)
+        return
+    d.rectangle((0, 560, 1200, 630), fill=tuple(int(c * .92) for c in back))
+    s, t = lines(d, o["a"], 44, 640, 2)
+    y = 66
     for x in t:
         d.text((64, y), x, INK, F[s])
         y += s * 1.3
-    s, t = lines(d, o["b"], 108, 690, o.get("most", 2))
-    y = max(y + 18, 170)
+    s, t = lines(d, o["b"], 104, 640, o.get("most", 2))
+    y = max(y + 14, 160)
     for x in t:
         d.text((64, y), x, INK, F[s])
         y += s * 1.18
-    d.text((64, y + 20), o["c"], INK, F[lines(d, o["c"], 44, 680, 1)[0]])
-    d.text((64, 518), "살 때", INK, F[48])
-    it = goods(o.get("i", "packet"), o.get("h", 0), 440)
-    im.paste(it, (730, 158), it)
-    # 카레는 작은 건더기 색이 많아 색을 줄이면 회색이 된다
-    (im if o.get("i") == "curry" else im.quantize(128)).save(path)
+    d.text((64, y + 18), o["c"], INK, F[lines(d, o["c"], 40, 640, 1)[0]])
+    d.text((64, 486), "살 때", INK, F[48])
+    it = dog(o).resize((590, 661), Image.LANCZOS)
+    im.paste(it, (650, -10), it)
+    im.save(path, quality=86)
 
 
 if __name__ == "__main__":
     out = ROOT / "site/og"
     out.mkdir(parents=True, exist_ok=True)
-    for f in out.glob("*.png"):  # 이름이 바뀐 옛 그림은 치운다
+    for f in out.glob("*.*"):  # 이름이 바뀐 옛 그림은 치운다
         f.unlink()
+    # 덥수의 더미에 쓰는 작은 물건 그림을 한 줄로 이어 한 장으로 만든다
+    cell = json.loads((ROOT / ".cache/heap.json").read_text())
+    im = Image.new("RGBA", (80 * len(cell), 80))
+    for i, c in enumerate(cell):
+        k, h = c.split(":")
+        im.paste(goods(k, int(h), 80), (80 * i, 0))
+    im.save(ROOT / "site/img/heap.webp", quality=78, method=4)
     src = ROOT / "site/og.json"
     items = json.loads(src.read_text())
     for o in items:
-        draw(o, out / f"{o['n']}.png")
+        draw(o, out / f"{o['n']}.jpg")
     src.unlink()
-    print("공유 그림", len(items))
+    print("공유 그림", len(items), "더미", len(cell))

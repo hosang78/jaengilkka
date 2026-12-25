@@ -1,13 +1,32 @@
-import { useDays, verdict, word, lead, why, gauge, reason, skin, marts, aiHtml, pack, unpack, each, dealText, askForm, duoAsk, duoDone, tally, match, found, noteRow, oneStop, daily, chart, eun, won, esc, day, md, martName, mi, gUrl, Q } from './core.js';
-import { setBase, pic, dress, icon, kind, KIND } from './art.js';
-const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s), root = document.documentElement, main = $('main'), { up, site, page } = main.dataset;
+import { useDays, verdict, word, lead, why, gauge, reason, skin, marts, aiHtml, pack, unpack, each, dealText, askForm, duoAsk, duoDone, tally, match, found, noteRow, oneStop, daily, chart, eun, won, esc, day, md, martName, mi, gUrl, Q, act } from './core.js';
+import { setBase, pic, dress, thing, toy, icon, kind, KIND } from './art.js';
+import { dog } from './dog.js';
+const $ = (s, r = document) => r.querySelector(s), $$ = s => document.querySelectorAll(s), root = document.documentElement, main = $('main'), { up, site, page } = main.dataset;
 // 저장이 막힌 브라우저에서도 화면은 그대로 쓸 수 있다
 const mem = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 이번 방문에만 쓴다 */ } } };
 setBase(up);
 let D, g, mart, sent = null, tag = 0, k1 = 1, own = false, friend = null, me = null, note = [];
 
 const digits = t => +t.replace(/\D/g, '') || 0, one = () => each({ p: tag, k: k1 }), lines = t => esc(t).replace('\n', '<br>');
+const pet = $('#dog') && dog($('#dog'), $('#dog').dataset.act);
+// 빈 화면에는 갸우뚱하는 덥수를, 오류에는 울상인 덥수를 하나만 옮겨 다니며 쓴다
+let blue; const lost = () => { const q = [...$$('[data-lost]')].find(x => x.offsetParent); if (!q) return; if (!blue) { blue = document.createElement('i'); blue.className = 'blue'; blue.setAttribute('aria-hidden', 'true'); q.prepend(blue); dog(blue, q.id === 'fail' ? 'sad' : 'tilt'); } else if (blue.parentNode !== q) q.prepend(blue); };
 const today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), stamp = d => d.slice(5).replace('-', '');
+// ===== 덥수의 더미: 첫 화면에서만 불러온다 =====
+const heapUp = () => $('#heap') && import('./heap.js').then(m => m.heap($('#heap'), { still: calm, open: id => { // 싼 까닭이 된 마트의 답으로 간다
+  const x = D && good(id), T = x && tally(D, [x]), y = T && [...T.now, ...T.wait, ...T.same][0]; return y ? to(x, y.m) : `g/${id}.html`;
+} }));
+// ===== 덥수: "또 물어와!"를 누르면 달려가서 지금 싼 물건을 하나씩 물어 온다. 물어 온 것을 누르면 그 물건 화면으로 간다 =====
+function yard() {
+  const run = $('#run'), a = [...$$('#sale .ai')].filter(x => x.querySelector('strong small')); if (!run || !a.length) return;
+  let k = 0, busy = false;
+  const it = i => { const m = a[i].querySelector('img'); return thing(m.getAttribute('src'), m.style.filter.match(/[\d.]+/)?.[0]); };
+  const tell = () => { const n = a[k].querySelector('.nme'), s = a[k].querySelector('strong'); $('#got').href = n.getAttribute('href'); $('#what').innerHTML = `<b>${n.querySelector('b').innerHTML}${icon('go')}</b><small>${a[k].querySelector('small').textContent}</small><strong>${s.firstChild.textContent}<em>${s.querySelector('small').textContent}</em></strong>`; again($('#what'), 'pop'); };
+  const dash = (x, y, ms, ease) => run.animate([{ transform: `translateX(${x})` }, { transform: `translateX(${y})` }], { duration: ms, easing: ease, fill: 'forwards' }).finished;
+  const come = async () => { pet.do('run', it(k)); await dash('-115%', '0%', 620, 'cubic-bezier(.2,.7,.3,1)'); pet.do('fetch', it(k)).hop(34); tell(); };
+  const go = async () => { if (busy) return; busy = true; const n = (k + 1) % a.length; try { if (calm) { k = n; pet.do('fetch', it(k)); tell(); } else { pet.do('run'); await dash('0%', '115%', 420, 'cubic-bezier(.6,0,.9,.6)'); k = n; await come(); } } finally { busy = false; } };
+  pet.do('fetch', it(0)); $('#more').addEventListener('click', go); $('#got').addEventListener('click', e => { if (busy) e.preventDefault(); }); // 달리는 동안에는 앞의 물건으로 가지 않는다
+}
 const good = (id, m) => D.goods.find(x => x.id === id && (!m || x.m[m]));
 const to = (x, m) => gUrl(D, up, x, m);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -23,17 +42,23 @@ const sureOf = v => !/^(none|odd)$/.test(v.kind);
 function show() {
   const P = one(), v = verdict(g, mart, P, k1), w = word(v), a = $('#ans');
   a.dataset.k = root.dataset.v = skin(v); $('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(a).backgroundColor);
-  $('#say').textContent = w; $('#say').classList.toggle('long', w.length > 6); $('#aiN').textContent = lead(g, v); $('#aiN').hidden = !g.ai; $('#sub').innerHTML = lines(why(v)); $('#gauge').innerHTML = gauge(g, v);
+  $('#say').textContent = w; $('#say').classList.toggle('long', w.length > 6); $('#aiN').textContent = lead(g, v); $('#aiN').hidden = !g.ai; $('#sub').innerHTML = lines(why(v)); $('#gauge').innerHTML = gauge(g, v); pet?.do(act(v), toy(g)); plan(v);
   $('#lab').innerHTML = `<b>${mart}</b>${own ? '내가 본 값' : `${md(g.m[mart].d)} 값`}`;
   $('#val').innerHTML = `<b>${won(P)}</b>${k1 > 1 ? dealText({ p: tag, k: k1 }) : '눌러서 고치기'}`;
   again($('#say'), 'pop');
+}
+/** 기다리라는 답이면, 지난 기록으로 본 다음 할인 무렵을 달력에 적게 한다. 앞날을 맞히는 것은 아니다 */
+function plan(v) {
+  const e = $('#cal'), j = v.j; e.hidden = !(v.kind === 'wait' && v.why === 'full' && j.g); if (e.hidden) return;
+  const at = new Date(Math.max(Date.now() + 14 * 864e5, Date.parse(j.d) + (j.g - j.r) * 7 * 864e5)), f = d => d.toISOString().slice(0, 10).replaceAll('-', '');
+  e.href = `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: `${g.n} 싸졌는지 보기`, dates: `${f(at)}/${f(new Date(+at + 864e5))}`, details: `할인하면 ${won(j.t)}쯤이었어요. 평균 ${j.g}주에 한 번 할인했어요.\n${site}g/${g.id}.html#m${mi(D, mart)}` })}`;
 }
 const press = (k, v) => $$(`[data-${k}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[k] === String(v)));
 const keepText = () => { const on = read().some(x => x.g === g.id && x.m === mart); $('#keep').setAttribute('aria-pressed', on); $('#keep').textContent = on ? '목록에 있어요' : '목록에 담기'; };
 function item(id, m, x) {
   g = good(id) || g; if (!g.m[m]) m = D.marts.map(y => y[0]).find(k => g.m[k]);
   mart = m; mem.set('mart', m); tag = x ? x.p : g.m[m].l; k1 = x ? x.k : 1; own = !!x;
-  $('#name').innerHTML = `${esc(g.n)} <small>${esc(g.z)}</small>`; dress($('#ans .pic'), g);
+  $('#name').innerHTML = `${esc(g.n)} <small>${esc(g.z)}</small>`; 
   const q = $('#gq'); q.href = g.ai ? Q(g.ai.q[0][0]) : 'https://www.genrank.com/ko-kr'; q.textContent = `GenRank.com${g.ai ? ' 답 보기' : ''}`;
   show(); keepText();
 }
@@ -83,13 +108,15 @@ function openQuiz(date, fr = null) {
 }
 const steps = (ok, i, n) => `<ol class="steps">${Array.from({ length: n }, (_, k) => `<li class="${k < ok.length ? ok[k] ? 'ok' : 'no' : k === i ? 'here' : ''}"><span class="sr">${k + 1}번 ${k < ok.length ? ok[k] ? '맞음' : '틀림' : ''}</span>${k < ok.length ? icon(ok[k] ? 'ok' : 'x') : k + 1}</li>`).join('')}</ol>`;
 const oks = () => quiz.a.map((x, k) => x === quiz.qs[k].a);
-const about = q => `<div class="about">${pic(q.g)}<p><b>${esc(q.g.n)}</b><small>${esc(q.g.z)}, ${martName(D, q.m)}</small><small>${day(D.days[q.i])}</small></p></div>`;
+const about = (q, art = pic(q.g)) => `<div class="about">${art}<p><b>${esc(q.g.n)}</b><small>${esc(q.g.z)}, ${martName(D, q.m)}</small><small>${day(D.days[q.i])}</small></p></div>`;
+/** 퀴즈에서도 덥수가 묻고, 다 풀면 함께 기뻐하거나 아쉬워한다 */
+const BUD = '<i class="bud" aria-hidden="true"></i>', bud = (a, g) => dog($('#quiz .bud'), a, g && toy(g));
 function drawQuiz() {
   const { fr, qs, a } = quiz, i = a.length, q = qs[i];
   if (!q) { drawScore(); return; }
   root.dataset.v = 'need';
-  $('#quiz').innerHTML = `${steps(oks(), i, qs.length)}<section class="qz">${about(q)}<h1>${won(q.P)}, 사 둘까?</h1><p class="sub">그 무렵 평소 ${won(q.u)}${fr != null && !i ? `. 친구는 ${fr}개 맞혔어요` : ''}</p>
-<div class="choice"><button type="button" class="s" data-say="stock">사 둔다</button><button type="button" class="b" data-say="wait">기다린다</button></div></section>`;
+  $('#quiz').innerHTML = `${steps(oks(), i, qs.length)}<section class="qz">${about(q, BUD)}<h1>${won(q.P)}, 사 둘까?</h1><p class="sub">그 무렵 평소 ${won(q.u)}${fr != null && !i ? `. 친구는 ${fr}개 맞혔어요` : ''}</p>
+<div class="choice"><button type="button" class="s" data-say="stock">사 둔다</button><button type="button" class="b" data-say="wait">기다린다</button></div></section>`; bud('tilt', q.g);
 }
 /** 정답, 아낀 돈, 그 뒤의 값, 다음 단추까지 한 화면에 */
 function answerQuiz(said) {
@@ -106,19 +133,19 @@ function drawScore() {
   const { date, fr, qs } = quiz, ok = oks(), n = ok.filter(Boolean).length; saveDay();
   const saved = qs.reduce((x, q, i) => x + (ok[i] ? q.d : -q.d), 0), st = streak();
   root.dataset.v = n > 2 ? 'stock' : 'need';
-  $('#quiz').innerHTML = `${steps(ok, -1, qs.length)}<section class="qz" data-k="${n > 2 ? 'stock' : 'need'}"><h1>5개 중 ${n}개 맞혔어요</h1><p class="sub">${fr != null ? (n > fr ? '친구를 이겼어요' : n < fr ? '친구에게 졌어요' : '친구와 비겼어요') : saved > 0 ? `${won(saved)} 아낀 셈이에요` : saved < 0 ? `${won(-saved)} 더 쓴 셈이에요` : '내일 다시 풀어 봐요'}${st > 1 ? `. ${st}일째 푸는 중` : ''}</p>
+  $('#quiz').innerHTML = `${steps(ok, -1, qs.length)}<section class="qz" data-k="${n > 2 ? 'stock' : 'need'}">${BUD}<h1>5개 중 ${n}개 맞혔어요</h1><p class="sub">${fr != null ? (n > fr ? '친구를 이겼어요' : n < fr ? '친구에게 졌어요' : '친구와 비겼어요') : saved > 0 ? `${won(saved)} 아낀 셈이에요` : saved < 0 ? `${won(-saved)} 더 쓴 셈이에요` : '내일 다시 풀어 봐요'}${st > 1 ? `. ${st}일째 푸는 중` : ''}</p>
 <button type="button" class="go" data-dare>친구에게 같은 문제 보내기</button>${date !== today() ? '<button type="button" class="soft" data-today>오늘 문제 풀기</button>' : ''}</section>
-<section class="sec"><ul class="rows">${qs.map((q, i) => `<li><a href="${to(q.g, q.m)}">${pic(q.g)}<span><b>${esc(q.g.n)}</b><small>${won(q.P)}, 그 뒤 ${won(q.lo)}${q.a === 'wait' ? '까지' : ' 이상'}</small></span><i class="mk ${ok[i] ? 'ok' : 'no'}">${icon(ok[i] ? 'ok' : 'x')}</i></a></li>`).join('')}</ul></section>`;
+<section class="sec"><ul class="rows">${qs.map((q, i) => `<li><a href="${to(q.g, q.m)}">${pic(q.g)}<span><b>${esc(q.g.n)}</b><small>${won(q.P)}, 그 뒤 ${won(q.lo)}${q.a === 'wait' ? '까지' : ' 이상'}</small></span><i class="mk ${ok[i] ? 'ok' : 'no'}">${icon(ok[i] ? 'ok' : 'x')}</i></a></li>`).join('')}</ul></section>`; bud(n > 2 ? 'dance' : 'sad');
 }
 
 // ===== 찾기와 목록 =====
 /** 찾는 동안에는 결과만 보인다 */
-function seek(w) { main.classList.toggle('seeking', !!w); $('#found').innerHTML = w ? found(D, x => match(x, w), to) : ''; }
+function seek(w) { main.classList.toggle('seeking', !!w); $('#found').innerHTML = w ? found(D, x => match(x, w), to) : ''; lost(); }
 const code = a => a.map(x => `${x.g}m${mi(D, x.m)}`).join('.');
 function list() {
   const a = (sent || read()).filter(x => good(x.g, x.m)), done1 = a.filter(x => x.ok).length;
   $('#head').innerHTML = `${sent ? '받은 목록' : '내 목록'}<small>${!a.length ? '' : sent ? `${a.length}개` : `${a.length}개 중 ${done1}개 샀어요`}</small>`;
-  $('#list').innerHTML = a.length ? `<section class="sec"><ul class="notes">${a.map(x => noteRow(D, x, !!sent, to)).join('')}</ul><div class="pad"><button type="button" class="go" ${sent ? 'data-take>내 목록에 담기' : 'data-send>목록 보내기'}</button></div></section>${oneStop(D, a)}` : `<section class="sec pad"><p class="empty">아직 담은 물건이 없어요</p><a class="go" href="${up}index.html">물건 고르러 가기</a></section>`;
+  $('#list').innerHTML = a.length ? `<section class="sec"><ul class="notes">${a.map(x => noteRow(D, x, !!sent, to)).join('')}</ul><div class="pad"><button type="button" class="go" ${sent ? 'data-take>내 목록에 담기' : 'data-send>목록 보내기'}</button></div></section>${oneStop(D, a)}` : `<section class="sec pad"><p class="empty" data-lost>아직 담은 물건이 없어요</p><a class="go" href="${up}index.html">물건 고르러 가기</a></section>`; lost();
 }
 
 document.addEventListener('click', e => {
@@ -201,10 +228,11 @@ function load() {
   $('#fail').hidden = true;
   const slow = setTimeout(() => { $('#wait').hidden = false; }, 1500), stop1 = new AbortController(), t = setTimeout(() => stop1.abort(), 20000);
   fetch(`${up}data.json`, { signal: stop1.signal }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { D = useDays(d); stale(); start(); }).catch(e => { console.warn(e); $('#fail').hidden = false; delete root.dataset.busy; })
+    .then(d => { D = useDays(d); stale(); start(); }).catch(e => { console.warn(e); $('#fail').hidden = false; pet && page !== 'home' ? pet.do('sad') : lost(); delete root.dataset.busy; })
     .finally(() => { clearTimeout(slow); clearTimeout(t); $('#wait').hidden = true; });
 }
 addEventListener('hashchange', () => { if (D && /^#[gldm]/.test(location.hash)) start(); });
+yard(); heapUp();
 load();
 // 한 번 열면 신호가 약한 곳에서도 열린다
 if ('serviceWorker' in navigator) navigator.serviceWorker.register(`${up}sw.js`).catch(() => {});

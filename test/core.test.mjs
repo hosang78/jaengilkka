@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { useDays, why, gauge, saleRows, waitRows, answers, skin, moved, aiHtml, topic, found, dealText, hold, pack, unpack, each, duoAsk, duoDone, match, limText, verdict, reason, word, lead, noteRow, esc, daily, chart, oneStop, won, tally, worth, record, audit, usual } from '../web/core.js';
-import { KIND, PROPS, COLA } from '../web/art.js';
+import { act, useDays, why, gauge, saleRows, waitRows, answers, skin, moved, aiHtml, topic, found, dealText, hold, pack, unpack, each, duoAsk, duoDone, match, limText, verdict, reason, word, lead, noteRow, esc, daily, chart, oneStop, won, tally, worth, record, audit, usual } from '../web/core.js';
+import { KIND, PROPS, MORE } from '../web/art.js';
 const days = Array.from({ length: 16 }, (_, i) => new Date(Date.UTC(2026, 0, 2 + i * 14)).toISOString().slice(0, 10));
 const j = (k, o) => ({ u: 10000, l: 10000, d: days[15], n: 16, w: 30, min: 5000, p: days.map((_, i) => i % 5 ? 10000 : 5000), k, ...o });
 const G = { id: '1', n: '시험 치약', z: '3개', c: '치약', h: '위생용품', q: 3, b: 1, v: 'EA', ai: null, m: { 가: j('sale', { t: 5000, e: 3, g: 10, r: 4 }), 나: j('flat', { min: 10000, p: days.map(() => 10000) }) } };
@@ -83,7 +83,7 @@ test('첫 화면: 싼 것은 정말 평소보다 싸고, 한 번만 나온다', 
   for (const q of R.qs) assert.doesNotMatch(answers(R, q.i.map(x => R.goods.find(g => g.id === x[0])).filter(g => g?.ai), g => g.id), /NaN|undefined|null/);
   const v = moved(R); assert.ok([...v.up, ...v.gone].every(x => x.p > 0 && x.g.m[x.m]));
 });
-test('찾은 물건은 AI 답에 나온 것부터', () => { const R = load(), h = found(R, x => match(x, '라면'), g => g.id); assert.match(h, /신라면/); assert.match(found(R, () => false, () => ''), /없어요/); });
+test('찾은 물건은 AI 답에 나온 것부터', () => { const R = load(), h = found(R, x => match(x, '라면'), g => g.id); assert.match(h, /신라면/); assert.match(found(R, () => false, () => ''), /않는 물건이에요/); });
 test('이름에 든 기호는 글자로만 나온다', () => assert.equal(esc('<b>"&'), '&lt;b&gt;&quot;&amp;'));
 test('그 무렵 보통 값은 가장 자주 나온 값, 횟수가 같으면 비싼 쪽', () => { assert.equal(usual([5, 9, 9, 5]), 9); assert.equal(usual([5, 5, 0, 9]), 5); });
 
@@ -91,7 +91,7 @@ import { existsSync, readFileSync } from 'node:fs';
 test('한 곳에서 산 값은 모두 조사된 마트만 비교한다', () => assert.equal(oneStop(D, [{ g: '1', m: '가' }]), ''));
 test('오래 못 두는 물건은 쟁이라고도 기다리라고도 하지 않는다', () => { const g = { ...G, c: '우유' }; assert.match(kindOf(g, '가', 5000), /good|need/); assert.equal(kindOf(g, '가', 10000), 'need'); });
 test('물건마다 그림이 있다', { skip: !existsSync('site/data.json') }, () => {
-  for (const k of [...KIND.map(k => k[0]), ...PROPS, ...COLA]) assert.ok(existsSync(`web/img/goods/${k}.webp`), k);
+  for (const k of [...KIND.map(k => k[0]), ...PROPS, ...MORE]) assert.ok(existsSync(`web/img/goods/${k}.webp`), k);
   for (const g of JSON.parse(readFileSync('site/data.json', 'utf8')).goods) assert.ok(KIND.some(k => k[2].test(g.c)), g.c);
 });
 test('오늘의 문제는 같은 날이면 같고, 정답은 기록과 맞는다', { skip: !existsSync('site/data.json') }, () => {
@@ -205,11 +205,32 @@ test('AI 추천을 보여 주는 곳마다 그 GenRank 질문으로 가는 링�
   assert.ok(li.length >= T.now.length); for (const x of li) assert.match(x, /class="gr" href="https:\/\/www\.genrank\.com\/ko-kr\/q\/[\w-]+"[^>]*>AI \d곳 추천</);
   // 크게 적은 개수와 "싸요"가 붙은 줄 수가 같다
   assert.equal(li.filter(x => /원 싸요</.test(x)).length, T.now.length);
-  if (T.now.length) assert.ok(h.includes(`AI가 추천한 ${T.all}개 중<br>지금 싼 건 <mark>${T.now.length}개</mark>`));
+  if (T.now.length) assert.ok(h.includes(`AI가 추천한 ${T.all}개 중<br><span id="fw">지금 싼 건</span> <mark id="fn">${T.now.length}개</mark>`));
   for (const g of R.goods) {
     const p = readFileSync(`site/g/${g.id}.html`, 'utf8');
     if (g.ai) { assert.equal(p.split(`href="https://www.genrank.com/ko-kr/q/${g.ai.q[0][0]}"`).length, 3, g.n); assert.ok(known.includes(`"${g.ai.q[0][0]}"`), g.n); }
     else assert.ok(!/ko-kr\/q\//.test(p), g.n);
   }
   for (const q of R.qs) assert.ok(readFileSync('site/find.html', 'utf8').includes(`https://www.genrank.com/ko-kr/q/${q.s}"`) || !q.i.some(([id]) => R.goods.find(g => g.id === id)?.ai), q.s);
+});
+test('덥수의 몸짓은 큰 답과 짝이 맞고, dog.js에 모두 있다', { skip: !existsSync('site/data.json') }, () => {
+  const R = load(), src = readFileSync('web/dog.js', 'utf8'), known = [...src.match(/const FACE = \{([^}]*)\}/)[1].matchAll(/(\w+):/g)].map(m => m[1]), seen = new Set();
+  const want = { '사 두세요': 'stack', 사세요: 'dance', '사도 돼요': 'hold', 기다리세요: 'wait', 비싸요: 'bark', '맞는 값인가요?': 'tilt', '얼마예요?': 'tilt' };
+  for (const g of R.goods) for (const m in g.m) for (const k of [.3, .6, .8, .92, 1, 1.05, 1.2, 3]) {
+    const v = verdict(g, m, Math.round(g.m[m].u * k)), w = word(v), a = act(v); seen.add(a); assert.ok(known.includes(a), `${a} 몸짓이 없음`);
+    assert.equal(a, want[w] || (/^급하면/.test(w) ? 'wait' : /만 사세요$/.test(w) ? 'hold' : 'pull'), `${g.n} ${m} ${w}`);
+  }
+  for (const a of ['stack', 'dance', 'hold', 'wait', 'bark', 'pull', 'tilt']) assert.ok(seen.has(a), `${a}가 한 번도 안 나옴`);
+});
+test('덥수의 더미: 쏟아지는 수, 남는 수, 막대가 모두 계산과 같다', { skip: !existsSync('site/index.html') }, () => {
+  const R = load(), T = tally(R), h = readFileSync('site/index.html', 'utf8'), { k, g, d } = JSON.parse(h.match(/id="lit">(.*?)<\/script>/s)[1]);
+  assert.equal(g.length, T.all); assert.equal(new Set(g.map(x => x[0])).size, T.all);
+  for (const [name] of k) assert.ok(existsSync(`web/img/goods/${name}.webp`), name);
+  for (const [, a] of d) { assert.equal(new Set(a).size, a.length); for (const i of a) assert.ok(g[i]); }
+  assert.deepEqual(d.at(-1)[1].map(i => g[i][0]).sort(), T.now.map(x => x.g.id).sort());
+  assert.deepEqual([...h.matchAll(/<i style="--v:(\d+)"/g)].map(m => +m[1]), d.map(x => x[1].length));
+});
+test('앱을 이루는 코드는 모두 신호 없이도 열리게 저장한다', { skip: !existsSync('site/sw.js') }, () => {
+  const sw = readFileSync('site/sw.js', 'utf8'); for (const f of ['app.js', 'dog.js', 'heap.js', 'core.js', 'art.js', 'style.css']) { assert.ok(sw.includes(`'${f}'`), f); assert.ok(existsSync(`site/${f}`), f); }
+  for (const f of ['app.js', 'heap.js']) for (const [, u] of readFileSync(`site/${f}`, 'utf8').matchAll(/(?:from|import\() ?'(\.\/[^']+)'/g)) assert.match(u, /\?v=[0-9a-f]{8}$/, `${f}: ${u}`);
 });
