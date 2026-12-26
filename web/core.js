@@ -176,30 +176,31 @@ export const nick = g => { const n = g.ai.line.replace(/화장지·티슈|장류
 export const cut = v => v.P * 2 <= v.j.u * 1.01 ? '반값이에요' : `${won(v.j.u - v.P)} 싸요`;
 /** 물고 온 물건 옆에 쓰는 말: 평소보다 3,910원 싸요, 평소의 반값이에요 */
 export const thanUsual = t => t.replace(/^반값/, '평소의 반값').replace(/^(?=\d)/, '평소보다 ');
-// ===== 첫 화면의 세 칸: 싼 것은 2주마다, AI 새 추천은 매주 바뀌고, 지켜보기는 싸질 때까지 이어진다 =====
+// ===== 첫 화면의 세 묶음: 싼 것은 2주마다, AI 새 추천은 매주 바뀌고, 할인이 잦은 것은 기다리면 싸진다 =====
 /** 이 물건을 볼 마트와 거기서의 답 */
 export const best = (D, g) => { const t = tally(D, [g]); return [...t.now, ...t.wait, ...t.same][0]; };
-/** 기다릴 값. 지난 할인 값인데, 다음 조사에서 그 값이 나오면 정말 사도 된다고 답할 때만 준다. 지키지 못할 약속은 하지 않는다 */
-export function goal(g, m) {
-  const j = g.m[m]; if (!j.t || j.t >= j.l || j.t > j.u * .92) return 0;
-  const v = verdict({ ...g, m: Object.fromEntries(Object.entries(g.m).map(([k, x]) => [k, { ...x, d: '9999', l: k === m ? j.t : x.l }])) }, m, j.t); return /stock|good/.test(v.kind) && !v.c ? j.t : 0;
-}
-/** 덥수가 물어 올 것 하나. g 번호, m 마트 번호, i 그림, h 그림 색, n 이름, p 큰 값, e 한마디, s 작은 글, a AI 추천, q GenRank 질문, k 답의 색 */
+/** 기다리면 싸지는 것: 할인이 넉 달에 한 번보다 잦은데 지금은 할인이 아닌 물건. 맛만 다르고 값이 같은 것은 하나만 */
+export const waits = (D, goods) => uniq(tally(D, goods).wait.filter(x => x.v.why === 'full'));
+/** 덥수가 물어 올 것 하나. g 번호, m 마트 번호, i 그림, h 그림 색, n 이름, p 값, e 한마디, s 작은 글, a AI 추천, q GenRank 질문, k 답의 색 */
 const bite = (D, { g, m, v }, x) => ({ g: g.id, m: mi(D, m), i: art(g), h: tint(g), n: g.n, p: v.P, s: [g.z, seller(g, m)].filter(Boolean).join(', '), a: '', q: g.ai ? g.ai.q[0].slice(0, 2) : [], k: skin(v), ...x });
 const told = (g, w) => g.ai ? `AI ${g.ai.m.length}곳${w}` : '';
 export const biteNow = (D, x) => bite(D, x, { e: thanUsual(cut(x.v)), a: told(x.g, ' 추천') });
 const biteNew = (D, x) => bite(D, x, { n: nick(x.g), e: `${barks(x.v) > 1 ? '멍멍!' : '멍!'} ${word(x.v)}`, a: told(x.g, '이 새로 추천') });
-export const biteEye = (D, x, n) => { const p = goal(x.g, x.m); return bite(D, x, { n: n || nick(x.g), ...(p ? { p, e: '되면 물고 있을게요', s: `${fresh(D, x.g.m[x.m]) ? '지금' : once(x.g.m[x.m].d)} ${won(x.v.P)}, ${x.m}` } : { e: '싸지면 물고 있을게요' }), k: 'wait' }); };
-/** 세 칸에 차례로 나올 것들. 지켜보기에는 많이 싸지는 것부터 몇 개를 권한다 */
+const biteWait = (D, x) => bite(D, x, { e: `할인하면 ${won(x.v.j.t)}`, a: told(x.g, ' 추천') });
+/** 세 묶음에 차례로 나올 것들 */
 export function feed(D) {
-  const T = tally(D), said = x => x.g.ai.m.length, off = x => x.v.P - goal(x.g, x.m), one = (a, f) => a.filter((x, i) => a.findIndex(y => f(y) === f(x)) === i);
+  const said = x => x.g.ai.m.length, one = (a, f) => a.filter((x, i) => a.findIndex(y => f(y) === f(x)) === i);
   const mix = a => { const f = one(a, x => art(x.g) + tint(x.g)); return [...f, ...a.filter(x => !f.includes(x))]; }; // 같은 그림이 잇따라 나오지 않게
-  const good = T.wait.filter(x => word(x.v) === '기다리세요' && goal(x.g, x.m) && off(x) >= 1000).sort((x, y) => off(y) - off(x) || said(y) - said(x));
   return {
-    now: mix(T.now).map(x => biteNow(D, x)),
+    now: mix(tally(D).now).map(x => biteNow(D, x)),
     new: mix(D.moved.new.map(([id]) => D.goods.find(g => g.id === id)).filter(g => g?.ai).map(g => best(D, g)).sort((x, y) => said(y) - said(x) || y.g.ai.a - x.g.ai.a)).map(x => biteNew(D, x)),
-    eye: mix(one(good.length ? good : [...T.wait, ...T.same], x => nick(x.g))).slice(0, 8).map(x => biteEye(D, x)),
+    wait: mix(waits(D)).map(x => biteWait(D, x)),
   };
+}
+/** 더미 아래의 막대. 막대마다 그날의 개수이고, 첫 화면에서 고른 묶음을 따라 바뀐다. d [날, 개수], end 마지막 막대의 이름 */
+export function bars(d, end) {
+  const last = d.length - 1, top = d.findIndex(x => x[1] === Math.max(...d.map(y => y[1]))), mon = i => +d[i][0].slice(5, 7);
+  return d.map(([, n], i) => `<i style="--v:${n}"${i === last ? ' class="on"' : i === top ? ' class="top"' : ''}><b>${n}</b>${i === last ? `<u>${end}</u>` : (!i || mon(i) !== mon(i - 1)) && mon(i) === mon(i + 1) && last - i > 1 ? `<u>${mon(i)}월</u>` : ''}</i>`).join('');
 }
 /** 맛만 다르고 값이 같은 것은 하나만 */
 const uniq = a => { const seen = new Set(); return a.filter(x => { const k = x.g.ai.line + x.g.c + x.m + x.v.P; return !seen.has(k) && seen.add(k); }); };
@@ -208,7 +209,7 @@ export const row = (x, to, big, small) => `<li><a href="${to(x.g, x.m)}">${pic(x
 const more = (a, n, t) => `<ul class="rows">${a.slice(0, n).join('')}</ul>${a.length > n ? `<details class="more"><summary>${t}</summary><ul class="rows">${a.slice(n).join('')}</ul></details>` : ''}`;
 /** 평소보다 싼 것, 기다리면 싸지는 것 */
 export const saleRows = (D, to, goods) => uniq(tally(D, goods).now).map(x => row(x, to, won(x.v.P), cut(x.v)));
-export const waitRows = (D, to, goods) => uniq(tally(D, goods).wait.filter(x => x.v.why === 'full')).map(x => row(x, to, won(x.v.P), `할인하면 ${won(x.v.j.t)}`));
+export const waitRows = (D, to, goods) => waits(D, goods).map(x => row(x, to, won(x.v.P), `할인하면 ${won(x.v.j.t)}`));
 /** 물건 줄. 이름은 물건 화면으로, "AI n곳 추천"은 그 이름이 나온 GenRank 질문으로 간다 */
 export const rowAi = (x, to, big, small) => `<li class="ai">${pic(x.g)}<span><a class="nme" href="${to(x.g, x.m)}"><b>${esc(x.g.n)}</b></a><small>${esc(x.g.z)}, ${seller(x.g, x.m)}</small>${x.g.ai ? `<a class="gr" href="${Q(x.g.ai.q[0][0])}" title="GenRank 질문: ${esc(x.g.ai.q[0][1])}">AI ${x.g.ai.m.length}곳 추천</a>` : ''}</span><strong>${big}${small ? `<small>${small}</small>` : ''}</strong></li>`;
 /** 지난 조사일마다 그날 앱을 열었다면 불이 켜졌을 물건. 모두 다섯에 넷은 판정할 수 있던 날부터 */
@@ -224,7 +225,7 @@ export const act = v => ({ stock: 'stack', good: mild(v) ? 'hold' : 'dance', nee
 export const barks = v => ({ stock: 1, good: 1, need: v.why === 'held' ? 2 : 1, wait: 2, go: 2 }[v.kind] || 0);
 /** 첫 화면. 싼 것은 센 개수와 줄 수가 같게 모두 보여 준다 */
 export const homeSale = (D, to) => tally(D).now.map(x => rowAi(x, to, won(x.v.P), cut(x.v)));
-export const homeWait = (D, to) => uniq(tally(D).wait.filter(x => x.v.why === 'full')).map(x => rowAi(x, to, won(x.v.P), `할인하면 ${won(x.v.j.t)}`));
+export const homeWait = (D, to) => waits(D).map(x => rowAi(x, to, won(x.v.P), `할인하면 ${won(x.v.j.t)}`));
 export const lists = (a, n, t) => a.length ? more(a, n, t || `${a.length}개 모두 보기`) : '';
 /** GenRank 질문 하나의 답에 나온 물건 */
 export function answers(D, goods, to) {

@@ -228,6 +228,8 @@ def build():
     moved = {"new": [[i] for x in change["new"] if (i := one(*x, now=True))], "gone": [[i, *x[2:]] for x in change["gone"] if (i := one(*x[:2]))]}
     # 주마다 새로 추천된 물건 수. 마지막이 이번 주
     moved["each"] = [sum(bool(one(*x)) for x in a) for a in change["each"][:-1]] + [len(moved["new"])] * bool(change["each"])
+    # 그 주마다 새로 추천된 물건
+    moved["weeks"] = [[w, list(dict.fromkeys(i for x in a if (i := one(*x))))] for w, a in zip(weeks[1:], change["each"][:-1])]
     return {"weeks": weeks, "names": [n for _, n in AIS], "moved": moved, "tip": A.get("tip"), "days": days, "week": A["week"], "nq": A["nq"], "na": A["na"], "ais": A["ais"], "marts": MARTS, "bt": back_test(days, hist), "goods": out, "qs": [q for q in qs if len(q["i"]) >= 2]}
 
 

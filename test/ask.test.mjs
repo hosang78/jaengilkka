@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { useDays, verdict, word, barks, act, each, apart, skin, tally, esc, feed, goal, moved } from '../web/core.js';
+import { useDays, verdict, word, barks, act, each, apart, skin, tally, esc, feed, waits, moved, md } from '../web/core.js';
 import { ask, number, martFor, options } from '../web/ask.js';
 const D = useDays(JSON.parse(readFileSync('site/data.json', 'utf8'))), hear = (t, pet) => { const a = ask(D, t, pet); return { ...a, name: a.pick && `${a.pick.n} ${a.pick.z}` }; };
 // 조사에서 빠진 물건이 생겨도 갱신이 멈추지 않게, 지금 있는 물건으로만 본다
@@ -65,23 +65,29 @@ test('첫 화면의 단추 셋, 세 가지 사실, 같은 날 가격표, 그때 
   const r = h.match(/class="rec"><span>그때 물었다면\? (.*?), ([^,<]+)<\/span><b data-k="wait"><i>(.*?)<\/i>멍멍! (.*?)원<\/b><b data-k="stock"><i>(.*?)<\/i>멍! (.*?)원</);
   if (r) { const [, name, m, d, p, e, q] = r; assert.equal(day(e), day(d) + 1); assert.ok(D.goods.some(g => esc(g.n) === name && g.m[m]?.p[day(d)] === num(p) && g.m[m].p[day(e)] === num(q)), r[0]); assert.ok(num(q) <= num(p) * .85); }
 });
-test('첫 화면의 세 칸: 적은 수와 물건이 자료와 같고, 새 추천은 지난주에 없던 것이다', () => {
-  const h = readFileSync('site/index.html', 'utf8'), F = JSON.parse(h.match(/id="feed"[^>]*>(.*?)<\/script>/s)[1]), T = tally(D), chips = [...h.matchAll(/data-tab="(\w+)" aria-pressed="(\w+)"><small>([^<]+)<\/small><b>([^<]+)</g)].map(x => x.slice(1));
+test('첫 화면의 세 묶음: 적은 수와 물건이 자료와 같고, 새 추천은 지난주에 없던 것이다', () => {
+  const h = readFileSync('site/index.html', 'utf8'), F = JSON.parse(h.match(/id="feed"[^>]*>(.*?)<\/script>/s)[1]), T = tally(D), W = waits(D), chips = [...h.matchAll(/data-tab="(\w+)" aria-pressed="(\w+)"><small>([^<]+)<\/small><b>([^<]+)</g)].map(x => x.slice(1));
   assert.deepEqual(F, JSON.parse(JSON.stringify(feed(D)))); assert.doesNotMatch(JSON.stringify(F), /null|NaN|undefined/);
-  const want = [T.now.length && ['now', '2주마다 바뀌는', `싼 것 ${T.now.length}개`], D.moved.new.length && ['new', '매주 바뀌는', `AI 새 추천 ${D.moved.new.length}개`], ['eye', '싸질 때까지', '지켜보기']].filter(Boolean);
-  assert.deepEqual(chips, want.map(([k, a, b], i) => [k, String(!i), a, b])); const x0 = F[want[0][0]][0]; assert.ok(h.includes(`<a id="what" href="g/${x0.g}.html#m${x0.m}"><b>${esc(x0.n)}<`));
-  assert.deepEqual(F.now.map(x => x.g).sort(), T.now.map(x => x.g.id).sort()); assert.deepEqual(F.new.map(x => x.g).sort(), D.moved.new.map(x => x[0]).sort()); assert.ok(F.eye.length > 0);
+  const want = [T.now.length && ['now', '2주마다 바뀌는', `싼 것 ${T.now.length}개`], D.moved.new.length && ['new', '매주 바뀌는', `AI 새 추천 ${D.moved.new.length}개`], W.length && ['wait', '기다리면', `싸지는 것 ${W.length}개`]].filter(Boolean);
+  assert.deepEqual(chips, want.map(([k, a, b], i) => [k, String(!i), a, b])); const x0 = F[want[0][0]][0]; assert.ok(h.includes(`<a id="what" href="g/${x0.g}.html#m${x0.m}"><b>${esc(x0.n)}<`)); assert.ok(h.includes(`<b id="nth">1/${F[want[0][0]].length}</b>`));
+  assert.deepEqual(F.now.map(x => x.g).sort(), T.now.map(x => x.g.id).sort()); assert.deepEqual(F.new.map(x => x.g).sort(), D.moved.new.map(x => x[0]).sort()); assert.deepEqual(F.wait.map(x => x.g).sort(), W.map(x => x.g.id).sort());
   for (const x of F.new) { const g = D.goods.find(y => y.id === x.g); assert.ok(g.ai.up.length && !g.ai.dn.length, g.n); assert.equal(x.e.split('멍').length - 1, barks(verdict(g, D.marts[x.m][0], x.p)), g.n); }
+  // 싸지는 것: 지금 값에는 두 번 짖고, 적어 둔 할인 값은 지금보다 싸고 두 번 넘게 나온 값이다
+  for (const x of F.wait) { const g = D.goods.find(y => y.id === x.g), m = D.marts[x.m][0], j = g.m[m], p = +x.e.replace(/\D/g, ''); assert.equal(word(verdict(g, m, x.p)), '기다리세요', g.n); assert.ok(p === j.t && p < x.p && j.p.filter(y => y && y <= p * 1.02).length > 1, `${g.n} ${p}`); }
   // 찾기 화면의 "새로 나온 것"도 같은 물건이고, 주마다 센 수의 끝이 이번 주다
   assert.deepEqual(moved(D).up.map(x => x.g.id), D.moved.new.map(x => x[0]).slice(0, 18)); assert.equal(D.moved.each.at(-1) ?? 0, D.moved.new.length);
 });
-test('"얼마 되면 물고 있을게요"는 다음 조사에서 그 값이 나오면 모든 물건과 마트에서 지켜진다', t => {
-  const day = '2099-01-01', E = { ...D, days: [...D.days, day] }; let n = 0;
-  for (const g of D.goods) for (const m in g.m) {
-    const p = goal(g, m); if (!p) continue; n++; assert.ok(p < g.m[m].l);
-    const y = { ...g, m: Object.fromEntries(Object.entries(g.m).map(([k, j]) => [k, { ...j, d: day, l: k === m ? p : j.l, p: [...j.p, k === m ? p : j.l] }])) }; useDays(E); const ok = tally(E, [y]).now.length; useDays(D); assert.ok(ok, `${g.n} ${m} ${p}`);
+test('털어!: 고른 묶음마다 남는 물건과 막대가 자료와 같다', () => {
+  const h = readFileSync('site/index.html', 'utf8'), { g, k, n, s } = JSON.parse(h.match(/id="lit">(.*?)<\/script>/s)[1]), F = feed(D), ai = D.goods.filter(x => x.ai).map(x => x.id), id = a => a.map(i => g[i][0]);
+  assert.equal(n, ai.length); assert.deepEqual(g.slice(0, n).map(x => x[0]), ai, '쏟아지는 것은 AI가 추천한 물건 모두'); assert.ok(g.every(x => k[x[1]]));
+  for (const t of ['now', 'new', 'wait']) {
+    assert.equal(!!s[t], F[t].length > 0 || t === 'now', t); if (!s[t]) continue; const { a, d, e } = s[t], end = d.at(-1);
+    assert.deepEqual(id(end[2]).sort(), F[t].map(x => x.g).sort(), `${t}: 털고 남는 것은 첫 화면의 그 묶음`); assert.ok(end[2].every(i => i < n)); assert.ok(a.length === 3 && e); for (const [y, z, l] of d) { assert.equal(md(y), z); assert.equal(new Set(l).size, l.length); }
   }
-  t.diagnostic(`${n}곳에서 확인`); for (const x of feed(D).eye) if (x.e.startsWith('되면')) assert.equal(goal(D.goods.find(g => g.id === x.g), D.marts[x.m][0]), x.p);
+  assert.ok(h.includes(`<span id="f0">AI가 추천한 ${n}개 중</span>`)); assert.equal([...h.match(/class="bars"[^>]*>(.*?)<input/s)[1].matchAll(/<b>(\d+)<\/b>/g)].map(x => x[1]).join(), s.now.d.map(x => x[2].length).join());
+  if (s.new) assert.deepEqual(s.new.d.map(x => x[2].length), D.moved.each, '주마다 새 추천의 수');
+  // 싸지는 것의 막대: 그날 그 마트에서 정말 할인 값이던 물건만
+  if (s.wait) { const W = waits(D); assert.equal(s.wait.d.at(-1)[3], 0, '지금은 하나도 할인이 아니다'); for (const [y, , l] of s.wait.d.slice(0, -1)) { const i = D.days.indexOf(y); assert.deepEqual(id(l).sort(), W.filter(x => x.v.j.p[i] && x.v.j.p[i] <= x.v.j.t * 1.04).map(x => x.g.id).sort(), y); } for (const x of W) assert.ok(x.v.j.l > x.v.j.t * 1.04, x.g.n); }
 });
 // 받아쓰기는 가끔 틀린다. AI가 추천한 157개의 이름에서 한 글자의 홀소리나 받침을 바꿔 세 번씩 부른다
 test('한 글자를 잘못 받아써도 찾는다', t => {

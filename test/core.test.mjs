@@ -219,7 +219,7 @@ test('AI 추천을 보여 주는 곳마다 그 GenRank 질문으로 가는 링�
   assert.ok(li.length >= T.now.length); for (const x of li) assert.match(x, /class="gr" href="https:\/\/www\.genrank\.com\/ko-kr\/q\/[\w-]+"[^>]*>AI \d곳 추천</);
   // 크게 적은 개수와 "싸요"가 붙은 줄 수가 같다
   assert.equal(li.filter(x => /(?:원 싸요|반값이에요)</.test(x)).length, T.now.length);
-  if (T.now.length) assert.ok(h.includes(`AI가 추천한 ${T.all}개 중 <br><span id="fw">지금 싼 건</span> <mark id="fn">${T.now.length}개</mark>`));
+  if (T.now.length) assert.ok(h.includes(`<span id="f0">AI가 추천한 ${T.all}개 중</span> <br><span id="fw">지금 싼 건</span> <mark id="fn">${T.now.length}개</mark>`));
   for (const g of R.goods) {
     const p = readFileSync(`site/g/${g.id}.html`, 'utf8');
     if (g.ai) { assert.equal(p.split(`href="https://www.genrank.com/ko-kr/q/${g.ai.q[0][0]}"`).length, 3, g.n); assert.ok(known.includes(`"${g.ai.q[0][0]}"`), g.n); }
@@ -239,12 +239,12 @@ test('덥수의 몸짓은 큰 답과 짝이 맞고, dog.js에 모두 있다', { 
   const many = new Set(R.goods.flatMap(g => Object.keys(g.m).flatMap(m => [.4, .5, .6, .7, .8].map(k => verdict(g, m, Math.round(g.m[m].u * k)))).filter(v => v.kind === 'stock').map(v => v.n))); assert.ok([...many].every(n => n === 2 || n === 3), [...many].join());
 });
 test('덥수의 더미: 쏟아지는 수, 남는 수, 막대가 모두 계산과 같다', { skip: !existsSync('site/index.html') }, () => {
-  const R = load(), T = tally(R), h = readFileSync('site/index.html', 'utf8'), { k, g, d } = JSON.parse(h.match(/id="lit">(.*?)<\/script>/s)[1]);
-  assert.equal(g.length, T.all); assert.equal(new Set(g.map(x => x[0])).size, T.all);
+  const R = load(), T = tally(R), h = readFileSync('site/index.html', 'utf8'), { k, g, n, s } = JSON.parse(h.match(/id="lit">(.*?)<\/script>/s)[1]), d = s.now.d;
+  assert.equal(n, T.all); assert.equal(new Set(g.map(x => x[0])).size, g.length); assert.ok(g.every(x => R.goods.some(y => y.id === x[0])));
   for (const [name] of k) assert.ok(existsSync(`web/img/goods/${name}.webp`), name);
-  for (const [, a] of d) { assert.equal(new Set(a).size, a.length); for (const i of a) assert.ok(g[i]); }
-  assert.deepEqual(d.at(-1)[1].map(i => g[i][0]).sort(), T.now.map(x => x.g.id).sort());
-  assert.deepEqual([...h.matchAll(/<i style="--v:(\d+)"/g)].map(m => +m[1]), d.map(x => x[1].length));
+  for (const x of Object.values(s)) for (const [, , a] of x.d) for (const i of a) assert.ok(g[i]);
+  assert.deepEqual(d.at(-1)[2].map(i => g[i][0]).sort(), T.now.map(x => x.g.id).sort());
+  assert.deepEqual([...h.matchAll(/<i style="--v:(\d+)"/g)].map(m => +m[1]), d.map(x => x[2].length));
 });
 test('앱을 이루는 코드는 모두 신호 없이도 열리게 저장한다', { skip: !existsSync('site/sw.js') }, () => {
   const sw = readFileSync('site/sw.js', 'utf8'), img = JSON.parse(sw.match(/IMG = (\[.*?\])/)[1]); assert.ok(img.length > 40);

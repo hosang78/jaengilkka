@@ -1,21 +1,25 @@
-// 덥수의 더미. AI가 추천한 물건이 덥수 위로 모두 쏟아지고, 덥수가 몸을 털면 지금 평소보다 싼 것만 남는다.
-// 날짜 막대를 누르면 그 조사일에 쌌던 만큼 다시 쌓인다. 물건은 저마다 공 하나로 셈하고, 다 멈추면 계산도 멈춘다
+// 덥수의 더미. AI가 추천한 물건이 덥수 위로 모두 쏟아지고, 덥수가 몸을 털면 첫 화면에서 고른 묶음(싼 것, AI 새 추천, 싸지는 것)만 남는다.
+// 저절로 털지 않는다. 손님이 털어야 보이고, 화면을 벗어났다 오면 다시 쏟아져서 또 털어야 한다. 날짜 막대를 누르면 그날의 것만 다시 쌓인다. 물건은 저마다 공 하나로 셈하고, 다 멈추면 계산도 멈춘다
 import { dog } from './dog.js';
+import { bars } from './core.js';
 
 const G = 2600, STEP = 1 / 120, CELL = 80, { random, hypot, min, max, sin, cos, abs, sqrt } = Math;
 const rnd = (a, b) => a + random() * (b - a);
 
-/** open(id): 물건을 눌렀을 때 갈 주소. still: 움직임을 줄인 설정 */
-export function heap(box, { open, still, fur, born }) {
-  const $ = s => box.querySelector(s), st = $('#st'), bars = [...box.querySelectorAll('.bars i')], range = $('#wr');
-  const { k: kinds, g: goods, d: days } = JSON.parse(document.querySelector('#lit').textContent), last = days.length - 1, now = new Set(days[last][1]);
+/** open(id): 물건을 눌렀을 때 갈 주소. still: 움직임을 줄인 설정. follow(f): 첫 화면에서 고른 묶음이 바뀔 때마다 f(이름) */
+export function heap(box, { open, still, fur, born, follow }) {
+  const $ = s => box.querySelector(s), st = $('#st'), row = $('.bars'), range = $('#wr');
+  // 묶음마다 a 지금의 말, b 지난 날의 말, c 막대 위의 말, e 마지막 막대의 이름, f 맨 아래 설명, d [날, 날의 이름, 물건들, 막대의 개수]
+  const { k: kinds, g: goods, n: total, s: sets } = JSON.parse(document.querySelector('#lit').textContent); let set = sets.now, days, last, now;
+  const load = () => { days = set.d; last = days.length - 1; now = new Set(days[last][2]); }; load();
   const cv = box.appendChild(document.createElement('canvas')), c2 = cv.getContext('2d'), layer = box.appendChild(document.createElement('div')), sheet = new Image();
   layer.className = 'its'; layer.setAttribute('aria-hidden', 'true');
-  let W = 0, tall = 0, floor = 0, face = {}, dpr = 1, pet = null, all = [], raf = 0, prev = 0, left = 0, slow = 0, calm = 0, turn = 0, full = false, busy = false, seen = false;
+  let W = 0, tall = 0, floor = 0, face = {}, dpr = 1, pet = null, all = [], raf = 0, prev = 0, left = 0, slow = 0, calm = 0, turn = 0, full = false, busy = false, near = false;
 
   // ===== 크기 =====
-  const small = () => sqrt(W * st.clientHeight * .74 / goods.length / 3.7);
+  const small = () => sqrt(W * st.clientHeight * .74 / total / 3.7);
   const big = n => min(W > 800 ? 62 : 33, (W - 14) / 12, sqrt(.45 * W * st.clientHeight / max(n, 1) / 4.3));
+  const flat = n => n < 7 || n * big(n) * 1.9 < W;
   const fit = () => {
     W = box.clientWidth; tall = box.clientHeight; dpr = min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = tall * dpr;
     const d = $('#dog2'), w = d.offsetWidth, foot = d.offsetTop + st.offsetTop + w * 426 / 440; floor = foot + w * .05;
@@ -73,19 +77,19 @@ export function heap(box, { open, still, fur, born }) {
 
   /** 남는 물건은 크게 키워 누를 수 있게 한다 */
   function grow(b) {
-    const [k, h] = kinds[goods[b.i][1]], e = document.createElement('a'), n = all.filter(x => x.keep).length; b.R = b.R0 = big(n); b.A = n > 6 ? rnd(-.3, .3) : 0;
+    const [k, h] = kinds[goods[b.i][1]], e = document.createElement('a'), n = all.filter(x => x.keep).length; b.R = b.R0 = big(n); b.A = flat(n) ? 0 : rnd(-.3, .3);
     e.href = open(goods[b.i][0]); e.tabIndex = -1; e.style.setProperty('--r', `${b.R0 * 1.18}px`); e.innerHTML = `<img src="img/goods/${k}.webp" alt="" draggable="false"${h ? ` style="filter:hue-rotate(${h}deg)"` : ''}>`;
     e.addEventListener('click', v => { v.preventDefault(); location.href = open(goods[b.i][0]); }); b.el = layer.appendChild(e);
   }
-  /** 여섯 개까지는 덥수 앞에 한 줄로 선다 */
-  const line = () => { const a = all.filter(b => b.keep && !b.gone).sort((p, q) => p.x - q.x), n = a.length; layer.classList.toggle('row', n < 7); a.forEach((b, i) => { if (n > 6) delete b.slot; else b.slot = W / 2 + (i - (n - 1) / 2) * min(W / max(n, 4), (W - 6) / n); }); };
+  /** 화면 폭에 들어가면 덥수 앞에 한 줄로 선다. 휴대폰에서는 여섯 개까지 */
+  const line = () => { const a = all.filter(b => b.keep && !b.gone).sort((p, q) => p.x - q.x), n = a.length; layer.classList.toggle('row', flat(n)); a.forEach((b, i) => { if (!flat(n)) delete b.slot; else b.slot = W / 2 + (i - (n - 1) / 2) * min(W / max(n, 4), (W - 6) / n); }); };
 
   // ===== 말 =====
-  const say = (a, n, z) => { $('#fw').textContent = a; $('#fn').textContent = n; $('#fe').textContent = z; };
-  const tell = () => say('지금 싼 건', `${all.filter(b => !b.out).length}개`, '');
+  const say = (a, n, z, t = set.a[0]) => { $('#f0').textContent = t; $('#fw').textContent = a; $('#fn').textContent = n; $('#fe').textContent = z; }, ask = () => say(set.a[1], '몇 개', '?');
+  const tell = () => say(set.a[1], `${all.filter(b => !b.out).length}개`, '');
   const show = k => {
-    const n = days[k][1].length, d = k === last; bars.forEach((b, i) => b.classList.toggle('on', i === k)); range.value = k; range.setAttribute('aria-valuetext', `${days[k][0]}, ${n}개`);
-    if (!n) say(d ? '지금 싼 건' : `${days[k][0]}엔`, '없어요', ''); else say(d ? '지금 싼 건' : `${days[k][0]}엔`, `${n}개`, d && n <= goods.length / 10 ? '뿐' : '');
+    const [, t, a, v = a.length] = days[k], [top, head, tail] = k === last ? set.a : [set.b[0], `${t}${set.b[1]}`, set.b[2]]; row.querySelectorAll('i').forEach((b, i) => b.classList.toggle('on', i === k)); range.value = k; range.setAttribute('aria-valuetext', `${t}, ${v}개`);
+    if (a.length) say(head, `${a.length}개`, tail, top); else say(head, '없어요', '', top);
   };
   const mood = n => pet?.do(n > 14 ? 'dance' : n ? 'hold' : 'tilt');
   const ready = v => { $('#then').classList.toggle('off', !v); $('#shake').hidden = v; };
@@ -93,10 +97,10 @@ export function heap(box, { open, still, fur, born }) {
   // ===== 장면 =====
   /** 그 조사일에 쌌던 물건만 남긴다 */
   function pick(k, at) {
-    const on = new Set(days[k][1]), R = big(on.size); turn++; busy = full = false; ready(true); show(k); mood(on.size);
+    const on = new Set(days[k][2]), R = big(on.size); turn++; busy = full = false; ready(true); show(k); mood(on.size);
     for (const b of all) if (!on.has(b.i) || !b.keep) { b.gone = 1; delete b.wait; }
     const have = new Set(all.filter(b => !b.gone).map(b => b.i)); let j = 0;
-    for (const b of all) if (!b.gone) { b.R = R; b.A = on.size > 6 ? rnd(-.3, .3) : 0; delete b.wait; }
+    for (const b of all) if (!b.gone) { b.R = R; b.A = flat(on.size) ? 0 : rnd(-.3, .3); delete b.wait; }
     for (const i of on) if (!have.has(i)) { const b = make(i, rnd(R, W - R), at ?? st.offsetTop - R - 34 * j++, R); b.keep = 1; all.push(b); }
     for (const b of all) if (b.keep && !b.gone && !b.el) grow(b);
     line(); stir();
@@ -104,37 +108,46 @@ export function heap(box, { open, still, fur, born }) {
   /** 셈을 미리 끝낸 멈춘 그림 */
   const rest = () => { all.splice(0).forEach(b => b.el?.remove()); pick(last); for (let i = 0; i < 700; i++) step(); draw(); };
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  const clear = () => { turn++; busy = full = false; all.splice(0).forEach(b => b.el?.remove()); draw(); ready(false); ask(); pet.do('hold', 0); };
+  /** 157개가 덥수 위로 쏟아진다. 털기 전에는 답을 보이지 않는다 */
   async function rain() {
-    const me = ++turn; all.splice(0).forEach(b => b.el?.remove()); full = busy = true; ready(false); say('지금 싼 건', '몇 개', '?'); pet.do('hold');
-    const r = small(); goods.map((_, i) => i).sort(() => random() - .5).forEach((i, n) => all.push(make(i, rnd(r, W - r), -20 - n * 5.6, r))); stir();
-    await wait(1150); if (me !== turn) return; pet.do('peek'); busy = false;
-    await wait(6500); if (me === turn) shake(); // 직접 털어 볼 시간을 준다. 누르지 않으면 스스로 턴다
+    clear(); const me = turn, r = small(); full = true;
+    goods.slice(0, total).map((_, i) => i).sort(() => random() - .5).forEach((i, n) => all.push(make(i, rnd(r, W - r), -20 - n * 5.6, r))); stir();
+    await wait(1150); if (me === turn) pet.do('peek');
   }
   async function shake() {
     const me = ++turn; busy = true; full = false; pet.do('shake'); $('#shake').hidden = true;
     for (const b of all) { b.keep = now.has(b.i) ? 1 : 0; b.wait = b.keep ? rnd(.5, .75) : rnd(.08, .78); } line(); stir();
-    await wait(1250); if (me !== turn) return; busy = false; show(last); ready(true); mood(now.size); pet.hop(26);
+    await wait(1250); if (me !== turn) return; busy = false; show(last); $('#fn').animate({ scale: [1.35, 1] }, { duration: 420, easing: 'cubic-bezier(.2,1.6,.4,1)' }); ready(true); pet.do('dance').hop(30);
+    await wait(1500); if (me === turn) mood(now.size);
   }
   const again = () => { if (busy) return; full ? shake() : rain(); };
 
+  /** 첫 화면에서 다른 묶음을 고르면 여기도 그 묶음으로 바뀐다 */
+  function use(k) {
+    if (!sets[k] || sets[k] === set) return; set = sets[k]; load();
+    row.style.setProperty('--c', days.length); row.style.setProperty('--m', max(...days.map(d => d[3] ?? d[2].length))); row.querySelectorAll('i').forEach(b => b.remove()); row.insertAdjacentHTML('afterbegin', bars(days.map(d => [d[0], d[3] ?? d[2].length]), set.e)); range.max = last; $('#fq').textContent = set.c; [$('#f1').textContent, $('#f2').textContent] = set.f;
+    if (!pet) show(last); else if (still) rest(); else if (near) rain(); else clear();
+  }
+
   // ===== 손짓 =====
   range.addEventListener('input', () => pick(+range.value));
-  $('#shake').addEventListener('click', () => { if (full) shake(); });
-  $('#redo').addEventListener('click', again); st.addEventListener('click', again);
+  for (const e of [$('#shake'), $('#redo'), st]) e.addEventListener('click', () => { if (near) again(); else st.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); // 단추만 보이는 자리에서 누르면 덥수부터 보인다
   // 휴대폰을 흔들면 덥수도 몸을 턴다. 허락을 받아야 하는 기기에서는 묻지 않으며, 신호가 오는 기기에서만 안내를 보인다
-  let hits = [], near = false;
+  let hits = [];
   const jolt = e => {
     const a = e.acceleration, t = performance.now(); if (!a || a.x === null) return; $('#tip').hidden = false; if (!near || hypot(a.x, a.y, a.z) < 14) return;
-    hits = [...hits.filter(x => t - x < 800), t]; if (hits.length > 4) { hits = []; again(); }
+    hits = [...hits.filter(x => t - x < 800), t]; if (hits.length > 4) { hits = []; if (full) shake(); }
   };
 
   new IntersectionObserver(async (v, o) => { // 가까이 오면 준비하고
-    if (!v[0].isIntersecting) return; o.disconnect(); sheet.src = box.dataset.sheet; pet = dog($('#dog2'), 'hold', null, fur()); born(pet); fit(); try { await sheet.decode(); } catch { seen = true; } try { seen ||= !!sessionStorage.getItem('heap'); } catch { /* 저장이 막혀도 볼 수 있다 */ }
-    if (seen || still) rest(); else { ready(false); say('지금 싼 건', '몇 개', '?'); }
-    new IntersectionObserver(w => { // 눈에 들어오면 쏟는다
-      near = w[0].isIntersecting; if (!near || seen || still) return; seen = true; try { sessionStorage.setItem('heap', 1); } catch { /* 다음에 또 보여도 괜찮다 */ } rain();
-    }, { threshold: .55 }).observe(st);
-    if (!still) addEventListener('devicemotion', jolt);
+    if (!v[0].isIntersecting) return; o.disconnect(); sheet.src = box.dataset.sheet; pet = dog($('#dog2'), 'hold', null, fur()); born(pet); fit(); let lost = false; try { await sheet.decode(); } catch { lost = true; }
+    if (still || lost) { near = true; rest(); return; } clear(); // 그림을 못 받았으면 쏟지 않고 답을 보인다
+    // 덥수가 눈에 들어오면 쏟고, 덥수와 막대가 모두 화면을 벗어나면 치운다
+    new IntersectionObserver(w => { const e = w.at(-1); if (!near && (e.intersectionRatio >= .55 || e.intersectionRect.height > innerHeight * .45)) { near = true; rain(); } }, { threshold: [.2, .3, .4, .55] }).observe(st);
+    const on = new Set(), out = new IntersectionObserver(w => { for (const e of w) e.isIntersecting ? on.add(e.target) : on.delete(e.target); if (!on.size && near) { near = false; clear(); } }); out.observe(st); out.observe($('.ctl'));
+    addEventListener('devicemotion', jolt); addEventListener('pageshow', e => { if (e.persisted) near ? rain() : clear(); });
   }, { rootMargin: '300px' }).observe(st);
-  let w0 = innerWidth; addEventListener('resize', () => { if (innerWidth === w0 || !pet) return; w0 = innerWidth; turn++; busy = full = false; fit(); rest(); });
+  let w0 = innerWidth; addEventListener('resize', () => { if (innerWidth === w0 || !pet) return; w0 = innerWidth; const done = !full && all.length; fit(); if (still || done) { turn++; busy = full = false; rest(); } else near ? rain() : clear(); });
+  follow(use);
 }
