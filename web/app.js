@@ -35,14 +35,14 @@ function yard() {
   /** 이름, 값, 한마디. 바탕은 답의 색이다 */
   const tell = () => {
     const y = x(), q = $('#gotQ'); hero.dataset.k = y.k; $('#got').href = $('#what').href = `${up}g/${y.g}.html#m${y.m}`;
-    $('#what').innerHTML = `<b>${esc(y.n)}${icon('go')}</b><strong>${won(y.p)}<em>${esc(y.e)}</em></strong>`; $('#whatS').textContent = y.s;
+    $('#says').textContent = y.b; $('#what').innerHTML = `<b>${esc(y.n)}${icon('go')}</b><strong>${won(y.p)}<em>${esc(y.e)}</em></strong>`; $('#whatS').textContent = y.s;
     q.hidden = !y.a; if (y.a) { q.textContent = y.a; q.href = Q(y.q[0]); q.title = `GenRank 질문: ${y.q[1]}`; }
     $('#turn').hidden = F[on].length < 2; count(at[on]); again($('#what'), 'pop'); history.replaceState({ ...history.state, at: [on, at[on], Date.now()] }, '');
   };
   /** 기다릴 것은 머리에 얹고 꼼짝 않고, 나머지는 문다. 새 추천은 고개로 답하고 나서 문다 */
   const sit = () => {
-    clearTimeout(later); const y = x(), u = it(); if (held()) { pet.do('wait', u).hop(20); return; }
-    pet.do('fetch', u).hop(34); if (on === 'new' && !calm) later = setTimeout(() => { pet.do(/^멍멍/.test(y.e) ? 'no' : 'yes', u); later = setTimeout(() => pet.do('fetch', u), 1100); }, 420);
+    clearTimeout(later); again($('#says'), 'say1'); const y = x(), u = it(); if (held()) { pet.do('wait', u).hop(20); return; }
+    pet.do('fetch', u).hop(34); if (on === 'new' && !calm) later = setTimeout(() => { pet.do(/^멍멍/.test(y.b) ? 'no' : 'yes', u); later = setTimeout(() => pet.do('fetch', u), 1100); }, 420);
   };
   // 누른 쪽 화면 밖으로 달려 나가 반대쪽에서 물고 들어온다. 컴퓨터에서는 제목 앞을 가로지른다
   const dash = (a, b, ms, ease) => run.animate([{ transform: `translateX(${a}px)` }, { transform: `translateX(${b}px)` }], { duration: ms, easing: ease, fill: 'forwards' }).finished, side = k => { const r = $('#got').getBoundingClientRect(); return k > 0 ? innerWidth - r.left + 20 : -r.right - 20; };
@@ -50,9 +50,9 @@ function yard() {
     if (busy) return; busy = true; clearTimeout(later);
     const swap = () => { f?.(); at[on] = near(at[on] + move); move = 0; hero.classList.toggle('lift', held()); tell(); };
     try {
-      if (calm) swap(); else { pet.do('run'); $('#tell').classList.add('gone'); await dash(0, side(k), 300, 'cubic-bezier(.6,0,.9,.6)'); swap(); $('#tell').classList.remove('gone'); pet.do('run', it()); const l = side(-k); await dash(l, 0, min(760, 330 + abs(l) * .4), 'cubic-bezier(.2,.7,.3,1)'); }
-      sit();
-    } finally { busy = false; $('#tell').classList.remove('gone'); }
+      if (calm) swap(); else { pet.do('run'); $('#tell').classList.add('gone', 'hush'); await dash(0, side(k), 300, 'cubic-bezier(.6,0,.9,.6)'); swap(); $('#tell').classList.remove('gone'); pet.do('run', it()); const l = side(-k); await dash(l, 0, min(760, 330 + abs(l) * .4), 'cubic-bezier(.2,.7,.3,1)'); }
+      $('#tell').classList.remove('hush'); sit();
+    } finally { busy = false; $('#tell').classList.remove('gone', 'hush'); }
     const t = want; want = ''; if (t && t !== on) go(() => pick(t), to2(t)); else if (move) go(null, Math.sign(move)); // 달리는 동안 누른 것은 이어서 한다
   };
   const to2 = k => order.indexOf(k) - order.indexOf(on), mark = k => { tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === k)); dispatchEvent(new CustomEvent('tab', { detail: k })); }, pick = k => { on = k; mark(k); };

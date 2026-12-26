@@ -181,12 +181,23 @@ export const thanUsual = t => t.replace(/^반값/, '평소의 반값').replace(/
 export const best = (D, g) => { const t = tally(D, [g]); return [...t.now, ...t.wait, ...t.same][0]; };
 /** 기다리면 싸지는 것: 할인이 넉 달에 한 번보다 잦은데 지금은 할인이 아닌 물건. 맛만 다르고 값이 같은 것은 하나만 */
 export const waits = (D, goods) => uniq(tally(D, goods).wait.filter(x => x.v.why === 'full'));
-/** 덥수가 물어 올 것 하나. g 번호, m 마트 번호, i 그림, h 그림 색, n 이름, p 값, e 한마디, s 작은 글, a AI 추천, q GenRank 질문, k 답의 색 */
-const bite = (D, { g, m, v }, x) => ({ g: g.id, m: mi(D, m), i: art(g), h: tint(g), n: g.n, p: v.P, s: [g.z, seller(g, m)].filter(Boolean).join(', '), a: '', q: g.ai ? g.ai.q[0].slice(0, 2) : [], k: skin(v), ...x });
+/** 덥수의 대답. "덥수야, 사도 돼?"라는 제목에 첫 화면이 바로 답한다 */
+export const says = v => `${barks(v) > 1 ? '멍멍!' : '멍!'}\n${word(v)}`; // 키 큰 휴대폰에서는 두 줄, 나머지에서는 한 줄로 이어진다
+/** 대답 아래에 붙는 까닭 한 줄 */
+const since = v => {
+  const j = v.j;
+  if (v.kind === 'go') return `${eun(v.o.m)} ${won(v.o.p)}`;
+  if (v.c) return `${eun(v.c.m)} ${won(v.c.p)}`;
+  if (v.why === 'here') return '여기는 늘 싸요';
+  if (/stock|good/.test(v.kind)) return thanUsual(cut(v));
+  return { full: `할인하면 ${won(j.t)}`, last: `${md(j.d)}에는 ${won(j.l)}`, over: `평소보다 ${won(v.gap)} 비싸요`, bit: `평소보다 ${won(v.gap)} 비싸요`, held: v.h?.n > 1 && v.h.ok * 2 > v.h.n ? `전에 ${v.h.n}번 중 ${v.h.ok}번 싸졌어요` : '전에는 싸질 때가 많았어요', stay: '기다려도 잘 안 내려요', near: '할인할 때 값이에요', fresh: '오래 두기 어려워요', rose: '기다려도 잘 안 내려요', else: `${eun(v.alt?.m || '')} 평소 ${won(v.alt?.p || 0)}`, same: `${v.alt?.m} 평소 값이에요`, once: '할인이 드물어요', seldom: '할인이 드물어요', settled: '요즘 평소 값이에요' }[v.why] || '늘 비슷한 값이에요';
+};
+/** 덥수가 물어 올 것 하나. g 번호, m 마트 번호, i 그림, h 그림 색, n 이름, p 값, b 덥수의 대답, e 까닭 한 줄, s 작은 글, a AI 추천, q GenRank 질문, k 답의 색 */
+const bite = (D, { g, m, v }, x) => ({ g: g.id, m: mi(D, m), i: art(g), h: tint(g), n: g.n, p: v.P, b: says(v), s: [g.z, seller(g, m)].filter(Boolean).join(', '), a: '', q: g.ai ? g.ai.q[0].slice(0, 2) : [], k: skin(v), ...x });
 const told = (g, w) => g.ai ? `AI ${g.ai.m.length}곳${w}` : '';
-export const biteNow = (D, x) => bite(D, x, { e: thanUsual(cut(x.v)), a: told(x.g, ' 추천') });
-const biteNew = (D, x) => bite(D, x, { n: nick(x.g), e: `${barks(x.v) > 1 ? '멍멍!' : '멍!'} ${word(x.v)}`, a: told(x.g, '이 새로 추천') });
-const biteWait = (D, x) => bite(D, x, { e: `할인하면 ${won(x.v.j.t)}`, a: told(x.g, ' 추천') });
+export const biteNow = (D, x) => bite(D, x, { e: since(x.v), a: told(x.g, ' 추천') });
+const biteNew = (D, x) => bite(D, x, { n: nick(x.g), e: since(x.v), a: told(x.g, '이 새로 추천') });
+const biteWait = (D, x) => bite(D, x, { e: since(x.v), a: told(x.g, ' 추천') });
 /** 세 묶음에 차례로 나올 것들 */
 export function feed(D) {
   const said = x => x.g.ai.m.length, one = (a, f) => a.filter((x, i) => a.findIndex(y => f(y) === f(x)) === i);

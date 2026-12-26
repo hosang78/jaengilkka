@@ -41,6 +41,13 @@ jobs:
           python3 scripts/og.py
           node --test test/*.test.mjs
           python3 test/test_calc.py
+      - name: 화면 검사 # 새 이름과 값에서도 넘치거나 겹치지 않는지. 문제가 있어도 새 값은 올리고 실행 기록에 남긴다
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          pip install --quiet playwright
+          python3 test/screens.py | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
       - name: 바뀐 자료 저장
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         continue-on-error: true # 저장을 못 해도 사이트는 새로 연다

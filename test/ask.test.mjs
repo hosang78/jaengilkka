@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { useDays, verdict, word, barks, act, each, apart, skin, tally, esc, feed, waits, moved, md } from '../web/core.js';
 import { ask, number, martFor, options } from '../web/ask.js';
 const D = useDays(JSON.parse(readFileSync('site/data.json', 'utf8'))), hear = (t, pet) => { const a = ask(D, t, pet); return { ...a, name: a.pick && `${a.pick.n} ${a.pick.z}` }; };
@@ -71,7 +71,10 @@ test('첫 화면의 세 묶음: 적은 수와 물건이 자료와 같고, 새 �
   const want = [T.now.length && ['now', '2주마다 바뀌는', `싼 것 ${T.now.length}개`], D.moved.new.length && ['new', '매주 바뀌는', `AI 새 추천 ${D.moved.new.length}개`], W.length && ['wait', '기다리면', `싸지는 것 ${W.length}개`]].filter(Boolean);
   assert.deepEqual(chips, want.map(([k, a, b], i) => [k, String(!i), a, b])); const x0 = F[want[0][0]][0]; assert.ok(h.includes(`<a id="what" href="g/${x0.g}.html#m${x0.m}"><b>${esc(x0.n)}<`)); assert.ok(h.includes(`<b id="nth">1/${F[want[0][0]].length}</b>`));
   assert.deepEqual(F.now.map(x => x.g).sort(), T.now.map(x => x.g.id).sort()); assert.deepEqual(F.new.map(x => x.g).sort(), D.moved.new.map(x => x[0]).sort()); assert.deepEqual(F.wait.map(x => x.g).sort(), W.map(x => x.g.id).sort());
-  for (const x of F.new) { const g = D.goods.find(y => y.id === x.g); assert.ok(g.ai.up.length && !g.ai.dn.length, g.n); assert.equal(x.e.split('멍').length - 1, barks(verdict(g, D.marts[x.m][0], x.p)), g.n); }
+  for (const x of F.new) { const g = D.goods.find(y => y.id === x.g); assert.ok(g.ai.up.length && !g.ai.dn.length, g.n); }
+  // 말풍선: 제목의 "사도 돼?"에 덥수가 바로 답한다. 짖는 횟수와 답이 물건 화면과 같고, 까닭 한 줄이 비지 않는다
+  for (const x of Object.values(F).flat()) { const g = D.goods.find(y => y.id === x.g), v = verdict(g, D.marts[x.m][0], x.p), [woof, say] = x.b.split('\n'); assert.equal(woof.split('멍').length - 1, barks(v), g.n); assert.equal(say, word(v), g.n); assert.ok(x.e && x.e.length < 19 && !/undefined|NaN|0원/.test(x.e.replace(/\d0원/g, '')), `${g.n} ${x.e}`); }
+  assert.ok(h.includes(`<p id="says">${x0.b}</p>`));
   // 싸지는 것: 지금 값에는 두 번 짖고, 적어 둔 할인 값은 지금보다 싸고 두 번 넘게 나온 값이다
   for (const x of F.wait) { const g = D.goods.find(y => y.id === x.g), m = D.marts[x.m][0], j = g.m[m], p = +x.e.replace(/\D/g, ''); assert.equal(word(verdict(g, m, x.p)), '기다리세요', g.n); assert.ok(p === j.t && p < x.p && j.p.filter(y => y && y <= p * 1.02).length > 1, `${g.n} ${p}`); }
   // 찾기 화면의 "새로 나온 것"도 같은 물건이고, 주마다 센 수의 끝이 이번 주다
@@ -99,4 +102,9 @@ test('한 글자를 잘못 받아써도 찾는다', t => {
   };
   for (const g of D.goods.filter(g => g.ai)) for (let k = 0; k < 3; k++) { n++; if (ask(D, `덥수야 ${slip(g.ai.line.split('·')[0])} 사도 돼`).goods.some(x => x.ai?.line === g.ai.line)) ok++; }
   t.diagnostic(`${n}번 가운데 ${ok}번 찾음`); assert.ok(ok > n * .95, `${ok}/${n}`);
+});
+test('화면마다 제목, 설명, 공유 글, 공유 그림이 모두 다르다', () => {
+  const pages = ['site', 'site/g', 'site/q'].flatMap(d => readdirSync(d).filter(f => f.endsWith('.html')).map(f => `${d}/${f}`)), seen = {};
+  for (const f of pages) { const h = readFileSync(f, 'utf8'); for (const [k, r] of Object.entries({ 제목: /<title>(.*?)</, 설명: /name="description" content="(.*?)"/, 공유제목: /og:title" content="(.*?)"/, 공유글: /og:description" content="(.*?)"/, 공유그림: /og:image" content="(.*?)"/ })) { const t = h.match(r)?.[1]; assert.ok(t?.length > 5, `${f} ${k}`); const a = seen[k] ??= new Map(); assert.ok(!a.has(t), `${k}이 같다: ${f}, ${a.get(t)}: ${t}`); a.set(t, f); } }
+  assert.equal(seen.제목.size, pages.length); assert.ok(pages.length > D.goods.length + D.qs.length);
 });
