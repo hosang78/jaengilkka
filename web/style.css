@@ -1,3 +1,9 @@
+/* 화면 규칙. 색과 치수는 페이지 머리의 :root에 있다(scripts/build.mjs의 TOKEN)
+   순서  물음(제목), 고르는 세 칸, 대답(말풍선), 이름과 값, 부르기, 찾기. 한 화면에 답은 하나
+   색    바탕이 곧 답이다. --yel 살 때, --sky 기다릴 때, --mint 필요한 만큼. 글자는 --ink
+   글꼴  나눔스퀘어라운드 하나, 굵기 셋. 폭 390px 휴대폰에서 제목 49px, 답 46px, 구역 제목 22px, 말풍선 21px, 까닭 16px, 작은 글 12~13px
+   여백  양끝 22px, 단추 높이 44px 이상, 모서리 14px
+   검사  test/screens.py가 크롬으로 열어 넘침, 겹침, 단추 높이, 글자 대비를 잰다. 배포할 때마다 돈다 */
 @font-face{font-family:Body;src:url(body-r.woff2) format("woff2");font-weight:400 500;font-display:swap}
 @font-face{font-family:Body;src:url(body-b.woff2) format("woff2");font-weight:600 700;font-display:swap}
 @font-face{font-family:Body;src:url(body-eb.woff2) format("woff2");font-weight:800 900;font-display:swap}
@@ -123,8 +129,8 @@ dialog{border:0;padding:0 22px calc(24px + env(safe-area-inset-bottom));margin:a
 .hero{overflow:hidden;overflow:clip;transition:background .3s,box-shadow .3s}.hero[data-k=wait]{background:var(--sky);--b:var(--sky)}.hero[data-k=need]{background:var(--mint);--b:var(--mint)}.hero:not([data-k=stock]) #what em{color:inherit}
 #stage{--w:min(100%,max(138px,calc(100dvh - 470px)))}#run{width:100%;will-change:transform}#run #dog{width:var(--w);margin:0 auto}.lift #run #dog{width:calc(var(--w)*.86);margin-top:calc(var(--w)*.146)}/* 머리에 얹을 자리 */
 #stage{position:relative;gap:6px;padding:0 18px 0 12px;touch-action:pan-y}#got{display:block;position:relative;z-index:1}#tell{letter-spacing:-.03em}#tell>*{transition:opacity .15s}#tell.gone>:not(.ord){opacity:0}
-/* 덥수의 대답: 제목의 물음에 말풍선으로 바로 답한다 */
-#says{position:relative;z-index:2;width:fit-content;margin:0 0 8px 3px;padding:6px 13px 7px;border-radius:17px;background:#fff;font-size:min(19px,4.7vw);font-weight:800;line-height:1.25;letter-spacing:-.05em;white-space:nowrap;transform-origin:0 100%;animation:woof .42s .5s var(--pop) backwards}#says:after{content:"";position:absolute;left:-10px;bottom:7px;width:16px;height:16px;background:#fff;clip-path:polygon(100% 0,100% 100%,0 85%)}#says.say1{animation:woof .42s var(--pop)}.hush #says{visibility:hidden}
+/* 덥수의 대답: 제목의 물음에 말풍선으로 바로 답한다. 첫 화면이 뜨는 순간부터 보이고, 덥수가 자리를 잡을 때 한 번 튄다 */
+#says{position:relative;z-index:2;width:fit-content;margin:0 0 8px 3px;padding:6px 13px 7px;border-radius:17px;background:#fff;font-size:min(19px,4.7vw);font-weight:800;line-height:1.25;letter-spacing:-.05em;white-space:nowrap;transform-origin:0 100%;animation:hey .5s .5s}@keyframes hey{45%{transform:scale(1.08)}}#says:after{content:"";position:absolute;left:-10px;bottom:7px;width:16px;height:16px;background:#fff;clip-path:polygon(100% 0,100% 100%,0 85%)}#says.say1{animation:woof .42s var(--pop)}.hush #says{visibility:hidden}
 /* 세 칸: 언제 바뀌나, 무엇이 몇 개인가 */
 .tabs{grid-column:1/-1;display:flex;gap:6px;padding:2px 4px 6px 10px}.tabs button{flex:1 1 auto;min-width:0;height:48px;padding:0 7px;border-radius:14px;background:rgb(255 255 255/.42);line-height:1.28;text-align:center;letter-spacing:-.035em;transition:background .2s,transform .15s}.tabs button:active{transform:scale(.97)}.tabs [aria-pressed=true]{background:#fff}.tabs small,.tabs b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tabs small{font-size:12px;color:inherit;opacity:.85}.tabs b{font-size:15.5px;font-weight:800;letter-spacing:-.055em}.tabs .hot small{color:#B3231B;opacity:1;font-weight:700}
 #what{display:block;text-decoration:none}#what b{display:block;font-size:17px;line-height:1.3}#what b{padding-right:17px}#what .ic{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin:0 -18px 0 1px;opacity:.7}#what strong{display:block;font-size:28px;font-weight:800;line-height:1.2;letter-spacing:-.05em;padding-top:3px}#what em{display:block;font-style:normal;font-size:15px;font-weight:700;letter-spacing:-.045em;color:#B3231B}

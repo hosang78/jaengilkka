@@ -2,7 +2,7 @@
 //   첫 화면, 오늘의 문제, 찾아보기, 장보기 목록, 상품별 g/<번호>.html, 질문별 q/<슬러그>.html, 404, sitemap.xml, robots.txt
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from 'node:fs';
-import { act, feed, says, useDays, holdAll, waits, bars, word, lead, why, gauge, skin, md, tally, homeSale, homeWait, lights, rowAi, aiHtml, lists, answers, moved, row, audit, auditList, questionList, kinds, reason, verdict, Q, C, esc, day, martName, won, mi, barks, each, apart, gaps, nick } from '../web/core.js';
+import { act, feed, says, eul, useDays, holdAll, waits, bars, word, lead, why, gauge, skin, md, tally, homeSale, homeWait, lights, rowAi, aiHtml, lists, answers, moved, row, audit, auditList, questionList, kinds, reason, verdict, Q, C, esc, day, martName, won, mi, barks, each, apart, gaps, nick } from '../web/core.js';
 import { ask, martFor } from '../web/ask.js';
 import { pic, icon, help, setBase, KIND, PROPS, MORE, art, tint } from '../web/art.js';
 const NAME = '덥수야', FULL = '덥수야, 사도 돼?'; // 부르는 말이 곧 이름이다. 덥수룩한 삽살개, 덥석 사기 전에 부르는 개
@@ -248,7 +248,7 @@ writeFileSync('site/llms.txt', `# ${FULL}
 
 ## 화면
 
-- [처음](${SITE}): 열면 덥수가 ${esc(X0.n)}을 물고 “${X0.b.replace('\n', ' ')}”라고 답하고 있음. “덥수야, ${CALL}”처럼 말하거나 적으면 사도 되면 한 번, 아직이면 두 번 짖어 답함. AI 추천에 나온 물건 ${T.all}개 중 2주마다 바뀌는 싼 것 ${T.now.length}개(${md(D.days.at(-1))} 조사), 매주 바뀌는 AI 새 추천 ${FEED.new.length}개(${md(D.week)} 주), 기다리면 싸지는 것 ${FEED.wait.length}개(물건마다 할인 값). “아직”이라고 답한 물건은 싸진 뒤 다시 열면 덥수가 물고 있음
+- [처음](${SITE}): 열면 덥수가 ${eul(X0.n)} 물고 “${X0.b.replace('\n', ' ')}”라고 답하고 있음. “덥수야, ${CALL}”처럼 말하거나 적으면 사도 되면 한 번, 아직이면 두 번 짖어 답함. AI 추천에 나온 물건 ${T.all}개 중 2주마다 바뀌는 싼 것 ${T.now.length}개(${md(D.days.at(-1))} 조사), 매주 바뀌는 AI 새 추천 ${FEED.new.length}개(${md(D.week)} 주), 기다리면 싸지는 것 ${FEED.wait.length}개(물건마다 할인 값). “아직”이라고 답한 물건은 싸진 뒤 다시 열면 덥수가 물고 있음
 - 물건 화면(예: ${SITE}g/${first.g.id}.html): 매장에서 본 값을 넣으면 사세요, 기다리세요 가운데 하나로 답하고 까닭을 한 줄로 적음
 - [찾기](${SITE}find.html): 종류, AI에게 한 질문, 지난주와 달라진 답
 - [가성비](${SITE}value.html): AI가 가성비라고 한 물건을 같은 양의 값으로 ${A.n}번 비교해 ${A.ok}번 가장 쌈

@@ -8,7 +8,7 @@ export const md = d => { const [, m, dd] = d.split('-'); return `${+m}월 ${+dd}
 export const ga = w => w + (jong(w) ? '이' : '가');
 /** 부르는 말: 덥수야, 콩아 */
 export const ya = w => w + (jong(w) ? '아' : '야');
-export const eun = w => w + (jong(w) ? '은' : '는');
+export const eun = w => w + (jong(w) ? '은' : '는'), eul = w => w + (jong(w) ? '을' : '를');
 export const martName = (D, k) => (D.marts.find(m => m[0] === k) || [k, k])[1];
 export const C = k => `https://www.genrank.com/ko-kr/c/${k}`;
 export const Q = s => `https://www.genrank.com/ko-kr/q/${s}`;
@@ -398,8 +398,8 @@ export const topic = g => (TOPIC.find(x => x[0].test(g.c)) || [0, g.c])[1];
 export function aiHtml(D, g, mart, P) {
   if (!g.ai) return `<p class="empty">AI에게 물었을 때 아직 안 나온 물건이에요</p>`;
   const a = g.ai, n = a.m.length, all = D.ais.length, w = worth(D, g, mart, P);
-  return `<p class="qq">AI에게 ${topic(g)}${jong(topic(g)) ? '을' : '를'} 추천해 달라고 했더니</p><ul class="who">${D.ais.map(x => a.m.includes(x) ? `<li class="on">${icon('ok')}${esc(x)}</li>` : `<li>${esc(x)}<span class="sr"> 답에는 없음</span></li>`).join('')}</ul>
-<p class="so">${n === all ? `${all}곳 모두` : `${all}곳 중 <b>${n}곳</b>이`} ${esc(called(g))}${jong(called(g)) ? '을' : '를'} 답했어요</p>${a.v ? `<div class="val"><p>${esc(ga(a.v[0][0]))} “가성비”라고 했어요</p>${w ? `<p>${limText(w)}</p>` : ''}</div>` : ''}
+  return `<p class="qq">AI에게 ${eul(topic(g))} 추천해 달라고 했더니</p><ul class="who">${D.ais.map(x => a.m.includes(x) ? `<li class="on">${icon('ok')}${esc(x)}</li>` : `<li>${esc(x)}<span class="sr"> 답에는 없음</span></li>`).join('')}</ul>
+<p class="so">${n === all ? `${all}곳 모두` : `${all}곳 중 <b>${n}곳</b>이`} ${esc(eul(called(g)))} 답했어요</p>${a.v ? `<div class="val"><p>${esc(ga(a.v[0][0]))} “가성비”라고 했어요</p>${w ? `<p>${limText(w)}</p>` : ''}</div>` : ''}
 <p class="more1"><a href="${Q(a.q[0][0])}">GenRank에서 답 보기 (${md(D.week)} 주)${icon('go')}</a>${a.b ? `<a href="${E(a.b[0])}">GenRank에서 ‘${esc(a.b[1])}’ 보기${icon('go')}</a>` : ''}</p>`;
 }
 // ===== 버티기 =====
