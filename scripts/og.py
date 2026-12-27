@@ -38,6 +38,23 @@ def goods(kind, hue, size):
     return im.resize((size, size), Image.LANCZOS)
 
 
+STAR = [(50, 0), (60, 9), (72, 4), (78, 16), (90, 16), (90, 29), (100, 36), (95, 48), (100, 60), (90, 68), (91, 81), (78, 83), (73, 95), (61, 91), (50, 100), (39, 91), (27, 95), (22, 83), (9, 81), (10, 68), (0, 60), (5, 48), (0, 36), (10, 29), (10, 16), (22, 16), (28, 4), (40, 9)]
+
+
+def label(im):
+    """물건 그림에 할인 딱지를 붙인다. 화면의 딱지(web/style.css의 .dc)와 같은 모양"""
+    n = round(im.width * .56)
+    x = Image.new("RGBA", (n * 4, n * 4))
+    d = ImageDraw.Draw(x)
+    d.polygon([(a * n * 4 / 100, b * n * 4 / 100) for a, b in STAR], fill="#D3342B")
+    d.text((n * 2, n * 2), "할인", "#FFFFFF", ImageFont.truetype(FONT, round(n * 1.6)), anchor="mm")
+    x = x.rotate(-10, Image.BICUBIC).resize((n, n), Image.LANCZOS)
+    out = Image.new("RGBA", (round(im.width * 1.16), im.height))
+    out.alpha_composite(im)
+    out.alpha_composite(x, (round(im.width * .58), round(im.height * .44)))
+    return out
+
+
 def dog(o):
     """덥수가 그 물건을 물고 있는 그림. 몸과 얼굴 사이에 물건을 끼운다"""
     if o.get("tilt"):
@@ -45,8 +62,11 @@ def dog(o):
     if o.get("bark"):  # 물건을 머리에 얹고 짖는다
         im = Image.new("RGBA", (500, 640))
         im.alpha_composite(Image.open(ROOT / "web/img/dog/bark.webp").convert("RGBA"), (0, 80))
-        it = goods(o["i"], o.get("h", 0), 164).rotate(-5, Image.BICUBIC, expand=True)
-        im.alpha_composite(it, (252 - it.width // 2, max(0, 208 - it.getchannel("A").getbbox()[3])))
+        it, mid = goods(o["i"], o.get("h", 0), 164), 82
+        if o.get("dc"):
+            it, mid = label(it), 78
+        it = it.rotate(-5, Image.BICUBIC, expand=True)
+        im.alpha_composite(it, (252 - mid - (it.width - 164) // 4, max(0, 208 - it.getchannel("A").getbbox()[3])))
         return im
     im = Image.open(ROOT / "web/img/dog/back.webp").convert("RGBA")
     it = goods(o.get("i", "packet"), o.get("h", 0), 172)

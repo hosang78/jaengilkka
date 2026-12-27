@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { useDays, verdict, word, barks, act, each, apart, skin, tally, esc, feed, waits, moved, md } from '../web/core.js';
+import { answer, deals, howmuch, labelled, useDays, verdict, word, barks, act, each, apart, skin, tally, esc, feed, waits, moved, md, won } from '../web/core.js';
 import { ask, number, martFor, options } from '../web/ask.js';
 const D = useDays(JSON.parse(readFileSync('site/data.json', 'utf8'))), hear = (t, pet) => { const a = ask(D, t, pet); return { ...a, name: a.pick && `${a.pick.n} ${a.pick.z}` }; };
 // 조사에서 빠진 물건이 생겨도 갱신이 멈추지 않게, 지금 있는 물건으로만 본다
@@ -20,6 +20,17 @@ test('본 값, 1+1, 마트를 함께 말하면 모두 알아듣는다', () => {
   assert.equal(hear('양조간장 501 9800원').price, 9800, '이름에 든 수는 값이 아니다'); assert.equal(hear('2080 치약 4950').price, 4950); assert.equal(hear('비타500 팔천원').price, 8000);
   assert.equal(hear('지에스 더 프레시 너구리').mart, 'GS더프레시'); assert.equal(hear('농협에서 도브').mart, '농협');
   const d = hear('홈플러스에서 맥심 모카골드 삼만 이천원'); assert.equal(d.away, '홈플러스'); assert.equal(d.mart, null, '조사에 없는 마트를 있는 것처럼 답하지 않는다');
+});
+test('할인이라고 하면 알아듣고, 그 말 때문에 물건을 놓치지 않는다', () => {
+  for (const t of ['투게더 할인해서 8,000원인데 사도 돼?', '세일하는 투게더 팔천원', '투게더 특가 8000원', '할인 딱지 붙은 투게더 8,000원인데', '투게더 할인한다는데 사도 돼?', '덥수야 투게더 반값이래']) { const a = hear(t); assert.ok(a.deal, t); if (has('투게더')) assert.match(a.name || '', /^투게더/, t); }
+  for (const t of ['덥수야, 신라면 사도 돼?', '도브 1+1에 14,900원', '이마트에서 다우니 20,600원인데']) assert.ok(!hear(t).deal, t);
+  for (const g of D.goods.filter(x => x.ai)) { const w = g.ai.line.split('·')[0], a = ask(D, `${w} 사도 돼?`), id = x => x.goods.map(y => y.id).join(); for (const t of [`${w} 할인하는데 사도 돼?`, `할인 딱지 붙은 ${w} 사도 돼?`, `${w} 세일이라는데 사도 돼?`]) assert.equal(id(ask(D, t)), id(a), t); }
+});
+test('할인 딱지: 정말 싸면 한 번, 평소 값 그대로거나 더 비싸면 두 번 짖는다. 얼마인지 말하지 않으면 얼마부터 진짜인지 알려 준다', () => {
+  for (const { g, m, A, t } of deals(D)) { const a = ask(D, `${m}에서 ${g.n} ${g.z} 할인해서 ${won(g.m[m].l)}인데 사도 돼?`); if (a.pick === g) assert.deepEqual([a.mart, a.price, a.deal, a.k], [m, g.m[m].l, true, 1], g.n); if (/same|up/.test(t)) assert.equal(A.n, 2, g.n); else if (!/^(go|wait)$/.test(A.v.kind)) assert.equal(A.n, 1, g.n); }
+  for (const { g, m } of deals(D)) assert.equal(martFor(g, null, null, g.m[m].l, true), m, `${g.n}: 같은 값이면 딱지가 붙어 있던 곳`);
+  for (const g of D.goods) { const m = martFor(g, null, null, 0, true), on = Object.keys(g.m).some(x => labelled(g.m[x])); assert.ok(on ? labelled(g.m[m]) : Object.values(g.m).every(x => x.u >= g.m[m].u), g.n); }
+  for (const g of D.goods) for (const m in g.m) { const j = g.m[m], h = howmuch(g, m), p = +h.s.split('\n')[1].replace(/[^\d]/g, ''); assert.equal(h.n, 0); assert.ok(p <= j.u * .92 && p > j.u * .92 - 11, `${g.n} ${m} ${p}`); const a = answer(g, m, p, 1, true); assert.ok(a.t === 'real' || /odd|go|wait/.test(a.v.kind), `${g.n} ${m} ${p} ${a.w}`); }
 });
 test('이름을 잘못 받아써도 부른 이름으로 보인다', () => {
   for (const [t, x, pet] of [['접수야 신라면 사도 돼', '덥수야 신라면 사도 돼?'], ['더 수야 신라면 사도 되', '덥수야 신라면 사도 돼?'], ['덕수야, 신라면 4380원', '덥수야, 신라면 4380원'], ['덥수야 신라면', '덥수야 신라면'], ['우리 호두야 우유 살까', '우리 호두야 우유 살까?', '호두'], ['후두야 우유 살까', '호두야 우유 살까?', '호두'], ['복실아 우유', '복실아 우유'], ['신라면 사도 돼?', '신라면 사도 돼?']]) assert.equal(ask(D, t, pet).show, x);
@@ -65,29 +76,32 @@ test('첫 화면의 단추 셋, 세 가지 사실, 같은 날 가격표, 그때 
   const r = h.match(/class="rec"><span>그때 물었다면\? (.*?), ([^,<]+)<\/span><b data-k="wait"><i>(.*?)<\/i>멍멍! (.*?)원<\/b><b data-k="stock"><i>(.*?)<\/i>멍! (.*?)원</);
   if (r) { const [, name, m, d, p, e, q] = r; assert.equal(day(e), day(d) + 1); assert.ok(D.goods.some(g => esc(g.n) === name && g.m[m]?.p[day(d)] === num(p) && g.m[m].p[day(e)] === num(q)), r[0]); assert.ok(num(q) <= num(p) * .85); }
 });
-test('첫 화면의 세 묶음: 적은 수와 물건이 자료와 같고, 새 추천은 지난주에 없던 것이다', () => {
-  const h = readFileSync('site/index.html', 'utf8'), F = JSON.parse(h.match(/id="feed"[^>]*>(.*?)<\/script>/s)[1]), T = tally(D), W = waits(D), chips = [...h.matchAll(/data-tab="(\w+)" aria-pressed="(\w+)"><small>([^<]+)<\/small><b>([^<]+)</g)].map(x => x.slice(1));
+test('첫 화면의 세 칸: 적은 수와 물건이 자료와 같고, 새 추천은 지난주에 없던 것이다', () => {
+  const h = readFileSync('site/index.html', 'utf8'), F = JSON.parse(h.match(/id="feed"[^>]*>(.*?)<\/script>/s)[1]), T = tally(D), W = waits(D), O = deals(D), chips = [...h.matchAll(/data-tab="(\w+)" aria-pressed="(\w+)"><small>([^<]+)<\/small><b>([^<]+)</g)].map(x => x.slice(1));
   assert.deepEqual(F, JSON.parse(JSON.stringify(feed(D)))); assert.doesNotMatch(JSON.stringify(F), /null|NaN|undefined/);
-  const want = [T.now.length && ['now', '2주마다 바뀌는', `싼 것 ${T.now.length}개`], D.moved.new.length && ['new', '매주 바뀌는', `AI 새 추천 ${D.moved.new.length}개`], W.length && ['wait', '기다리면', `싸지는 것 ${W.length}개`]].filter(Boolean);
+  const want = [O.length && ['deal', '진짜일까?', `할인 딱지 ${O.length}개`], T.now.length && ['now', '2주마다 바뀌는', `싼 것 ${T.now.length}개`], D.moved.new.length && ['new', '매주 바뀌는', `AI 새 추천 ${D.moved.new.length}개`], W.length && ['wait', '기다리면', `싸지는 것 ${W.length}개`]].filter(Boolean).slice(0, 3);
   assert.deepEqual(chips, want.map(([k, a, b], i) => [k, String(!i), a, b])); const x0 = F[want[0][0]][0]; assert.ok(h.includes(`<a id="what" href="g/${x0.g}.html#m${x0.m}"><b>${esc(x0.n)}<`)); assert.ok(h.includes(`<b id="nth">1/${F[want[0][0]].length}</b>`));
   assert.deepEqual(F.now.map(x => x.g).sort(), T.now.map(x => x.g.id).sort()); assert.deepEqual(F.new.map(x => x.g).sort(), D.moved.new.map(x => x[0]).sort()); assert.deepEqual(F.wait.map(x => x.g).sort(), W.map(x => x.g.id).sort());
   for (const x of F.new) { const g = D.goods.find(y => y.id === x.g); assert.ok(g.ai.up.length && !g.ai.dn.length, g.n); }
   // 말풍선: 제목의 "사도 돼?"에 덥수가 바로 답한다. 짖는 횟수와 답이 물건 화면과 같고, 까닭 한 줄이 비지 않는다
-  for (const x of Object.values(F).flat()) { const g = D.goods.find(y => y.id === x.g), v = verdict(g, D.marts[x.m][0], x.p), [woof, say] = x.b.split('\n'); assert.equal(woof.split('멍').length - 1, barks(v), g.n); assert.equal(say, word(v), g.n); assert.ok(x.e && x.e.length < 19 && !/undefined|NaN|0원/.test(x.e.replace(/\d0원/g, '')), `${g.n} ${x.e}`); }
+  for (const x of Object.values(F).flat()) { const g = D.goods.find(y => y.id === x.g), m = D.marts[x.m][0], a = answer(g, m, x.p, 1, labelled(g.m[m])), [woof, say] = x.b.split('\n'); assert.equal(x.p, g.m[m].l); assert.equal(!!x.t, labelled(g.m[m]), g.n); assert.equal(woof.split('멍').length - 1, a.n, g.n); assert.equal(say, a.w, g.n); assert.ok(x.e && x.e.length < 19 && !/undefined|NaN|0원/.test(x.e.replace(/\d0원/g, '')), `${g.n} ${x.e}`); }
   assert.ok(h.includes(`<p id="says">${x0.b}</p>`));
+  // 할인 딱지: 마지막 조사에 붙어 있던 것 모두이고, 진짜라고 한 것은 정말 평소보다 8% 넘게 싸다
+  assert.deepEqual(F.deal.map(x => x.g).sort(), O.map(x => x.g.id).sort()); if (O.length) { const [d, real, all] = D.deal.days.at(-1); assert.deepEqual(O.map(x => x.g.id).sort(), [...all].sort()); assert.deepEqual(O.filter(x => x.t === 'real').map(x => x.g.id).sort(), [...real].sort()); assert.ok(O.every(x => x.v.j.d === d)); }
+  for (const x of F.deal) { const j = D.goods.find(y => y.id === x.g).m[D.marts[x.m][0]]; if (/진짜 할인/.test(x.b)) assert.ok(x.p <= j.u * .92, x.n); if (/이 값|평소 값/.test(x.b)) assert.ok(x.p >= j.u * .98 && x.p <= j.u * 1.02, x.n); }
   // 싸지는 것: 지금 값에는 두 번 짖고, 적어 둔 할인 값은 지금보다 싸고 두 번 넘게 나온 값이다
-  for (const x of F.wait) { const g = D.goods.find(y => y.id === x.g), m = D.marts[x.m][0], j = g.m[m], p = +x.e.replace(/\D/g, ''); assert.equal(word(verdict(g, m, x.p)), '기다리세요', g.n); assert.ok(p === j.t && p < x.p && j.p.filter(y => y && y <= p * 1.02).length > 1, `${g.n} ${p}`); }
+  for (const x of F.wait) { const g = D.goods.find(y => y.id === x.g), m = D.marts[x.m][0], j = g.m[m], p = +x.e.replace(/\D/g, ''); assert.equal(word(verdict(g, m, x.p)), '기다리세요', g.n); if (!x.t) assert.ok(p === j.t && p < x.p && j.p.filter(y => y && y <= p * 1.02).length > 1, `${g.n} ${p}`); }
   // 찾기 화면의 "새로 나온 것"도 같은 물건이고, 주마다 센 수의 끝이 이번 주다
   assert.deepEqual(moved(D).up.map(x => x.g.id), D.moved.new.map(x => x[0]).slice(0, 18)); assert.equal(D.moved.each.at(-1) ?? 0, D.moved.new.length);
 });
-test('털어!: 고른 묶음마다 남는 물건과 막대가 자료와 같다', () => {
+test('털어!: 고른 칸마다 남는 물건과 막대가 자료와 같다', () => {
   const h = readFileSync('site/index.html', 'utf8'), { g, k, n, s } = JSON.parse(h.match(/id="lit">(.*?)<\/script>/s)[1]), F = feed(D), ai = D.goods.filter(x => x.ai).map(x => x.id), id = a => a.map(i => g[i][0]);
   assert.equal(n, ai.length); assert.deepEqual(g.slice(0, n).map(x => x[0]), ai, '쏟아지는 것은 AI가 추천한 물건 모두'); assert.ok(g.every(x => k[x[1]]));
-  for (const t of ['now', 'new', 'wait']) {
-    assert.equal(!!s[t], F[t].length > 0 || t === 'now', t); if (!s[t]) continue; const { a, d, e } = s[t], end = d.at(-1);
+  for (const t of ['deal', 'now', 'new', 'wait']) {
+    assert.equal(!!s[t], h.includes(`data-tab="${t}"`) || t === 'now', t); if (t === 'deal' && s[t]) { const { a, d, p } = s.deal, R = D.deal.days.slice(-15); assert.deepEqual(id(p).sort(), F.deal.map(x => x.g).sort(), '쏟아지는 것은 할인 딱지가 붙은 것 모두'); assert.equal(a[0], `할인 딱지 ${p.length}개 중`); assert.deepEqual(d.map(x => [x[0], id(x[2]), x[4]]), R.map(([y, real, all]) => [y, real, `할인 딱지 ${all.length}개 중`])); continue; } if (!s[t]) continue; const { a, d, e } = s[t], end = d.at(-1);
     assert.deepEqual(id(end[2]).sort(), F[t].map(x => x.g).sort(), `${t}: 털고 남는 것은 첫 화면의 그 묶음`); assert.ok(end[2].every(i => i < n)); assert.ok(a.length === 3 && e); for (const [y, z, l] of d) { assert.equal(md(y), z); assert.equal(new Set(l).size, l.length); }
   }
-  assert.ok(h.includes(`<span id="f0">AI가 추천한 ${n}개 중</span>`)); assert.equal([...h.match(/class="bars"[^>]*>(.*?)<input/s)[1].matchAll(/<b>(\d+)<\/b>/g)].map(x => x[1]).join(), s.now.d.map(x => x[2].length).join());
+  const f = s[h.match(/id="heap" data-set="(\w+)"/)[1]]; assert.ok(h.includes(`<span id="f0">${f.a[0]}</span>`)); assert.equal([...h.match(/class="bars"[^>]*>(.*?)<input/s)[1].matchAll(/<b>(\d+)<\/b>/g)].map(x => x[1]).join(), f.d.map(x => x[3] ?? x[2].length).join()); assert.ok(Object.values(s).every(x => x.f.length === 3 && x.f.every(Boolean)));
   if (s.new) assert.deepEqual(s.new.d.map(x => x[2].length), D.moved.each, '주마다 새 추천의 수');
   // 싸지는 것의 막대: 그날 그 마트에서 정말 할인 값이던 물건만
   if (s.wait) { const W = waits(D); assert.equal(s.wait.d.at(-1)[3], 0, '지금은 하나도 할인이 아니다'); for (const [y, , l] of s.wait.d.slice(0, -1)) { const i = D.days.indexOf(y); assert.deepEqual(id(l).sort(), W.filter(x => x.v.j.p[i] && x.v.j.p[i] <= x.v.j.t * 1.04).map(x => x.g.id).sort(), y); } for (const x of W) assert.ok(x.v.j.l > x.v.j.t * 1.04, x.g.n); }
@@ -102,6 +116,14 @@ test('한 글자를 잘못 받아써도 찾는다', t => {
   };
   for (const g of D.goods.filter(g => g.ai)) for (let k = 0; k < 3; k++) { n++; if (ask(D, `덥수야 ${slip(g.ai.line.split('·')[0])} 사도 돼`).goods.some(x => x.ai?.line === g.ai.line)) ok++; }
   t.diagnostic(`${n}번 가운데 ${ok}번 찾음`); assert.ok(ok > n * .95, `${ok}/${n}`);
+});
+test('할인 딱지 1년 기록: 화면의 수가 자료와 같고, 날마다 센 것을 더하면 전체와 같다', () => {
+  const h = readFileSync('site/deal.html', 'utf8'), R = D.deal, N = n => n.toLocaleString('ko-KR'), no = R.same + R.up; assert.equal(R.real + R.bit + no, R.n); assert.equal(R.days.reduce((a, x) => a + x[2].length, 0), R.n); assert.equal(R.days.reduce((a, x) => a + x[1].length, 0), R.real);
+  if (!R.n) { assert.match(h, /아직 셀 기록이 없어요/); assert.ok(!readFileSync('site/index.html', 'utf8').includes('deal.html')); return; }
+  assert.ok(h.includes(`할인 딱지 ${N(R.n)}번 중 ${N(no)}번은<br>`)); for (const n of [R.same, R.real, R.up, R.bit]) assert.ok(h.includes(`<strong>${N(n)}번</strong>`)); assert.equal(R.age.length, 5); for (const [n, k] of R.age) assert.ok(k <= n && h.includes(`<strong>${Math.round(k / Math.max(n, 1) * 100)}%</strong>`)); assert.ok(R.age.reduce((a, x) => a + x[0], 0) <= R.n && R.age.reduce((a, x) => a + x[1], 0) <= R.real); assert.ok(h.includes(`${N(R.age[4][0])}번 중 ${N(R.age[4][1])}번만`)); assert.ok(readFileSync('site/index.html', 'utf8').includes(`<li><b>${N(no)}번</b>`));
+  // 거의 늘 할인 중이라고 한 물건은 정말 열 번에 여덟 번 넘게 딱지가 붙어 있었고, "늘"이라고 적은 값은 정말 늘 그 값이다
+  const li = [...h.matchAll(/<li class="ai">.*?href="g\/(\d+)\.html#m(\d)".*?<strong>(\d+)번 중 (\d+)번<small>(.*?)<\/small>/gs)]; for (const [, id, m, n, on, t] of li) { const j = D.goods.find(g => g.id === id).m[D.marts[m][0]], p = j.p.filter(Boolean); assert.deepEqual([+n, +on], [j.n, j.s[0]]); assert.ok(on >= n * .8); if (/^늘/.test(t)) assert.ok(p.filter(x => Math.abs(x - j.l) <= j.l * .04).length >= p.length * .8, id); }
+  const f = JSON.parse(h.match(/data-fact="(.*?)"/)[1].replaceAll('&quot;', '"')); assert.deepEqual(f.slice(0, 2), [R.n, no]);
 });
 test('화면마다 제목, 설명, 공유 글, 공유 그림이 모두 다르다', () => {
   const pages = ['site', 'site/g', 'site/q'].flatMap(d => readdirSync(d).filter(f => f.endsWith('.html')).map(f => `${d}/${f}`)), seen = {};

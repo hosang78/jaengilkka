@@ -55,6 +55,28 @@ class Judge(unittest.TestCase):
         self.assertIsNone(j([1000] * 20 + [0] * 8))
 
 
+class Deal(unittest.TestCase):
+    def test_kind(self):
+        """딱지가 붙은 값은 그날까지의 평소 값과 견준다"""
+        k = lambda *p: calc.deal_kind(list(p))  # noqa: E731
+        self.assertEqual(k(8000, 8000, 8000, 8000, 8000), "same")
+        self.assertEqual(k(8000, 8000, 8000, 8000, 7000), "real")
+        self.assertEqual(k(8000, 8000, 8000, 8000, 7600), "bit")
+        self.assertEqual(k(8000, 8000, 8000, 8000, 9000), "up")
+
+    def test_record(self):
+        """딱지가 붙은 때를 처음 보인 뒤 지난 날로 나눈다. 1+1일 수 있는 때는 빼고, 딱지를 적지 않은 조사일은 건너뛰고, 언제 붙었는지 모르면 석 달이 넘어야 센다"""
+        d = DAYS[:8]
+        hist = {("1", "가"): dict(zip(d, [1000] * 5 + [700, 700, 700])), ("2", "가"): dict(zip(d, [500] * 8)), ("3", "가"): dict(zip(d, [900] * 8))}
+        deal = {"가": {x: {"2": 1, "3": 0, **({"1": 1} if x >= d[5] else {})} for x in d if x != d[3]}}
+        r = calc.deal_record(d, hist, deal, {"1", "2", "3"})
+        self.assertEqual((r["n"], r["real"], r["same"], r["up"], r["bit"]), (7, 3, 4, 0, 0))
+        # 1번은 여섯째 조사에 처음 붙어 0, 14, 28일째. 2번은 첫 조사부터라 석 달(92일)이 넘는 여덟째 조사(98일)만
+        self.assertEqual(r["age"], [[1, 1], [2, 2], [0, 0], [0, 0], [1, 0]])
+        self.assertEqual([x[0] for x in r["days"]], d[4:])
+        self.assertEqual(r["days"][-1][1:], [["1"], ["1", "2"]])
+
+
 class Mention(unittest.TestCase):
     def test_words(self):
         goods = [{"goodId": "1", "goodName": "맥심 티오피 마스터 라떼(275ml)", "goodSmlclsCode": "a"}]

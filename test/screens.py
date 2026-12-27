@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ALL = "--all" in sys.argv
 FEW = [(320, 568), (360, 640), (360, 800), (390, 844), (411, 685), (1280, 800), (1920, 1080)]
 MANY = [(320, 568), (320, 640), (320, 900), (344, 882), (360, 600), (360, 640), (360, 692), (360, 740), (360, 780), (360, 800), (360, 900), (375, 667), (384, 730), (390, 664), (390, 759), (390, 844), (393, 740), (411, 685), (411, 798), (412, 700), (412, 915), (430, 932), (480, 853), (481, 900), (600, 960), (768, 1024), (899, 700), (900, 700), (1024, 768), (1280, 800), (1440, 900), (1920, 1080)]
-OTHER = ["index.html", "find.html", "list.html", "value.html", "q/breakfast-cereals-ko.html"]  # 물건 화면, 친구 화면, 부르기, 퀴즈는 아래에서 더한다
+OTHER = ["index.html", "find.html", "list.html", "value.html", "deal.html", "q/breakfast-cereals-ko.html"]  # 물건 화면, 친구 화면, 부르기, 퀴즈는 아래에서 더한다
 
 # 모든 화면에서 재는 것
 COMMON = """() => {
@@ -53,6 +53,7 @@ FIRST = """() => {
   const [tabs, dog, says, what, small, call, seek, nav, prev, next, nth] = ['#tabs', '#dog', '#says', '#what', '.gm', '#callme', '.seek', '.nav', '#prev', '#more', '#nth'].map(s => box($(s))), wide = innerWidth >= 900, body = inner(dog, .17, .1, .13), face = inner(dog, .35, .37, .35, .42); // face: 눈과 코
   if (document.documentElement.scrollWidth > innerWidth) bad.push('가로'); for (const e of document.querySelectorAll('#tabs small,#tabs b,#try span')) if (e.scrollWidth > e.clientWidth) bad.push(`잘림 ${e.textContent}`);
   const toys = [...document.querySelectorAll('#dog img')].filter(e => e.parentNode.style.display !== 'none').map(box).filter(r => r.width);
+  for (const e of document.querySelectorAll('#dog .dc')) if (box(e).width) for (const [n, o] of [['말풍선', says], ['눈과 코', face], ['번호', nth], ['앞 화살표', prev], ['다음 화살표', next], ['이름', what]]) if (hit(inner(box(e), .1, .1), o)) bad.push(`할인 딱지와 ${n}`);
   for (const [n, r] of [['앞 화살표', prev], ['다음 화살표', next], ['번호', nth]]) { if (r.right > innerWidth - 8 || r.left < 8) bad.push(`${n} 밖`); for (const [m, o] of [['이름', what], ['작은 글', small], ['덥수', body], ...toys.map(t => ['물건', inner(t, .12, .06)])]) if (hit(r, o)) bad.push(`${n}와 ${m}`); }
   for (const [n, o] of [['칸', tabs], ['눈과 코', face], ['이름', what], ['작은 글', small], ['앞 화살표', prev], ['다음 화살표', next], ['번호', nth], ['부르기', call], ...toys.map(t => ['물건', inner(t, .15, .1)])]) if (hit(says, o)) bad.push(`말풍선과 ${n}`);
   if (says.left < 6 || says.right > innerWidth - 6 || $('#says').scrollWidth > $('#says').clientWidth + 1) bad.push('말풍선 넘침'); for (const t of toys) if (hit(inner(t, 0, .04), tabs)) bad.push('물건과 칸');
@@ -99,7 +100,9 @@ def main():
     url, data = f"http://127.0.0.1:{server.server_port}/", json.loads((ROOT / "site/data.json").read_text())
     marts = [m[0] for m in data["marts"]]
     links = [f"#g{g['id']}m{marts.index(m)}" for g in data["goods"] for m in g["m"]]  # 물건 × 조사된 마트
-    names = [f"{g['n']} {g['z']} 사도 돼?" for g in data["goods"]] + [f"{m}에서 {g['n']} {g['z']} {int(g['m'][m]['u'] * 1.15)}원 1+1인데 사도 돼?" for g in data["goods"][::3] for m in list(g["m"])[:1]] + ["휴지 사도 돼?", "커피", "아이폰 사도 돼?", "이거 사도 돼?"]
+    sold = [(g, m, j, round(j["u"] * k)) for k in (1.15, 1, .95, .75) for g in data["goods"][::9] for m, j in list(g["m"].items())[-1:]]  # 할인이라고 넣은 값: 더 비쌈, 그대로, 조금 쌈, 많이 쌈
+    links += [f"#g{g['id']}m{marts.index(m)}p{p}x1my" for g, m, j, p in sold]
+    names = [f"{g['n']} {g['z']} 사도 돼?" for g in data["goods"]] + [f"{m}에서 {g['n']} {g['z']} 할인해서 {p}원인데 사도 돼?" for g, m, j, p in sold] + [f"{g['n']} {g['z']} 할인한다는데 사도 돼?" for g in data["goods"][::9]] + [f"{m}에서 {g['n']} {g['z']} {int(g['m'][m]['u'] * 1.15)}원 1+1인데 사도 돼?" for g in data["goods"][::3] for m in list(g["m"])[:1]] + ["휴지 사도 돼?", "커피", "아이폰 사도 돼?", "이거 사도 돼?"]
     p0 = next(iter(data["goods"][0]["m"].values()))["l"]
     note3 = [{"g": g["id"], "m": m, "p": j["l"], "d": j["d"], "ok": i == 2} for i, g in enumerate(data["goods"][::200]) for m, j in list(g["m"].items())[:1]]  # 내 목록에 담긴 셋
     wrong, count, tap, pale, start, five = [], {}, 999, 99, time.time(), []

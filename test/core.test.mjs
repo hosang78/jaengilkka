@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { act, useDays, why, gauge, saleRows, waitRows, answers, skin, moved, aiHtml, topic, found, dealText, hold, pack, unpack, each, duoAsk, duoDone, match, limText, verdict, reason, word, lead, noteRow, esc, daily, chart, oneStop, won, tally, worth, record, audit, usual, packDog, readDog, petName, barks } from '../web/core.js';
+import { answer, labelled, survey, many, reasonOf, act, useDays, why, gauge, saleRows, waitRows, answers, skin, moved, aiHtml, topic, found, dealText, hold, pack, unpack, each, duoAsk, duoDone, match, limText, verdict, reason, word, lead, noteRow, esc, daily, chart, oneStop, won, tally, worth, record, audit, usual, packDog, readDog, petName, barks } from '../web/core.js';
 import { KIND, PROPS, MORE, art } from '../web/art.js';
 const days = Array.from({ length: 16 }, (_, i) => new Date(Date.UTC(2026, 0, 2 + i * 14)).toISOString().slice(0, 10));
 const j = (k, o) => ({ u: 10000, l: 10000, d: days[15], n: 16, w: 30, min: 5000, p: days.map((_, i) => i % 5 ? 10000 : 5000), k, ...o });
@@ -198,12 +198,32 @@ test('답, 까닭, 눈금, 긴 설명이 같은 값과 같은 방향을 말한�
   }
   assert.ok(Object.keys(seen).length > 12, Object.keys(seen).join());
 });
+test('할인 딱지의 답: 큰 답, 까닭, 짖는 수, 색, 몸짓이 같은 방향이고, 까닭에 적은 값은 눈금에 있다', () => {
+  const R = load(), seen = {};
+  for (const g of R.goods) for (const m in g.m) {
+    const x = g.m[m], ps = x.p.filter(Boolean), lo = Math.min(...ps), hi = Math.max(...ps), list = [x.l, x.u, x.t, ...ps, ...Array.from({ length: 21 }, (_, i) => Math.round(lo * .6 + (hi * 1.2 - lo * .6) * i / 20))].filter(Boolean);
+    for (const P of new Set(list)) {
+      const a = answer(g, m, P, 1, true), { v, w, s: y, n, k, t } = a, q = reasonOf(R, g, m, a), at = `${g.n} ${g.z} ${m} ${P}원: ${w} / ${y.replace('\n', ' ')}`; if (/none|odd/.test(v.kind)) continue; seen[t || v.kind] = 1;
+      assert.ok(y.split('\n').every(l => l && l.length <= 24) && y.split('\n').length <= 2, at); assert.doesNotMatch(w + y + q + a.lead, /NaN|undefined|null|Infinity|니다|\[object/, at); assert.ok(a.deal);
+      if (!t) { assert.match(v.kind, /^(go|wait)$/, at); assert.deepEqual([w, y, n, k], [word(v), why(v), 2, skin(v)], at); assert.ok(P < x.u * .98, `${at}: 평소 값인데 딱지를 말하지 않음`); continue; }
+      assert.equal(n, /same|up/.test(t) ? 2 : 1, at); assert.equal(k, n === 2 ? 'wait' : t === 'real' ? 'stock' : 'need', at); assert.match(a.act, n === 2 ? /^(wait|bark)$/ : /^(dance|hold|stack)$/, at); assert.equal(/진짜 할인/.test(w), t === 'real' && P <= x.u * .92, at); if (g.ai) assert.match(a.lead, n === 2 ? /했지만$/ : /한 물건$/, at);
+      if (w === '늘 이 값이에요') assert.ok(ps.filter(p => Math.abs(p - P) <= P * .04).length >= ps.length * .8, at); if (t === 'real') assert.ok(!Object.entries(g.m).some(([o, z]) => o !== m && z.d >= x.d && z.l <= P * .85 && P - z.l >= 500 && v.kind === 'go'), at); assert.equal(many(a), v.kind === 'stock' ? v.n : 1, at);
+      const dots = [...gauge(g, v).matchAll(/<b>([\d,]+)원<\/b>/g)].map(z => +z[1].replaceAll(',', '')); for (const z of [...y.matchAll(/([\d,]+)원/g)].map(z => +z[1].replaceAll(',', ''))) assert.ok([...dots, x.u].some(d => Math.abs(d - z) <= 1 || Math.abs(Math.abs(d - P) - z) <= 1), `${at}: 까닭의 ${z}원이 눈금(${dots})에 없음`);
+      if (/번 중/.test(y)) assert.ok(y.includes(`${x.n}번 중 ${x.s[0]}번`) && x.s[0] <= x.n && x.n === ps.length, at);
+    }
+    // 마지막 조사 값의 답: 딱지가 붙어 있던 값만 딱지로 답한다
+    assert.equal(survey(g, m).deal, labelled(x)); if (!labelled(x)) assert.equal(survey(g, m).w, word(verdict(g, m, x.l)));
+  }
+  for (const t of ['up', 'same', 'bit', 'real']) assert.ok(seen[t], t);
+  assert.equal(answer(G, '가', 5000, 2, true).deal, false, '1+1이면 행사로 답한다');
+});
+test('할인 딱지가 붙은 값으로 보낸 주소는 그대로 돌아온다', () => { const me = { m: '가', p: 8000, k: 1, t: '1225', y: 1 }; assert.match(pack(D, me), /p8000x1t1225$/); assert.deepEqual(unpack(D, pack(D, me)).one, me); assert.equal(unpack(D, '#m0p8000x1').one.k, 1); });
 test('목록에서 내가 본 값으로 다시 열 주소', () => {
   assert.match(noteRow(D, { g: '1', m: '가', p: 10000, d: days[15], s: 5000, q: 10000, k: 2 }, false, () => 'g/1.html#m0'), /href="g\/1\.html#m0my"/);
   assert.match(noteRow(D, { g: '1', m: '가', p: 10000, d: days[15] }, false, () => 'g/1.html#m0'), /href="g\/1\.html#m0"/);
 });
 test('만든 페이지에 빈 값이나 옛말이 없다', () => {
-  for (const f of ['index.html', 'find.html', 'quiz.html', 'list.html', 'value.html', 'item.html', 'llms.txt', 'g/143.html', 'g/1304.html', 'og.json']) if (existsSync(`site/${f}`)) assert.doesNotMatch(readFileSync(`site/${f}`, 'utf8').replace(/<script[\s\S]*?<\/script>/g, ''), /\[object|undefined|NaN|버티면/, f);
+  for (const f of ['index.html', 'find.html', 'quiz.html', 'list.html', 'value.html', 'deal.html', 'item.html', 'llms.txt', 'g/143.html', 'g/1304.html', 'og.json']) if (existsSync(`site/${f}`)) assert.doesNotMatch(readFileSync(`site/${f}`, 'utf8').replace(/<script[\s\S]*?<\/script>/g, ''), /\[object|undefined|NaN|버티면/, f);
 });
 test('같은 물건 같은 값이면 어느 마트에서 봐도 답이 같다. 다르면 그 마트의 기록 때문이다', () => {
   const R = load(), buy = v => /stock|good/.test(v.kind);
@@ -219,7 +239,6 @@ test('AI 추천을 보여 주는 곳마다 그 GenRank 질문으로 가는 링�
   assert.ok(li.length >= T.now.length); for (const x of li) assert.match(x, /class="gr" href="https:\/\/www\.genrank\.com\/ko-kr\/q\/[\w-]+"[^>]*>AI \d곳 추천</);
   // 크게 적은 개수와 "싸요"가 붙은 줄 수가 같다
   assert.equal(li.filter(x => /(?:원 싸요|반값이에요)</.test(x)).length, T.now.length);
-  if (T.now.length) assert.ok(h.includes(`<span id="f0">AI가 추천한 ${T.all}개 중</span> <br><span id="fw">지금 싼 건</span> <mark id="fn">${T.now.length}개</mark>`));
   for (const g of R.goods) {
     const p = readFileSync(`site/g/${g.id}.html`, 'utf8');
     if (g.ai) { assert.equal(p.split(`href="https://www.genrank.com/ko-kr/q/${g.ai.q[0][0]}"`).length, 3, g.n); assert.ok(known.includes(`"${g.ai.q[0][0]}"`), g.n); }
@@ -239,12 +258,12 @@ test('덥수의 몸짓은 큰 답과 짝이 맞고, dog.js에 모두 있다', { 
   const many = new Set(R.goods.flatMap(g => Object.keys(g.m).flatMap(m => [.4, .5, .6, .7, .8].map(k => verdict(g, m, Math.round(g.m[m].u * k)))).filter(v => v.kind === 'stock').map(v => v.n))); assert.ok([...many].every(n => n === 2 || n === 3), [...many].join());
 });
 test('덥수의 더미: 쏟아지는 수, 남는 수, 막대가 모두 계산과 같다', { skip: !existsSync('site/index.html') }, () => {
-  const R = load(), T = tally(R), h = readFileSync('site/index.html', 'utf8'), { k, g, n, s } = JSON.parse(h.match(/id="lit">(.*?)<\/script>/s)[1]), d = s.now.d;
+  const R = load(), T = tally(R), h = readFileSync('site/index.html', 'utf8'), { k, g, n, s } = JSON.parse(h.match(/id="lit">(.*?)<\/script>/s)[1]), d = s.now.d, f = s[h.match(/data-set="(\w+)"/)[1]].d;
   assert.equal(n, T.all); assert.equal(new Set(g.map(x => x[0])).size, g.length); assert.ok(g.every(x => R.goods.some(y => y.id === x[0])));
   for (const [name] of k) assert.ok(existsSync(`web/img/goods/${name}.webp`), name);
   for (const x of Object.values(s)) for (const [, , a] of x.d) for (const i of a) assert.ok(g[i]);
   assert.deepEqual(d.at(-1)[2].map(i => g[i][0]).sort(), T.now.map(x => x.g.id).sort());
-  assert.deepEqual([...h.matchAll(/<i style="--v:(\d+)"/g)].map(m => +m[1]), d.map(x => x[2].length));
+  assert.deepEqual([...h.matchAll(/<i style="--v:(\d+)"/g)].map(m => +m[1]), f.map(x => x[3] ?? x[2].length));
 });
 test('앱을 이루는 코드는 모두 신호 없이도 열리게 저장한다', { skip: !existsSync('site/sw.js') }, () => {
   const sw = readFileSync('site/sw.js', 'utf8'), img = JSON.parse(sw.match(/IMG = (\[.*?\])/)[1]); assert.ok(img.length > 40);

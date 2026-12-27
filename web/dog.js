@@ -404,7 +404,7 @@ CC.fur = (() => {
   // 물건을 입, 머리 위, 발 옆에 놓는다. u: { src, hue, top, low, n } top과 low는 그림 위아래 여백(%), n은 살 개수
   const hold = (a, u) => {
     if (!u) return [];
-    const at = (x, y, w, r = 0) => ({ img: u.src, hue: u.hue, r, box: [x - w / 2, y, w, w] }), on = (x, y, w) => at(x, y - w * (1 - (u.low || 0) / 100), w), under = (x, y, w, r) => at(x, y - w * (u.top || 0) / 100, w, r);
+    const at = (x, y, w, r = 0) => ({ img: u.src, hue: u.hue, r, tag: u.tag ? 45 + (u.top || 0) * .263 : 0, side: x > 300 ? 38 : 58, box: [x - w / 2, y, w, w] }), on = (x, y, w) => at(x, y - w * (1 - (u.low || 0) / 100), w), under = (x, y, w, r) => at(x, y - w * (u.top || 0) / 100, w, r);
     if (a === 'dance' || a === 'wait' || (u.up && /yes|no/.test(a))) return [['top', on(200, 74, 164)]];
     if (a === 'stack') return [['top', on(200, 74, 142)], ['left', on(34, 414, 136)], ['right', on(366, 414, 136)]].slice(u.n === 2 ? 1 : 0);
     if (/fetch|hold|pull|run/.test(a)) return [['bite', under(200, 214, 172, -11)], ['right', on(366, 414, 136)], ['left', on(34, 414, 136)]].slice(0, u.n || 1);
@@ -425,7 +425,7 @@ CC.fur = (() => {
       if (l.img !== undefined) { // 물건 그림
         if (!r) { const s = document.createElement('div'); s.style.cssText = 'position:absolute;transform-origin:0 0;pointer-events:none'; s.append(new Image()); s.firstChild.alt = ''; s.firstChild.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain'; el.append(s); L.set(l.id, r = { s, b: B }); }
         const i = r.s.firstChild; r.s.style.display = l.img ? '' : 'none'; if (!l.img) return r;
-        if (i.getAttribute('src') !== l.img) i.src = l.img; i.style.filter = l.hue ? `hue-rotate(${l.hue}deg)` : ''; i.style.transform = l.r ? `rotate(${l.r}deg)` : '';
+        if (i.getAttribute('src') !== l.img) i.src = l.img; i.style.filter = l.hue ? `hue-rotate(${l.hue}deg)` : ''; i.style.transform = l.r ? `rotate(${l.r}deg)` : ''; if (l.tag && !r.s.children[1]) r.s.append(Object.assign(document.createElement('b'), { className: 'dc' })); const dc = r.s.children[1]; if (dc) { dc.hidden = !l.tag; dc.style.top = `${l.tag}%`; dc.style.left = `${l.side}%`; } // 할인 딱지. 납작한 물건일수록 아래에, 오른쪽에 놓은 물건은 안쪽에 붙인다
         return seat(r, l.box);
       }
       const src = l.svg.replaceAll('§', uid);

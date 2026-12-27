@@ -23,22 +23,39 @@ MIN_DAYS = 14     # 조사 14번(약 7개월)은 있어야 판정한다
 
 
 def load_prices():
+    """조사일마다 상품과 마트별 가운데 값, 그리고 할인 딱지: 조사에 "할인"이라고 적힌 지점이 절반 넘는 상품.
+
+    할인 딱지는 꾸준히 적는 마트(스무 개 넘는 상품에 적힌 조사가 열 번 넘는 곳)의 것만 쓴다. 지금은 GS더프레시 한 곳이다.
+    deal[마트][조사일][상품] 은 1, 같은 값에 1+1이라고 적은 지점이 한 번이라도 있으면 1+1을 할인으로 적은 것일 수 있어 0.
+    """
     chain = {}
     for s in json.loads((D / "stores.json").read_text()):
         n = s["entpName"].replace(" ", "")
         chain[s["entpId"]] = next((c for c, _ in MARTS if c in n), None)
-    days, hist = [], collections.defaultdict(dict)
+    days, hist, deal, plus = [], collections.defaultdict(dict), collections.defaultdict(dict), collections.defaultdict(set)
     for f in sorted((D / "price").glob("*.csv.gz")):
         day = f.name[:10]
         days.append(day)
-        t = collections.defaultdict(list)
+        t, y = collections.defaultdict(list), collections.Counter()
         for r in csv.reader(gzip.open(f, "rt")):
-            if chain.get(r[1]) and int(r[2]) > 0:
-                t[r[0], chain[r[1]]].append(int(r[2]))
+            k = r[0], chain.get(r[1])
+            if k[1] and int(r[2]) > 0:
+                t[k].append(int(r[2]))
+                y[k] += r[3] == "Y"
+                if r[4] == "Y":
+                    plus[k].add(int(r[2]))
         for k, v in t.items():
             if len(v) >= MIN_STORES:
                 hist[k][day] = round(st.median_low(v))
-    return days, hist
+                if y[k] * 2 > len(v):
+                    deal[k[1]].setdefault(day, {})[k[0]] = 1
+    deal = {c: {d: x for d, x in a.items() if len(x) >= 20} for c, a in deal.items()}
+    deal = {c: a for c, a in deal.items() if len(a) >= 10}
+    for c, a in deal.items():
+        for d, x in a.items():
+            for i in x:
+                x[i] = int(all(abs(hist[i, c][d] - e) > .01 * e for e in plus[i, c]))
+    return days, hist, deal
 
 
 def usual(p):
@@ -122,6 +139,47 @@ def back_test(days, hist):
     return {"n": n, "ok": ok}
 
 
+def deal_kind(p):
+    """할인 딱지가 붙은 날의 값(p의 마지막)이 그날까지의 평소 값과 견줘 어떤지. web/core.js 의 dealKind 와 같은 자를 쓴다"""
+    u, x = usual(p), p[-1]
+    return "up" if x > u * 1.02 else "same" if x >= u * .98 else "bit" if x > u * SALE else "real"
+
+
+AGE = (0, 31, 61, 92)  # 딱지가 처음 보인 날, 한 달, 두 달, 석 달 안. 다섯째는 석 달 넘게
+
+
+def deal_record(days, hist, deal, ids):
+    """AI가 추천한 물건(ids)에 할인 딱지가 붙은 때를 모두 센다. 그날까지의 값만 보고, 값이 다섯 번은 쌓인 때부터.
+
+    n 붙은 때, real 정말 쌌던 때, bit 조금 쌌던 때, same 평소 값 그대로, up 평소보다 비쌌던 때, days [날, 정말 쌌던 물건, 붙은 물건].
+    age 는 딱지가 처음 보인 뒤 지난 날로 나눈 [붙은 때, 정말 쌌던 때] 다섯. 첫 조사부터 붙어 있어 언제 붙었는지 모르는 것은 석 달이 넘은 뒤에만 센다.
+    """
+    n, by, age = collections.Counter(), {}, [[0, 0] for _ in range(len(AGE) + 1)]
+    for c, on in deal.items():
+        for i in sorted(ids):  # 차례가 돌릴 때마다 달라지지 않게
+            h = hist.get((i, c), {})
+            seen = [d for d in days if d in h]
+            asked = [d for d in seen if d in on]  # 딱지를 적지 않은 조사일은 건너뛴다
+            for d in seen[4:]:
+                if not on.get(d, {}).get(i):
+                    continue
+                k = deal_kind([h[x] for x in seen if x <= d])
+                n[k] += 1
+                row = by.setdefault(d, [d, [], []])
+                row[2].append(i)
+                if k == "real":
+                    row[1].append(i)
+                j = asked.index(d)
+                while j and i in on[asked[j - 1]]:
+                    j -= 1
+                gone = (date.fromisoformat(d) - date.fromisoformat(asked[j])).days
+                at = sum(gone > x for x in AGE)
+                if j or at == len(AGE):
+                    age[at][0] += 1
+                    age[at][1] += k == "real"
+    return {"m": list(deal), "n": sum(n.values()), **{k: n[k] for k in ("real", "bit", "same", "up")}, "age": age, "days": [by[d] for d in sorted(by)]}
+
+
 def mentions(goods, kind):
     """data/ai.json(제품군과 종류마다 어느 AI가 말했는지)을 상품에 잇는다."""
     A = json.loads((D / "ai.json").read_text())
@@ -194,9 +252,10 @@ def said_by_week(goods, kind):
 def build():
     goods = json.loads((D / "goods.json").read_text())
     kind = {a["code"]: a for a in json.loads((D / "std_AL.json").read_text())}
-    days, hist = load_prices()
+    days, hist, deal = load_prices()
     ai, A = mentions(goods, kind)
     weeks, by, change = said_by_week(goods, kind)
+    newest = {c: max(d for (_, m), h in hist.items() if m == c for d in h) for c in deal}
     out = []
     for g in goods:
         i, m = g["goodId"], {}
@@ -204,6 +263,8 @@ def build():
             j = judge(days, hist.get((i, c), {}))
             if j:
                 j["p"] = [hist[i, c].get(d, 0) for d in days]
+                if on := sum(i in x for x in deal.get(c, {}).values()):
+                    j["s"] = [on, deal[c].get(newest[c], {}).get(i, 0) if j["d"] == newest[c] else 0]  # 할인 딱지가 붙었던 조사 수, 그 마트의 마지막 조사에도 붙어 있는지
                 m[c] = j
         if not m:
             continue
@@ -230,7 +291,7 @@ def build():
     moved["each"] = [sum(bool(one(*x)) for x in a) for a in change["each"][:-1]] + [len(moved["new"])] * bool(change["each"])
     # 그 주마다 새로 추천된 물건
     moved["weeks"] = [[w, list(dict.fromkeys(i for x in a if (i := one(*x))))] for w, a in zip(weeks[1:], change["each"][:-1])]
-    return {"weeks": weeks, "names": [n for _, n in AIS], "moved": moved, "tip": A.get("tip"), "days": days, "week": A["week"], "nq": A["nq"], "na": A["na"], "ais": A["ais"], "marts": MARTS, "bt": back_test(days, hist), "goods": out, "qs": [q for q in qs if len(q["i"]) >= 2]}
+    return {"weeks": weeks, "names": [n for _, n in AIS], "moved": moved, "tip": A.get("tip"), "days": days, "week": A["week"], "nq": A["nq"], "na": A["na"], "ais": A["ais"], "marts": MARTS, "bt": back_test(days, hist), "deal": deal_record(days, hist, deal, {g["id"] for g in out if g["ai"]}), "goods": out, "qs": [q for q in qs if len(q["i"]) >= 2]}
 
 
 def past(x):
@@ -238,7 +299,7 @@ def past(x):
 
     마트마다 조사가 나오는 날이 다르므로, 마지막 조사가 나온 마트로만 맞춰 센다. 그래야 지난 날과 지금을 견줄 수 있다.
     """
-    days, hist = load_prices()
+    days, hist, _ = load_prices()
     last = [c for c, _ in MARTS if any(g["m"].get(c, {}).get("d") == days[-1] for g in x["goods"])]
     out = []
     for n in range(MIN_DAYS, len(days)):
@@ -260,4 +321,4 @@ if __name__ == "__main__":
     (ROOT / "site").mkdir(exist_ok=True)
     (ROOT / "site/data.json").write_text(json.dumps(x, ensure_ascii=False, separators=(",", ":")))
     c = collections.Counter(j["k"] for g in x["goods"] for j in g["m"].values())
-    print(len(x["goods"]), "상품", c, x["days"][-1], x["week"], "AI 언급 상품", sum(bool(g["ai"]) for g in x["goods"]), "기다리기 되짚기", x["bt"])
+    print(len(x["goods"]), "상품", c, x["days"][-1], x["week"], "AI 언급 상품", sum(bool(g["ai"]) for g in x["goods"]), "기다리기 되짚기", x["bt"], "할인 딱지", {k: v for k, v in x["deal"].items() if k != "days"}, [len(a) for a in x["deal"]["days"][-1][1:]] if x["deal"]["days"] else "")

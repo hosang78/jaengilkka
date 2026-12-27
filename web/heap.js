@@ -1,4 +1,4 @@
-// 덥수의 더미. AI가 추천한 물건이 덥수 위로 모두 쏟아지고, 덥수가 몸을 털면 첫 화면에서 고른 묶음(싼 것, AI 새 추천, 싸지는 것)만 남는다.
+// 덥수의 더미. 물건이 덥수 위로 모두 쏟아지고, 덥수가 몸을 털면 첫 화면에서 고른 것만 남는다. 할인 딱지는 딱지가 붙은 것들이 쏟아져 진짜 할인만, 나머지는 AI가 추천한 물건이 모두 쏟아져 그 칸의 것만.
 // 저절로 털지 않는다. 손님이 털어야 보이고, 화면을 벗어났다 오면 다시 쏟아져서 또 털어야 한다. 날짜 막대를 누르면 그날의 것만 다시 쌓인다. 물건은 저마다 공 하나로 셈하고, 다 멈추면 계산도 멈춘다
 import { dog } from './dog.js';
 import { bars } from './core.js';
@@ -6,18 +6,18 @@ import { bars } from './core.js';
 const G = 2600, STEP = 1 / 120, CELL = 80, { random, hypot, min, max, sin, cos, abs, sqrt } = Math;
 const rnd = (a, b) => a + random() * (b - a);
 
-/** open(id): 물건을 눌렀을 때 갈 주소. still: 움직임을 줄인 설정. follow(f): 첫 화면에서 고른 묶음이 바뀔 때마다 f(이름) */
+/** open(id, 할인): 물건을 눌렀을 때 갈 주소. still: 움직임을 줄인 설정. follow(f): 첫 화면에서 고른 묶음이 바뀔 때마다 f(이름) */
 export function heap(box, { open, still, fur, born, follow }) {
   const $ = s => box.querySelector(s), st = $('#st'), row = $('.bars'), range = $('#wr');
-  // 묶음마다 a 지금의 말, b 지난 날의 말, c 막대 위의 말, e 마지막 막대의 이름, f 맨 아래 설명, d [날, 날의 이름, 물건들, 막대의 개수]
-  const { k: kinds, g: goods, n: total, s: sets } = JSON.parse(document.querySelector('#lit').textContent); let set = sets.now, days, last, now;
+  // 칸마다 a 지금의 말, b 지난 날의 말, c 막대 위의 말, e 마지막 막대의 이름, f 맨 아래 설명 셋, d [날, 날의 이름, 물건들, 막대의 개수, 그날의 첫 줄], p 쏟을 물건(없으면 AI가 추천한 것 모두), t 할인 딱지를 붙일지
+  const { k: kinds, g: goods, n: total, s: sets } = JSON.parse(document.querySelector('#lit').textContent); let set = sets[box.dataset.set], days, last, now;
   const load = () => { days = set.d; last = days.length - 1; now = new Set(days[last][2]); }; load();
   const cv = box.appendChild(document.createElement('canvas')), c2 = cv.getContext('2d'), layer = box.appendChild(document.createElement('div')), sheet = new Image();
   layer.className = 'its'; layer.setAttribute('aria-hidden', 'true');
   let W = 0, tall = 0, floor = 0, face = {}, dpr = 1, pet = null, all = [], raf = 0, prev = 0, left = 0, slow = 0, calm = 0, turn = 0, full = false, busy = false, near = false;
 
   // ===== 크기 =====
-  const small = () => sqrt(W * st.clientHeight * .74 / total / 3.7);
+  const poured = () => set.p || goods.slice(0, total).map((_, i) => i), small = () => min(W > 800 ? 72 : 42, sqrt(W * st.clientHeight * .74 / poured().length / 3.7));
   const big = n => min(W > 800 ? 62 : 33, (W - 14) / 12, sqrt(.45 * W * st.clientHeight / max(n, 1) / 4.3));
   const flat = n => n < 7 || n * big(n) * 1.9 < W;
   const fit = () => {
@@ -67,7 +67,7 @@ export function heap(box, { open, still, fur, born, follow }) {
   function draw() {
     const off = all.every(b => b.el); if (off !== cv.hidden) cv.hidden = off; c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, cv.width, cv.height);
     for (const b of all) {
-      if (b.el) { b.el.style.transform = `translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px) rotate(${b.a.toFixed(3)}rad) scale(${(b.r / b.R0).toFixed(3)})`; continue; }
+      if (b.el) { b.el.style.transform = `translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px) rotate(${b.a.toFixed(3)}rad) scale(${(b.r / b.R0).toFixed(3)})`; b.el.classList.toggle('l', b.x > W - b.r * 1.55); continue; } // 오른쪽 끝에서는 딱지를 왼쪽에 붙여 잘리지 않게
       if (!sheet.naturalWidth) continue; const s = sin(b.a) * dpr, c = cos(b.a) * dpr, q = b.r * 1.2; c2.setTransform(c, s, -s, c, b.x * dpr, b.y * dpr); c2.drawImage(sheet, goods[b.i][1] * CELL, 0, CELL, CELL, -q, -q, q * 2, q * 2);
     }
   }
@@ -76,10 +76,12 @@ export function heap(box, { open, still, fur, born, follow }) {
   const stir = () => { calm = 0; if (!raf) { prev = performance.now(); raf = requestAnimationFrame(tick); } };
 
   /** 남는 물건은 크게 키워 누를 수 있게 한다 */
-  function grow(b) {
-    const [k, h] = kinds[goods[b.i][1]], e = document.createElement('a'), n = all.filter(x => x.keep).length; b.R = b.R0 = big(n); b.A = flat(n) ? 0 : rnd(-.3, .3);
-    e.href = open(goods[b.i][0]); e.tabIndex = -1; e.style.setProperty('--r', `${b.R0 * 1.18}px`); e.innerHTML = `<img src="img/goods/${k}.webp" alt="" draggable="false"${h ? ` style="filter:hue-rotate(${h}deg)"` : ''}>`;
-    e.addEventListener('click', v => { v.preventDefault(); location.href = open(goods[b.i][0]); }); b.el = layer.appendChild(e);
+  function grow(b) { const n = all.filter(x => x.keep).length; b.R = big(n); b.A = flat(n) ? 0 : rnd(-.3, .3); if (!b.el) body(b, b.R); }
+  /** 그림 한 장짜리 몸. 작은 것은 캔버스에 그리고, 크거나 눌러야 하는 것만 이렇게 만든다 */
+  function body(b, R) {
+    const [k, h] = kinds[goods[b.i][1]], e = document.createElement('a'); b.R0 = R;
+    e.href = open(goods[b.i][0], set.t); e.tabIndex = -1; e.style.setProperty('--r', `${b.R0 * 1.18}px`); e.innerHTML = `<img src="img/goods/${k}.webp" alt="" draggable="false"${h ? ` style="filter:hue-rotate(${h}deg)"` : ''}>${set.t ? '<b class="dc"></b>' : ''}`;
+    e.addEventListener('click', v => { v.preventDefault(); location.href = open(goods[b.i][0], set.t); }); b.el = layer.appendChild(e);
   }
   /** 화면 폭에 들어가면 덥수 앞에 한 줄로 선다. 휴대폰에서는 여섯 개까지 */
   const line = () => { const a = all.filter(b => b.keep && !b.gone).sort((p, q) => p.x - q.x), n = a.length; layer.classList.toggle('row', flat(n)); a.forEach((b, i) => { if (!flat(n)) delete b.slot; else b.slot = W / 2 + (i - (n - 1) / 2) * min(W / max(n, 4), (W - 6) / n); }); };
@@ -88,11 +90,11 @@ export function heap(box, { open, still, fur, born, follow }) {
   const say = (a, n, z, t = set.a[0]) => { $('#f0').textContent = t; $('#fw').textContent = a; $('#fn').textContent = n; $('#fe').textContent = z; }, ask = () => say(set.a[1], '몇 개', '?');
   const tell = () => say(set.a[1], `${all.filter(b => !b.out).length}개`, '');
   const show = k => {
-    const [, t, a, v = a.length] = days[k], [top, head, tail] = k === last ? set.a : [set.b[0], `${t}${set.b[1]}`, set.b[2]]; row.querySelectorAll('i').forEach((b, i) => b.classList.toggle('on', i === k)); range.value = k; range.setAttribute('aria-valuetext', `${t}, ${v}개`);
+    const [, t, a, v, top0] = days[k], [top, head, tail] = k === last ? set.a : [top0 || set.b[0], `${t}${set.b[1]}`, set.b[2]]; row.querySelectorAll('i').forEach((b, i) => b.classList.toggle('on', i === k)); range.value = k; range.setAttribute('aria-valuetext', `${t}, ${v ?? a.length}개`);
     if (a.length) say(head, `${a.length}개`, tail, top); else say(head, '없어요', '', top);
   };
   const mood = n => pet?.do(n > 14 ? 'dance' : n ? 'hold' : 'tilt');
-  const ready = v => { $('#then').classList.toggle('off', !v); $('#shake').hidden = v; };
+  const ready = v => { $('#then').classList.toggle('off', !v); $('#shake').hidden = v; layer.classList.toggle('rain', !v); };
 
   // ===== 장면 =====
   /** 그 조사일에 쌌던 물건만 남긴다 */
@@ -109,10 +111,10 @@ export function heap(box, { open, still, fur, born, follow }) {
   const rest = () => { all.splice(0).forEach(b => b.el?.remove()); pick(last); for (let i = 0; i < 700; i++) step(); draw(); };
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const clear = () => { turn++; busy = full = false; all.splice(0).forEach(b => b.el?.remove()); draw(); ready(false); ask(); pet.do('hold', 0); };
-  /** 157개가 덥수 위로 쏟아진다. 털기 전에는 답을 보이지 않는다 */
+  /** 물건이 덥수 위로 쏟아진다. 털기 전에는 답을 보이지 않는다 */
   async function rain() {
     clear(); const me = turn, r = small(); full = true;
-    goods.slice(0, total).map((_, i) => i).sort(() => random() - .5).forEach((i, n) => all.push(make(i, rnd(r, W - r), -20 - n * 5.6, r))); stir();
+    [...poured()].sort(() => random() - .5).forEach((i, n) => { const b = make(i, rnd(r, W - r), -r - 6 - n * (set.p ? r * 1.1 : 5.6), r); all.push(b); if (set.p) body(b, r); }); stir();
     await wait(1150); if (me === turn) pet.do('peek');
   }
   async function shake() {
@@ -123,10 +125,10 @@ export function heap(box, { open, still, fur, born, follow }) {
   }
   const again = () => { if (busy) return; full ? shake() : rain(); };
 
-  /** 첫 화면에서 다른 묶음을 고르면 여기도 그 묶음으로 바뀐다 */
+  /** 첫 화면에서 다른 칸을 고르면 여기도 그 칸으로 바뀐다 */
   function use(k) {
     if (!sets[k] || sets[k] === set) return; set = sets[k]; load();
-    row.style.setProperty('--c', days.length); row.style.setProperty('--m', max(...days.map(d => d[3] ?? d[2].length))); row.querySelectorAll('i').forEach(b => b.remove()); row.insertAdjacentHTML('afterbegin', bars(days.map(d => [d[0], d[3] ?? d[2].length]), set.e)); range.max = last; $('#fq').textContent = set.c; [$('#f1').textContent, $('#f2').textContent] = set.f;
+    row.style.setProperty('--c', days.length); row.style.setProperty('--m', max(...days.map(d => d[3] ?? d[2].length))); row.querySelectorAll('i').forEach(b => b.remove()); row.insertAdjacentHTML('afterbegin', bars(days.map(d => [d[0], d[3] ?? d[2].length]), set.e)); range.max = last; $('#fq').textContent = set.c; [$('#f1').textContent, $('#f2').textContent, $('#f3').textContent] = set.f;
     if (!pet) show(last); else if (still) rest(); else if (near) rain(); else clear();
   }
 
