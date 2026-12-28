@@ -1,7 +1,7 @@
 {
-"week": "2026-12-20",
+"week": "2026-12-27",
 "nq": 142,
-"na": 851,
+"na": 852,
 "ais": [
 "ChatGPT",
 "Gemini",
@@ -11,26 +11,24 @@
 "구글 AI 개요"
 ],
 "tip": [
-452,
+448,
 58
 ],
 "lines": {
 "트레비": {
 "탄산수": {
-"a": 8,
+"a": 7,
 "m": [
 "ChatGPT",
 "Gemini",
 "Claude",
-"네이버 AI 브리핑",
-"네이버 AI탭",
-"구글 AI 개요"
+"네이버 AI 브리핑"
 ],
 "q": [
 [
 "food-softdrinks-best-sparkling-water",
 "맛있는 탄산수 추천해 줘",
-5
+4
 ],
 [
 "food-softdrinks-best-sparkling-water-2",
@@ -38,8 +36,8 @@
 2
 ],
 [
-"soft-drinks-juices-offer-value-ko",
-"가성비 좋은 탄산음료와 주스는?",
+"food-best-general-6",
+"인기 있는 음료 브랜드 순위 알려줘",
 1
 ]
 ],
@@ -51,6 +49,86 @@
 },
 "씨그램": {
 "탄산수": {
+"a": 3,
+"m": [
+"Claude",
+"네이버 AI탭"
+],
+"q": [
+[
+"food-softdrinks-best-sparkling-water",
+"맛있는 탄산수 추천해 줘",
+2
+],
+[
+"food-softdrinks-best-sparkling-water-2",
+"탄산 센 탄산수 추천해 줘",
+1
+]
+]
+}
+},
+"빅토리아 탄산수": {
+"탄산수": {
+"a": 11,
+"m": [
+"Gemini",
+"Claude",
+"네이버 AI 브리핑",
+"네이버 AI탭",
+"구글 AI 개요"
+],
+"q": [
+[
+"food-softdrinks-best-sparkling-water",
+"맛있는 탄산수 추천해 줘",
+5
+],
+[
+"food-softdrinks-best-sparkling-water-2",
+"탄산 센 탄산수 추천해 줘",
+4
+],
+[
+"soft-drinks-juices-offer-value-ko",
+"가성비 좋은 탄산음료와 주스는?",
+1
+]
+],
+"v": [
+[
+"Claude",
+"웅진빅토리아 플레인 탄산수 (500ml, 80개): 압도적인 가성비를 자랑하는 대용량 구성이라…",
+"soft-drinks-juices-offer-value-ko",
+"가성비 좋은 탄산음료와 주스는?",
+{
+"s": [
+[
+"ML",
+500.0
+]
+],
+"v": [
+"플레인"
+]
+}
+],
+[
+"구글 AI 개요",
+"가성비와 다양한 맛을 원하신다면 웅진식품 빅토리아, 톡 쏘는 강한 탄산감을 선호하신다면…",
+"food-softdrinks-best-sparkling-water",
+"맛있는 탄산수 추천해 줘",
+{}
+]
+],
+"b": [
+"빅토리아",
+"빅토리아"
+]
+}
+},
+"초정탄산수": {
+"탄산수": {
 "a": 8,
 "m": [
 "ChatGPT",
@@ -64,103 +142,21 @@
 [
 "food-softdrinks-best-sparkling-water",
 "맛있는 탄산수 추천해 줘",
-4
+6
 ],
 [
 "food-softdrinks-best-sparkling-water-2",
 "탄산 센 탄산수 추천해 줘",
 2
+]
 ],
+"v": [
 [
-"soft-drinks-juices-offer-value-ko",
-"가성비 좋은 탄산음료와 주스는?",
-1
-]
-],
-"b": [
-"씨그램",
-"씨그램"
-]
-}
-},
-"빅토리아 탄산수": {
-"탄산수": {
-"a": 12,
-"m": [
-"ChatGPT",
-"Gemini",
-"Claude",
 "네이버 AI 브리핑",
-"네이버 AI탭",
-"구글 AI 개요"
-],
-"q": [
-[
-"food-softdrinks-best-sparkling-water-2",
-"탄산 센 탄산수 추천해 줘",
-5
-],
-[
+"…초정약수 사용, 대용량 가성비 우수, 탄산수를 대량으로 소비할 계획이 있는 분",
 "food-softdrinks-best-sparkling-water",
 "맛있는 탄산수 추천해 줘",
-4
-],
-[
-"soft-drinks-juices-offer-value-ko",
-"가성비 좋은 탄산음료와 주스는?",
-2
-]
-],
-"v": [
-[
-"Claude",
-"웅진빅토리아 플레인 탄산수는 가성비 끝판왕이라고 해도 과언이 아니에요.",
-"soft-drinks-juices-offer-value-ko",
-"가성비 좋은 탄산음료와 주스는?",
-{
-"v": [
-"플레인"
-]
-}
-]
-],
-"b": [
-"빅토리아",
-"빅토리아"
-]
-}
-},
-"초정탄산수": {
-"탄산수": {
-"a": 7,
-"m": [
-"Gemini",
-"Claude",
-"네이버 AI 브리핑",
-"네이버 AI탭",
-"구글 AI 개요"
-],
-"q": [
-[
-"food-softdrinks-best-sparkling-water",
-"맛있는 탄산수 추천해 줘",
-4
-],
-[
-"food-softdrinks-best-sparkling-water-2",
-"탄산 센 탄산수 추천해 줘",
-3
-]
-],
-"v": [
-[
-"Claude",
-"대용량을 자주 드신다면 웅진 빅토리아나 초정탄산수 묶음이 경제적입니다.",
-"food-softdrinks-best-sparkling-water",
-"맛있는 탄산수 추천해 줘",
-{
-"b": 1
-}
+{}
 ]
 ],
 "b": [
@@ -175,7 +171,6 @@
 "m": [
 "ChatGPT",
 "Gemini",
-"Claude",
 "네이버 AI 브리핑",
 "네이버 AI탭",
 "구글 AI 개요"
@@ -184,12 +179,12 @@
 [
 "food-best-general-6",
 "인기 있는 음료 브랜드 순위 알려줘",
-5
+4
 ],
 [
 "soft-drinks-juices-ko",
 "가장 맛있는 탄산음료와 주스는?",
-3
+4
 ],
 [
 "soft-drinks-juices-offer-value-ko",
@@ -198,16 +193,15 @@
 ]
 ],
 "b": [
-"코카콜라-브랜드",
-"코카콜라 (브랜드)"
+"코카콜라-오리지널",
+"코카콜라 (오리지널)"
 ]
 }
 },
 "펩시": {
 "콜라": {
-"a": 9,
+"a": 10,
 "m": [
-"ChatGPT",
 "Gemini",
 "Claude",
 "네이버 AI 브리핑",
@@ -215,19 +209,32 @@
 ],
 "q": [
 [
-"food-best-general-6",
-"인기 있는 음료 브랜드 순위 알려줘",
-4
-],
-[
 "soft-drinks-juices-ko",
 "가장 맛있는 탄산음료와 주스는?",
 4
 ],
 [
+"food-best-general-6",
+"인기 있는 음료 브랜드 순위 알려줘",
+3
+],
+[
 "soft-drinks-juices-offer-value-ko",
 "가성비 좋은 탄산음료와 주스는?",
-1
+3
+]
+],
+"v": [
+[
+"네이버 AI 브리핑",
+"…펩시 제로슈거 라임향, 무설탕이며 가성비가 좋다는 평가가 있습니다.",
+"soft-drinks-juices-offer-value-ko",
+"가성비 좋은 탄산음료와 주스는?",
+{
+"v": [
+"제로"
+]
+}
 ]
 ],
 "b": [
@@ -238,27 +245,23 @@
 },
 "칠성사이다 제로": {
 "사이다": {
-"a": 5,
+"a": 6,
 "m": [
 "ChatGPT",
 "Gemini",
-"네이버 AI탭"
+"네이버 AI탭",
+"구글 AI 개요"
 ],
 "q": [
 [
 "food-best-general-6",
 "인기 있는 음료 브랜드 순위 알려줘",
-2
+3
 ],
 [
 "soft-drinks-juices-ko",
 "가장 맛있는 탄산음료와 주스는?",
-2
-],
-[
-"soft-drinks-juices-offer-value-ko",
-"가성비 좋은 탄산음료와 주스는?",
-1
+3
 ]
 ],
 "b": [
@@ -271,15 +274,19 @@
 "사이다": {
 "a": 3,
 "m": [
-"ChatGPT",
 "Gemini",
-"구글 AI 개요"
+"Claude"
 ],
 "q": [
 [
+"soft-drinks-juices-ko",
+"가장 맛있는 탄산음료와 주스는?",
+2
+],
+[
 "food-best-general-6",
 "인기 있는 음료 브랜드 순위 알려줘",
-3
+1
 ]
 ],
 "b": [
@@ -290,11 +297,11 @@
 },
 "포카리스웨트": {
 "이온음료": {
-"a": 11,
+"a": 9,
 "m": [
 "ChatGPT",
 "Gemini",
-"Claude",
+"네이버 AI 브리핑",
 "네이버 AI탭",
 "구글 AI 개요"
 ],
@@ -302,7 +309,7 @@
 [
 "energy-sports-drinks-ko",
 "가장 좋은 에너지 드링크와 스포츠 음료는?",
-4
+3
 ],
 [
 "sports-drinks-hydration-during-workouts-ko",
@@ -310,8 +317,8 @@
 3
 ],
 [
-"food-energy-drinks-best-electrolyte-replenishment",
-"전해질 파우더 괜찮은 거 추천해 줘",
+"food-best-general-6",
+"인기 있는 음료 브랜드 순위 알려줘",
 2
 ]
 ],
@@ -323,40 +330,78 @@
 },
 "게토레이": {
 "이온음료": {
-"a": 9,
+"a": 8,
 "m": [
 "ChatGPT",
 "Gemini",
-"Claude",
 "네이버 AI탭",
 "구글 AI 개요"
 ],
 "q": [
 [
-"energy-sports-drinks-ko",
-"가장 좋은 에너지 드링크와 스포츠 음료는?",
+"sports-drinks-hydration-during-workouts-ko",
+"운동 중 수분 보충에 좋은 스포츠 음료는?",
 4
 ],
 [
-"sports-drinks-hydration-during-workouts-ko",
-"운동 중 수분 보충에 좋은 스포츠 음료는?",
+"energy-sports-drinks-ko",
+"가장 좋은 에너지 드링크와 스포츠 음료는?",
 3
 ],
 [
 "food-best-general-6",
 "인기 있는 음료 브랜드 순위 알려줘",
-2
+1
+]
+]
+}
+},
+"핫식스": {
+"에너지음료": {
+"a": 18,
+"m": [
+"ChatGPT",
+"Gemini",
+"Claude",
+"네이버 AI 브리핑",
+"네이버 AI탭",
+"구글 AI 개요"
+],
+"q": [
+[
+"energy-drinks-offer-value-money-ko",
+"가성비 좋은 에너지 드링크는?",
+5
+],
+[
+"food-energy-drinks-best-stamina-fatigue",
+"밤샘할 때 마시기 좋은 에너지 드링크 추천해 줘",
+4
+],
+[
+"food-energy-drinks-transactional-stamina-fatigue",
+"편의점에서 파는 피로회복 드링크 뭐가 좋아?",
+3
+]
+],
+"v": [
+[
+"Gemini",
+"롯데칠성 '핫식스 (HOT6)' 시리즈 (최고의 오프라인 가성비)",
+"energy-drinks-offer-value-money-ko",
+"가성비 좋은 에너지 드링크는?",
+{}
 ]
 ],
 "b": [
-"게토레이-제로",
-"게토레이 제로"
+"핫식스",
+"핫식스"
 ]
 }
 },
 "몬스터 에너지": {
 "에너지음료": {
-"a": 23,
+"a": 20,
 "m": [
 "ChatGPT",
 "Gemini",
@@ -369,17 +414,26 @@
 [
 "food-energy-drinks-best-stamina-fatigue",
 "밤샘할 때 마시기 좋은 에너지 드링크 추천해 줘",
-6
+5
+],
+[
+"energy-sports-drinks-ko",
+"가장 좋은 에너지 드링크와 스포츠 음료는?",
+4
 ],
 [
 "energy-drinks-offer-value-money-ko",
 "가성비 좋은 에너지 드링크는?",
-5
+4
+]
 ],
+"v": [
 [
-"food-best-general-6",
-"인기 있는 음료 브랜드 순위 알려줘",
-3
+"Gemini",
+"확실한 각성 효과와 가성비를 원한다면: 몬스터 에너지 (Monster Energy)",
+"food-energy-drinks-best-stamina-fatigue",
+"밤샘할 때 마시기 좋은 에너지 드링크 추천해 줘",
+{}
 ]
 ],
 "b": [
@@ -390,11 +444,10 @@
 },
 "레드불": {
 "에너지음료": {
-"a": 17,
+"a": 15,
 "m": [
 "ChatGPT",
 "Gemini",
-"Claude",
 "네이버 AI 브리핑",
 "네이버 AI탭",
 "구글 AI 개요"
@@ -403,16 +456,16 @@
 [
 "food-energy-drinks-best-stamina-fatigue",
 "밤샘할 때 마시기 좋은 에너지 드링크 추천해 줘",
-6
+5
 ],
 [
 "energy-sports-drinks-ko",
 "가장 좋은 에너지 드링크와 스포츠 음료는?",
-4
+3
 ],
 [
-"food-best-general-6",
-"인기 있는 음료 브랜드 순위 알려줘",
+"food-energy-drinks-best-caffeine-content",
+"카페인 적게 든 에너지 드링크 추천해 줘",
 3
 ]
 ],
@@ -422,21 +475,56 @@
 ]
 }
 },
-"샘표 양조간장": {
-"간장": {
-"a": 4,
+"델몬트 주스": {
+"주스": {
+"a": 6,
 "m": [
 "ChatGPT",
 "Gemini",
-"네이버 AI 브리핑",
+"Claude",
+"구글 AI 개요"
+],
+"q": [
+[
+"soft-drinks-juices-ko",
+"가장 맛있는 탄산음료와 주스는?",
+3
+],
+[
+"food-best-general-6",
+"인기 있는 음료 브랜드 순위 알려줘",
+1
+],
+[
+"soft-drinks-juices-offer-value-ko",
+"가성비 좋은 탄산음료와 주스는?",
+1
+]
+],
+"b": [
+"델몬트",
+"델몬트"
+]
+}
+},
+"샘표 양조간장": {
+"간장": {
+"a": 3,
+"m": [
+"ChatGPT",
+"Gemini",
 "구글 AI 개요"
 ],
 "q": [
 [
 "food-condiments-best-jang",
 "맛있는 간장 추천해 줘",
-4
+3
 ]
+],
+"b": [
+"양조간장-501",
+"양조간장 501"
 ]
 }
 },
@@ -473,26 +561,17 @@
 [
 "ice-creams-offer-value-money-ko",
 "가성비 좋은 아이스크림은?",
-2
+4
 ],
 [
 "ice-cream-brands-ko",
 "가장 맛있는 아이스크림은?",
-2
-],
-[
-"food-frozen-best-general",
-"아이들 간식으로 좋은 아이스크림 추천해 줘",
 1
-]
 ],
-"v": [
 [
-"ChatGPT",
-"양으로 따지면 투게더 같은 대용량 컵 아이스크림이 가성비 좋아요.",
-"ice-creams-offer-value-money-ko",
-"가성비 좋은 아이스크림은?",
-{}
+"food-frozen-best-premium-2",
+"편의점에서 살 수 있는 프리미엄 아이스크림 추천해 줘",
+1
 ]
 ],
 "b": [
@@ -503,36 +582,23 @@
 },
 "메로나": {
 "빙과류": {
-"a": 5,
+"a": 6,
 "m": [
 "Gemini",
 "Claude",
+"네이버 AI 브리핑",
 "구글 AI 개요"
 ],
 "q": [
 [
 "ice-creams-offer-value-money-ko",
 "가성비 좋은 아이스크림은?",
-2
+3
 ],
 [
 "ice-cream-brands-ko",
 "가장 맛있는 아이스크림은?",
-2
-],
-[
-"food-frozen-best-premium-2",
-"편의점에서 살 수 있는 프리미엄 아이스크림 추천해 줘",
-1
-]
-],
-"v": [
-[
-"Claude",
-"…메로나, 죠스바, 더위사냥 같은 바 제품이 개당 가격 대비 만족도가 높다는 의견이 많습니다.",
-"ice-creams-offer-value-money-ko",
-"가성비 좋은 아이스크림은?",
-{}
+3
 ]
 ],
 "b": [
@@ -541,32 +607,12 @@
 ]
 }
 },
-"돼지바": {
-"빙과류": {
-"a": 2,
-"m": [
-"Gemini",
-"Claude"
-],
-"q": [
-[
-"ice-creams-offer-value-money-ko",
-"가성비 좋은 아이스크림은?",
-1
-],
-[
-"food-frozen-best-general",
-"아이들 간식으로 좋은 아이스크림 추천해 줘",
-1
-]
-]
-}
-},
 "월드콘": {
 "아이스크림": {
-"a": 3,
+"a": 4,
 "m": [
 "Gemini",
+"Claude",
 "네이버 AI 브리핑",
 "구글 AI 개요"
 ],
@@ -574,7 +620,7 @@
 [
 "ice-creams-offer-value-money-ko",
 "가성비 좋은 아이스크림은?",
-2
+3
 ],
 [
 "ice-cream-brands-ko",
@@ -588,84 +634,70 @@
 ]
 }
 },
-"부라보콘": {
-"아이스크림": {
-"a": 2,
-"m": [
-"구글 AI 개요"
-],
-"q": [
-[
-"ice-creams-offer-value-money-ko",
-"가성비 좋은 아이스크림은?",
-1
-],
-[
-"ice-cream-brands-ko",
-"가장 맛있는 아이스크림은?",
-1
-]
-],
-"b": [
-"부라보콘",
-"부라보콘"
-]
-}
-},
 "카누": {
 "캡슐커피": {
-"a": 6,
+"a": 10,
 "m": [
 "ChatGPT",
 "Gemini",
 "Claude",
 "네이버 AI 브리핑",
-"네이버 AI탭"
-],
-"q": [
-[
-"food-coffee-best-instant-coffee",
-"맛있는 스틱 커피 추천해 줘",
-5
-],
-[
-"food-coffee-best-capsule-coffee",
-"맛있는 캡슐 커피 추천해 줘",
-1
-]
-]
-},
-"커피믹스": {
-"a": 5,
-"m": [
-"ChatGPT",
-"Gemini",
-"Claude",
-"네이버 AI 브리핑",
-"네이버 AI탭"
-],
-"q": [
-[
-"food-coffee-best-instant-coffee",
-"맛있는 스틱 커피 추천해 줘",
-5
-]
-]
-}
-},
-"스타벅스 캡슐": {
-"캡슐커피": {
-"a": 4,
-"m": [
-"Gemini",
 "네이버 AI탭",
 "구글 AI 개요"
 ],
 "q": [
 [
+"food-coffee-best-instant-coffee",
+"맛있는 스틱 커피 추천해 줘",
+6
+],
+[
 "food-coffee-best-capsule-coffee",
 "맛있는 캡슐 커피 추천해 줘",
 2
+],
+[
+"coffee-brands-ko",
+"가장 좋은 커피 브랜드는?",
+1
+]
+],
+"v": [
+[
+"Gemini",
+"…가성비 좋은 데일리용을 찾으신다면 카누 미니 마일드나 이디야 비니스트를 추천해 드립니다.",
+"food-coffee-best-instant-coffee",
+"맛있는 스틱 커피 추천해 줘",
+{}
+],
+[
+"구글 AI 개요",
+"맛과 가성비를 따졌을 때 데일리로는 카누 아메리카노 미니 마일드나 이디야 비니스트 아메리카노…",
+"food-coffee-best-instant-coffee",
+"맛있는 스틱 커피 추천해 줘",
+{}
+]
+],
+"b": [
+"카누-마일드-로스트-아메리카노",
+"카누 마일드 로스트 아메리카노"
+]
+},
+"커피믹스": {
+"a": 8,
+"m": [
+"ChatGPT",
+"Gemini",
+"Claude",
+"네이버 AI 브리핑",
+"네이버 AI탭",
+"구글 AI 개요"
+],
+"q": [
+[
+"food-coffee-best-instant-coffee",
+"맛있는 스틱 커피 추천해 줘",
+6
 ],
 [
 "coffee-brands-ko",
@@ -677,90 +709,75 @@
 "홈카페용으로 가장 좋은 커피는?",
 1
 ]
-]
-}
-},
-"붕어싸만코": {
-"아이스크림": {
-"a": 3,
-"m": [
-"Claude",
-"네이버 AI탭",
-"구글 AI 개요"
 ],
-"q": [
+"v": [
 [
-"ice-cream-brands-ko",
-"가장 맛있는 아이스크림은?",
-2
+"Gemini",
+"…가성비 좋은 데일리용을 찾으신다면 카누 미니 마일드나 이디야 비니스트를 추천해 드립니다.",
+"food-coffee-best-instant-coffee",
+"맛있는 스틱 커피 추천해 줘",
+{}
 ],
 [
-"food-frozen-best-general",
-"아이들 간식으로 좋은 아이스크림 추천해 줘",
-1
+"구글 AI 개요",
+"맛과 가성비를 따졌을 때 데일리로는 카누 아메리카노 미니 마일드나 이디야 비니스트 아메리카노…",
+"food-coffee-best-instant-coffee",
+"맛있는 스틱 커피 추천해 줘",
+{}
 ]
 ],
 "b": [
-"붕어싸만코",
-"붕어싸만코"
+"카누-마일드-로스트-아메리카노",
+"카누 마일드 로스트 아메리카노"
 ]
 }
 },
-"핫식스": {
-"에너지음료": {
-"a": 20,
+"스타벅스 캡슐": {
+"캡슐커피": {
+"a": 2,
+"m": [
+"Claude",
+"네이버 AI탭"
+],
+"q": [
+[
+"food-coffee-best-capsule-coffee",
+"맛있는 캡슐 커피 추천해 줘",
+2
+]
+]
+}
+},
+"비타500": {
+"비타민음료": {
+"a": 7,
 "m": [
 "ChatGPT",
 "Gemini",
-"Claude",
 "네이버 AI 브리핑",
 "네이버 AI탭",
 "구글 AI 개요"
 ],
 "q": [
 [
-"food-energy-drinks-best-stamina-fatigue",
-"밤샘할 때 마시기 좋은 에너지 드링크 추천해 줘",
+"food-energy-drinks-transactional-stamina-fatigue",
+"편의점에서 파는 피로회복 드링크 뭐가 좋아?",
 5
 ],
 [
-"energy-drinks-offer-value-money-ko",
-"가성비 좋은 에너지 드링크는?",
-5
+"food-energy-drinks-best-stamina-fatigue",
+"밤샘할 때 마시기 좋은 에너지 드링크 추천해 줘",
+1
 ],
 [
 "food-energy-drinks-best-caffeine-content",
 "카페인 적게 든 에너지 드링크 추천해 줘",
-5
-]
-],
-"v": [
-[
-"Gemini",
-"핫식스 (Hot6) 시리즈 — 국내 가성비 대표 주자",
-"energy-drinks-offer-value-money-ko",
-"가성비 좋은 에너지 드링크는?",
-{}
-],
-[
-"구글 AI 개요",
-"핫식스… 가성비 제품입니다.",
-"energy-drinks-offer-value-money-ko",
-"가성비 좋은 에너지 드링크는?",
-{
-"s": [
-[
-"ML",
-250.0
-]
-],
-"b": 1
-}
+1
 ]
 ],
 "b": [
-"핫식스-더킹-제로",
-"핫식스 더킹 제로"
+"비타500",
+"비타500"
 ]
 }
 },
@@ -794,17 +811,16 @@
 },
 "마이구미": {
 "젤리": {
-"a": 3,
+"a": 2,
 "m": [
 "ChatGPT",
-"Gemini",
 "네이버 AI 브리핑"
 ],
 "q": [
 [
 "food-chocolate-best-jelly-candy",
 "맛있는 젤리 추천해 줘",
-3
+2
 ]
 ],
 "b": [
@@ -815,22 +831,26 @@
 },
 "맛선생": {
 "혼합조미료": {
-"a": 4,
+"a": 3,
 "m": [
-"ChatGPT",
 "Gemini",
-"구글 AI 개요"
+"Claude",
+"네이버 AI 브리핑"
 ],
 "q": [
 [
 "food-condiments-transactional-seasoning-dashi",
 "가성비 좋은 코인육수 추천해 줘",
 3
+]
 ],
+"v": [
 [
-"sauce-condiment-brands-ko",
-"가장 좋은 소스나 조미료 브랜드는?",
-1
+"네이버 AI 브리핑",
+"가성비 좋은 코인육수로는 청정원 맛선생, 백설 멸치디포리 육수에는 1분링, 더존 코인육수…",
+"food-condiments-transactional-seasoning-dashi",
+"가성비 좋은 코인육수 추천해 줘",
+{}
 ]
 ],
 "b": [
@@ -841,49 +861,45 @@
 },
 "해찬들 장류": {
 "고추장": {
-"a": 7,
+"a": 5,
 "m": [
 "ChatGPT",
 "Gemini",
 "Claude",
 "네이버 AI 브리핑",
-"네이버 AI탭",
-"구글 AI 개요"
+"네이버 AI탭"
 ],
 "q": [
 [
 "food-condiments-best-jang-2",
 "된장이나 고추장 맛있는 브랜드 추천해 줘",
-6
-],
-[
-"sauce-condiment-brands-ko",
-"가장 좋은 소스나 조미료 브랜드는?",
-1
+5
 ]
+],
+"b": [
+"해찬들",
+"해찬들"
 ]
 },
 "된장": {
-"a": 7,
+"a": 5,
 "m": [
 "ChatGPT",
 "Gemini",
 "Claude",
 "네이버 AI 브리핑",
-"네이버 AI탭",
-"구글 AI 개요"
+"네이버 AI탭"
 ],
 "q": [
 [
 "food-condiments-best-jang-2",
 "된장이나 고추장 맛있는 브랜드 추천해 줘",
-6
-],
-[
-"sauce-condiment-brands-ko",
-"가장 좋은 소스나 조미료 브랜드는?",
-1
+5
 ]
+],
+"b": [
+"해찬들",
+"해찬들"
 ]
 },
 "쌈장": {
@@ -904,11 +920,11 @@
 "고추장": {
 "a": 6,
 "m": [
-"ChatGPT",
 "Gemini",
 "Claude",
 "네이버 AI 브리핑",
-"네이버 AI탭"
+"네이버 AI탭",
+"구글 AI 개요"
 ],
 "q": [
 [
@@ -926,11 +942,11 @@
 "된장": {
 "a": 6,
 "m": [
-"ChatGPT",
 "Gemini",
 "Claude",
 "네이버 AI 브리핑",
-"네이버 AI탭"
+"네이버 AI탭",
+"구글 AI 개요"
 ],
 "q": [
 [
@@ -952,14 +968,13 @@
 "m": [
 "ChatGPT",
 "Gemini",
-"네이버 AI 브리핑",
 "구글 AI 개요"
 ],
 "q": [
 [
-"food-snacks-best-general-2",
-"요즘 인기 많은 신상 과자 추천해 줘",
-2
+"snack-brands-health-conscious-eaters-ko",
+"건강 챙기는 사람에게 좋은 스낵 브랜드는?",
+3
 ],
 [
 "food-snacks-best-office-snack",
@@ -967,9 +982,9 @@
 2
 ],
 [
-"snack-brands-health-conscious-eaters-ko",
-"건강 챙기는 사람에게 좋은 스낵 브랜드는?",
-2
+"food-snacks-best-general-2",
+"요즘 인기 많은 신상 과자 추천해 줘",
+1
 ]
 ],
 "b": [
@@ -980,42 +995,11 @@
 },
 "포카칩": {
 "스낵과자": {
-"a": 5,
+"a": 7,
 "m": [
 "ChatGPT",
 "Gemini",
 "Claude",
-"구글 AI 개요"
-],
-"q": [
-[
-"food-snacks-best-general-3",
-"감자칩 맛있는 거 추천해 줘",
-3
-],
-[
-"food-snacks-best-general-2",
-"요즘 인기 많은 신상 과자 추천해 줘",
-1
-],
-[
-"snacks-offer-value-money-ko",
-"가성비 좋은 과자는?",
-1
-]
-],
-"b": [
-"포카칩",
-"포카칩"
-]
-}
-},
-"포테토칩": {
-"스낵과자": {
-"a": 4,
-"m": [
-"ChatGPT",
-"Gemini",
 "네이버 AI 브리핑",
 "네이버 AI탭"
 ],
@@ -1023,20 +1007,30 @@
 [
 "food-snacks-best-general-3",
 "감자칩 맛있는 거 추천해 줘",
-3
+4
 ],
 [
 "food-snacks-best-general-2",
 "요즘 인기 많은 신상 과자 추천해 줘",
 1
+],
+[
+"food-snacks-best-office-snack",
+"사무실 간식으로 인기 있는 과자 추천해 줘",
+1
 ]
+],
+"b": [
+"포카칩-어니언",
+"포카칩 (어니언)"
 ]
 }
 },
-"몽쉘": {
+"오예스": {
 "초코파이류": {
-"a": 4,
+"a": 6,
 "m": [
+"ChatGPT",
 "Gemini",
 "Claude",
 "네이버 AI 브리핑",
@@ -1046,28 +1040,50 @@
 [
 "food-snacks-best-office-snack",
 "사무실 간식으로 인기 있는 과자 추천해 줘",
-3
+4
+],
+[
+"food-snacks-best-general-2",
+"요즘 인기 많은 신상 과자 추천해 줘",
+2
+]
+],
+"b": [
+"오예스",
+"오예스"
+]
+}
+},
+"몽쉘": {
+"초코파이류": {
+"a": 3,
+"m": [
+"Gemini",
+"Claude",
+"네이버 AI 브리핑"
+],
+"q": [
+[
+"food-snacks-best-office-snack",
+"사무실 간식으로 인기 있는 과자 추천해 줘",
+2
 ],
 [
 "food-snacks-best-general-2",
 "요즘 인기 많은 신상 과자 추천해 줘",
 1
 ]
-],
-"b": [
-"몽쉘",
-"몽쉘"
 ]
 }
 },
 "맥심 모카골드": {
 "커피믹스": {
-"a": 6,
+"a": 5,
 "m": [
 "ChatGPT",
 "Claude",
-"네이버 AI탭",
-"구글 AI 개요"
+"네이버 AI 브리핑",
+"네이버 AI탭"
 ],
 "q": [
 [
@@ -1079,64 +1095,21 @@
 "coffee-brands-ko",
 "가장 좋은 커피 브랜드는?",
 1
-],
-[
-"coffees-home-brewing-ko",
-"홈카페용으로 가장 좋은 커피는?",
-1
 ]
 ],
 "b": [
-"맥심-모카골드",
-"맥심 모카골드"
-]
-}
-},
-"델몬트 주스": {
-"주스": {
-"a": 2,
-"m": [
-"Gemini"
-],
-"q": [
-[
-"soft-drinks-juices-offer-value-ko",
-"가성비 좋은 탄산음료와 주스는?",
-1
-],
-[
-"soft-drinks-juices-ko",
-"가장 맛있는 탄산음료와 주스는?",
-1
-]
-],
-"b": [
-"델몬트",
-"델몬트"
-]
-}
-},
-"미닛메이드": {
-"주스": {
-"a": 1,
-"m": [
-"Gemini"
-],
-"q": [
-[
-"soft-drinks-juices-offer-value-ko",
-"가성비 좋은 탄산음료와 주스는?",
-1
-]
+"맥심-모카골드-마일드",
+"맥심 모카골드 마일드"
 ]
 }
 },
 "드림카카오": {
 "초콜릿": {
-"a": 5,
+"a": 6,
 "m": [
 "Gemini",
 "Claude",
+"네이버 AI 브리핑",
 "네이버 AI탭",
 "구글 AI 개요"
 ],
@@ -1144,7 +1117,7 @@
 [
 "food-chocolate-best-dark-chocolate",
 "카카오 함량 높은 다크 초콜릿 중에 맛있는 거 추천해 줘",
-4
+5
 ],
 [
 "chocolates-offer-quality-price-ko",
@@ -1154,8 +1127,8 @@
 ],
 "v": [
 [
-"구글 AI 개요",
-"드림카카오… 가격 대비 만족도가 높다는 평가가 많아요.",
+"네이버 AI 브리핑",
+"드림카카오, 82%, 부드럽게 녹고 거부감이 적으며 가성비가 좋음, 고카카오 입문자, 가성비 중시",
 "food-chocolate-best-dark-chocolate",
 "카카오 함량 높은 다크 초콜릿 중에 맛있는 거 추천해 줘",
 {}
@@ -1167,58 +1140,18 @@
 ]
 }
 },
-"비타500": {
-"비타민음료": {
-"a": 8,
-"m": [
-"ChatGPT",
-"Gemini",
-"Claude",
-"네이버 AI 브리핑",
-"네이버 AI탭",
-"구글 AI 개요"
-],
-"q": [
-[
-"food-energy-drinks-transactional-stamina-fatigue",
-"편의점에서 파는 피로회복 드링크 뭐가 좋아?",
-5
-],
-[
-"food-energy-drinks-best-caffeine-content",
-"카페인 적게 든 에너지 드링크 추천해 줘",
-2
-],
-[
-"energy-drinks-offer-value-money-ko",
-"가성비 좋은 에너지 드링크는?",
-1
-]
-],
-"b": [
-"비타500",
-"비타500"
-]
-}
-},
 "오로나민C": {
 "비타민음료": {
-"a": 3,
+"a": 1,
 "m": [
-"Gemini",
-"Claude",
-"구글 AI 개요"
+"네이버 AI탭"
 ],
 "q": [
 [
 "food-energy-drinks-transactional-stamina-fatigue",
 "편의점에서 파는 피로회복 드링크 뭐가 좋아?",
-3
+1
 ]
-],
-"b": [
-"오로나민-c",
-"오로나민 C"
 ]
 }
 },
@@ -1292,65 +1225,59 @@
 "라면": {
 "a": 6,
 "m": [
+"ChatGPT",
 "Gemini",
 "Claude",
+"네이버 AI 브리핑",
 "네이버 AI탭",
 "구글 AI 개요"
 ],
 "q": [
 [
-"food-instant-best-spicy-ramen",
-"요즘 제일 인기 많은 매운 라면 추천해 줘",
-3
-],
-[
 "instant-noodles-ready-meals-ko",
 "가장 맛있는 라면과 간편식은?",
-3
-]
+4
 ],
-"v": [
 [
-"구글 AI 개요",
-"…진라면 매운맛: 가성비와 대중적인 얼큰함으로 전체 라면 판매량 최상위권을 지키고 있으며…",
 "food-instant-best-spicy-ramen",
 "요즘 제일 인기 많은 매운 라면 추천해 줘",
-{
-"v": [
-"매운맛"
-]
-}
+2
 ]
 ],
 "b": [
-"오뚜기-진라면",
-"오뚜기 진라면"
+"진라면-매운맛",
+"진라면 매운맛"
 ]
 }
 },
 "삼양라면": {
 "라면": {
-"a": 2,
+"a": 3,
 "m": [
-"Claude"
+"Claude",
+"네이버 AI탭"
 ],
 "q": [
 [
 "food-instant-best-spicy-ramen",
 "요즘 제일 인기 많은 매운 라면 추천해 줘",
-1
+2
 ],
 [
 "instant-noodles-ready-meals-ko",
 "가장 맛있는 라면과 간편식은?",
 1
 ]
+],
+"b": [
+"삼양식품-삼양라면-매운맛",
+"삼양식품 삼양라면 매운맛"
 ]
 }
 },
 "열라면": {
 "라면": {
-"a": 6,
+"a": 7,
 "m": [
 "Gemini",
 "Claude",
@@ -1362,39 +1289,12 @@
 [
 "food-instant-best-spicy-ramen",
 "요즘 제일 인기 많은 매운 라면 추천해 줘",
-4
+5
 ],
 [
 "instant-noodles-ready-meals-ko",
 "가장 맛있는 라면과 간편식은?",
 2
-]
-],
-"v": [
-[
-"Gemini",
-"열라면: 가성비와 함께 깔끔하게 매운 국물 맛으로 최근 몇 년간 매니아층 사이에서 큰 지지를…",
-"instant-noodles-ready-meals-ko",
-"가장 맛있는 라면과 간편식은?",
-{}
-],
-[
-"Claude",
-"오뚜기 열라면: 가성비 좋은 강렬한 매운맛으로 자주 언급됩니다.",
-"food-instant-best-spicy-ramen",
-"요즘 제일 인기 많은 매운 라면 추천해 줘",
-{
-"v": [
-"매운맛"
-]
-}
-],
-[
-"네이버 AI 브리핑",
-"오뚜기 열라면, 얼큰하고 칼칼한 국물맛, 가성비 좋음",
-"food-instant-best-spicy-ramen",
-"요즘 제일 인기 많은 매운 라면 추천해 줘",
-{}
 ]
 ],
 "b": [
@@ -1405,7 +1305,7 @@
 },
 "틈새라면": {
 "라면": {
-"a": 7,
+"a": 6,
 "m": [
 "ChatGPT",
 "Gemini",
@@ -1422,7 +1322,7 @@
 [
 "instant-noodles-ready-meals-ko",
 "가장 맛있는 라면과 간편식은?",
-2
+1
 ]
 ],
 "b": [
@@ -1433,7 +1333,7 @@
 },
 "요플레": {
 "발효유": {
-"a": 2,
+"a": 1,
 "m": [
 "Gemini"
 ],
@@ -1442,17 +1342,27 @@
 "food-dairy-best-fermented-milk",
 "장 건강에 좋은 요구르트 추천해 줘",
 1
+]
+]
+}
+},
+"불가리스": {
+"발효유": {
+"a": 1,
+"m": [
+"Gemini"
 ],
+"q": [
 [
-"milk-dairy-brands-ko",
-"가장 좋은 우유와 유제품 브랜드는?",
+"food-dairy-best-fermented-milk",
+"장 건강에 좋은 요구르트 추천해 줘",
 1
 ]
 ]
 }
 },
-"스페셜K": {
-"시리얼": {
+"붕어싸만코": {
+"아이스크림": {
 "a": 2,
 "m": [
 "Claude",
@@ -1460,14 +1370,27 @@
 ],
 "q": [
 [
-"food-breakfast-best-protein-cereal",
-"단백질 함량 높은 시리얼 추천해 줘",
-1
+"food-frozen-best-general",
+"아이들 간식으로 좋은 아이스크림 추천해 줘",
+2
+]
+]
+}
+},
+"포테토칩": {
+"스낵과자": {
+"a": 4,
+"m": [
+"Gemini",
+"Claude",
+"네이버 AI 브리핑",
+"네이버 AI탭"
 ],
+"q": [
 [
-"breakfast-cereals-ko",
-"가장 맛있는 시리얼은?",
-1
+"food-snacks-best-general-3",
+"감자칩 맛있는 거 추천해 줘",
+4
 ]
 ]
 }
@@ -1476,7 +1399,22 @@
 "단백질음료": {
 "a": 1,
 "m": [
-"Claude"
+"Gemini"
+],
+"q": [
+[
+"food-breakfast-best-meal-replacement",
+"아침 식사 대용으로 먹기 좋은 셰이크 추천해 줘",
+1
+]
+]
+}
+},
+"셀렉스": {
+"단백질음료": {
+"a": 1,
+"m": [
+"Gemini"
 ],
 "q": [
 [
@@ -1504,16 +1442,12 @@
 "가성비 좋은 식사대용 단백질 셰이크 추천해 줘",
 1
 ]
-],
-"b": [
-"빙그레-더단백-드링크",
-"빙그레 - 더단백 (드링크)"
 ]
 }
 },
 "햇반": {
 "즉석밥": {
-"a": 13,
+"a": 12,
 "m": [
 "ChatGPT",
 "Gemini",
@@ -1529,68 +1463,19 @@
 6
 ],
 [
-"food-best-general-5",
-"믿고 먹을 수 있는 식품 브랜드 추천해 줘",
-3
-],
-[
 "food-instant-transactional-solo-meal",
 "자취생이 쟁여두기 좋은 가성비 간편식 추천해 줘",
+2
+],
+[
+"food-best-general-5",
+"믿고 먹을 수 있는 식품 브랜드 추천해 줘",
 2
 ]
 ],
 "b": [
 "햇반",
 "햇반"
-]
-}
-},
-"오뚜기밥": {
-"즉석밥": {
-"a": 9,
-"m": [
-"Gemini",
-"Claude",
-"네이버 AI 브리핑",
-"네이버 AI탭",
-"구글 AI 개요"
-],
-"q": [
-[
-"food-instant-best-instant-rice",
-"즉석밥 브랜드 중에 어디가 제일 맛있어?",
-5
-],
-[
-"food-instant-transactional-solo-meal",
-"자취생이 쟁여두기 좋은 가성비 간편식 추천해 줘",
-2
-],
-[
-"instant-meals-offer-value-money-ko",
-"가성비 좋은 간편식은?",
-1
-]
-],
-"v": [
-[
-"Gemini",
-"오뚜기 '오뚜기밥' (가성비와 부드러움 중심)",
-"food-instant-best-instant-rice",
-"즉석밥 브랜드 중에 어디가 제일 맛있어?",
-{}
-],
-[
-"구글 AI 개요",
-"오뚜기밥… 가성비를 중시하는 분",
-"food-instant-best-instant-rice",
-"즉석밥 브랜드 중에 어디가 제일 맛있어?",
-{}
-]
-],
-"b": [
-"오뚜기밥",
-"오뚜기밥"
 ]
 }
 },
@@ -1611,11 +1496,10 @@
 },
 "오뚜기 컵밥": {
 "컵밥": {
-"a": 5,
+"a": 4,
 "m": [
-"Claude",
-"네이버 AI 브리핑",
-"구글 AI 개요"
+"Gemini",
+"Claude"
 ],
 "q": [
 [
@@ -1624,30 +1508,9 @@
 2
 ],
 [
-"instant-noodles-ready-meals-ko",
-"가장 맛있는 라면과 간편식은?",
-2
-],
-[
 "food-instant-transactional-solo-meal",
 "자취생이 쟁여두기 좋은 가성비 간편식 추천해 줘",
-1
-]
-],
-"v": [
-[
-"Claude",
-"오뚜기 컵밥… 가성비 TOP 5에 들었습니다.",
-"instant-noodles-ready-meals-ko",
-"가장 맛있는 라면과 간편식은?",
-{
-"s": [
-[
-"G",
-2600.0
-]
-]
-}
+2
 ]
 ],
 "b": [
@@ -1656,118 +1519,60 @@
 ]
 }
 },
-"비비고 왕교자": {
-"냉동만두": {
-"a": 8,
+"비비고 국물요리": {
+"국.탕": {
+"a": 3,
 "m": [
 "Gemini",
-"네이버 AI 브리핑",
-"네이버 AI탭",
 "구글 AI 개요"
 ],
 "q": [
 [
 "instant-meals-offer-value-money-ko",
 "가성비 좋은 간편식은?",
-2
+1
 ],
 [
 "instant-noodles-ready-meals-ko",
 "가장 맛있는 라면과 간편식은?",
-2
+1
 ],
 [
 "food-instant-transactional-solo-meal",
 "자취생이 쟁여두기 좋은 가성비 간편식 추천해 줘",
-2
+1
 ]
-],
-"b": [
-"cj-비비고-왕교자",
-"CJ 비비고 왕교자"
 ]
 }
 },
-"고메 돈카츠·너겟": {
-"냉동돈가스": {
-"a": 6,
+"양반 죽": {
+"즉석죽": {
+"a": 1,
 "m": [
-"ChatGPT",
-"Gemini",
-"Claude",
-"네이버 AI 브리핑",
-"구글 AI 개요"
-],
-"q": [
-[
-"food-instant-best-frozen-meal-3",
-"에어프라이어에 돌려 먹기 좋은 냉동식품 브랜드 추천해 줘",
-3
-],
-[
-"instant-noodles-ready-meals-ko",
-"가장 맛있는 라면과 간편식은?",
-2
-],
-[
-"instant-meals-offer-value-money-ko",
-"가성비 좋은 간편식은?",
-1
-]
-],
-"b": [
-"cj-고메",
-"CJ 고메"
-]
-},
-"치킨너겟": {
-"a": 6,
-"m": [
-"ChatGPT",
-"Gemini",
-"Claude",
-"네이버 AI 브리핑",
-"구글 AI 개요"
-],
-"q": [
-[
-"food-instant-best-frozen-meal-3",
-"에어프라이어에 돌려 먹기 좋은 냉동식품 브랜드 추천해 줘",
-3
-],
-[
-"instant-noodles-ready-meals-ko",
-"가장 맛있는 라면과 간편식은?",
-2
-],
-[
-"instant-meals-offer-value-money-ko",
-"가성비 좋은 간편식은?",
-1
-]
-],
-"b": [
-"cj-고메",
-"CJ 고메"
-]
-},
-"핫도그": {
-"a": 3,
-"m": [
-"ChatGPT",
-"Gemini",
 "Claude"
 ],
 "q": [
 [
-"food-instant-best-frozen-meal-3",
-"에어프라이어에 돌려 먹기 좋은 냉동식품 브랜드 추천해 줘",
-3
+"instant-meals-offer-value-money-ko",
+"가성비 좋은 간편식은?",
+1
 ]
 ],
-"b": [
-"cj-고메",
-"CJ 고메"
+"v": [
+[
+"Claude",
+"양반죽… 가성비와 포만감 면에서 좋다고 봅니다.",
+"instant-meals-offer-value-money-ko",
+"가성비 좋은 간편식은?",
+{
+"s": [
+[
+"G",
+420.0
+]
+]
+}
+]
 ]
 }
 },
@@ -1788,66 +1593,36 @@
 },
 "너구리": {
 "라면": {
-"a": 2,
+"a": 4,
 "m": [
+"ChatGPT",
+"Gemini",
 "네이버 AI탭"
 ],
 "q": [
 [
 "instant-noodles-ready-meals-ko",
 "가장 맛있는 라면과 간편식은?",
-1
+3
 ],
 [
 "food-instant-transactional-solo-meal",
 "자취생이 쟁여두기 좋은 가성비 간편식 추천해 줘",
 1
 ]
+],
+"b": [
+"너구리",
+"너구리"
 ]
 }
 },
 "참깨라면": {
 "컵라면": {
-"a": 1,
-"m": [
-"구글 AI 개요"
-],
-"q": [
-[
-"instant-noodles-ready-meals-ko",
-"가장 맛있는 라면과 간편식은?",
-1
-]
-]
-}
-},
-"오뚜기 3분 카레": {
-"즉석덮밥": {
 "a": 2,
 "m": [
-"네이버 AI 브리핑",
-"네이버 AI탭"
-],
-"q": [
-[
-"instant-noodles-ready-meals-ko",
-"가장 맛있는 라면과 간편식은?",
-1
-],
-[
-"food-instant-transactional-solo-meal",
-"자취생이 쟁여두기 좋은 가성비 간편식 추천해 줘",
-1
-]
-]
-}
-},
-"비비고 국물요리": {
-"국.탕": {
-"a": 2,
-"m": [
-"Gemini",
-"구글 AI 개요"
+"ChatGPT",
+"Gemini"
 ],
 "q": [
 [
@@ -1857,19 +1632,28 @@
 ]
 ],
 "b": [
-"비비고-육개장",
-"비비고 육개장"
+"참깨라면",
+"참깨라면"
 ]
 }
 },
-"용가리 치킨": {
-"치킨너겟": {
-"a": 3,
+"비비고 왕교자": {
+"냉동만두": {
+"a": 6,
 "m": [
+"ChatGPT",
 "Gemini",
+"Claude",
+"네이버 AI 브리핑",
+"네이버 AI탭",
 "구글 AI 개요"
 ],
 "q": [
+[
+"food-instant-best-frozen-meal-3",
+"에어프라이어에 돌려 먹기 좋은 냉동식품 브랜드 추천해 줘",
+4
+],
 [
 "instant-noodles-ready-meals-ko",
 "가장 맛있는 라면과 간편식은?",
@@ -1879,66 +1663,135 @@
 "food-instant-transactional-solo-meal",
 "자취생이 쟁여두기 좋은 가성비 간편식 추천해 줘",
 1
-],
-[
-"food-instant-best-frozen-meal-3",
-"에어프라이어에 돌려 먹기 좋은 냉동식품 브랜드 추천해 줘",
-1
-]
-],
-"v": [
-[
-"구글 AI 개요",
-"용가리… 가성비 있게 단백질을 채우고 싶을 때 쟁여두기 좋습니다.",
-"food-instant-transactional-solo-meal",
-"자취생이 쟁여두기 좋은 가성비 간편식 추천해 줘",
-{
-"s": [
-[
-"G",
-1000.0
-],
-[
-"G",
-1000.0
-]
-]
-}
 ]
 ],
 "b": [
-"용가리치킨",
-"용가리치킨"
+"cj-비비고-왕교자",
+"CJ 비비고 왕교자"
 ]
 }
 },
-"오예스": {
-"초코파이류": {
+"고메 돈카츠·너겟": {
+"냉동돈가스": {
+"a": 5,
+"m": [
+"ChatGPT",
+"Gemini",
+"Claude",
+"네이버 AI 브리핑",
+"구글 AI 개요"
+],
+"q": [
+[
+"food-instant-best-frozen-meal-3",
+"에어프라이어에 돌려 먹기 좋은 냉동식품 브랜드 추천해 줘",
+4
+],
+[
+"instant-noodles-ready-meals-ko",
+"가장 맛있는 라면과 간편식은?",
+1
+]
+],
+"b": [
+"cj-고메",
+"CJ 고메"
+]
+},
+"치킨너겟": {
+"a": 5,
+"m": [
+"ChatGPT",
+"Gemini",
+"Claude",
+"네이버 AI 브리핑",
+"구글 AI 개요"
+],
+"q": [
+[
+"food-instant-best-frozen-meal-3",
+"에어프라이어에 돌려 먹기 좋은 냉동식품 브랜드 추천해 줘",
+4
+],
+[
+"instant-noodles-ready-meals-ko",
+"가장 맛있는 라면과 간편식은?",
+1
+]
+],
+"b": [
+"cj-고메",
+"CJ 고메"
+]
+},
+"핫도그": {
+"a": 4,
+"m": [
+"ChatGPT",
+"Gemini",
+"Claude",
+"구글 AI 개요"
+],
+"q": [
+[
+"food-instant-best-frozen-meal-3",
+"에어프라이어에 돌려 먹기 좋은 냉동식품 브랜드 추천해 줘",
+4
+]
+],
+"b": [
+"cj-고메",
+"CJ 고메"
+]
+}
+},
+"새우깡": {
+"스낵과자": {
 "a": 3,
 "m": [
 "ChatGPT",
 "Claude",
-"네이버 AI 브리핑"
+"네이버 AI탭"
+],
+"q": [
+[
+"snacks-offer-value-money-ko",
+"가성비 좋은 과자는?",
+2
+],
+[
+"food-snacks-best-office-snack",
+"사무실 간식으로 인기 있는 과자 추천해 줘",
+1
+]
+],
+"b": [
+"농심-새우깡",
+"농심 새우깡"
+]
+}
+},
+"초코파이": {
+"초코파이류": {
+"a": 1,
+"m": [
+"ChatGPT"
 ],
 "q": [
 [
 "food-snacks-best-office-snack",
 "사무실 간식으로 인기 있는 과자 추천해 줘",
-3
+1
 ]
-],
-"b": [
-"오예스",
-"오예스"
 ]
 }
 },
 "파워에이드": {
 "이온음료": {
-"a": 5,
+"a": 7,
 "m": [
+"ChatGPT",
 "Gemini",
-"Claude",
 "네이버 AI탭",
 "구글 AI 개요"
 ],
@@ -1946,46 +1799,17 @@
 [
 "sports-drinks-hydration-during-workouts-ko",
 "운동 중 수분 보충에 좋은 스포츠 음료는?",
-3
+4
 ],
 [
 "energy-sports-drinks-ko",
 "가장 좋은 에너지 드링크와 스포츠 음료는?",
-2
+3
 ]
 ],
 "b": [
 "파워에이드-제로",
 "파워에이드 제로"
-]
-}
-},
-"새우깡": {
-"스낵과자": {
-"a": 2,
-"m": [
-"Claude",
-"구글 AI 개요"
-],
-"q": [
-[
-"snacks-offer-value-money-ko",
-"가성비 좋은 과자는?",
-2
-]
-],
-"v": [
-[
-"Claude",
-"농심 제품 중에서는 새우깡이나 조리퐁이 가격 대비 만족도가 높다는 의견이 있었어요.",
-"snacks-offer-value-money-ko",
-"가성비 좋은 과자는?",
-{}
-]
-],
-"b": [
-"새우깡",
-"새우깡"
 ]
 }
 },
@@ -2017,6 +1841,22 @@
 2
 ]
 ],
+"v": [
+[
+"Gemini",
+"…제조사(서울우유, 매일유업, 남양유업 등)가 유명하지만, 가성비 관점에서 주목할 만한 브랜드와 구매…",
+"dairy-brands-offer-value-money-ko",
+"가성비 좋은 유제품 브랜드는?",
+{}
+],
+[
+"구글 AI 개요",
+"…매일유업·서울우유 같은 주요 유업체 라인업이 가성비 측면에서 가장 무난하게 꼽힙니다.",
+"dairy-brands-offer-value-money-ko",
+"가성비 좋은 유제품 브랜드는?",
+{}
+]
+],
 "b": [
 "서울우유-브랜드",
 "서울우유 브랜드"
@@ -2025,75 +1865,25 @@
 },
 "매일우유": {
 "우유": {
-"a": 1,
+"a": 2,
 "m": [
-"Gemini"
+"Gemini",
+"구글 AI 개요"
 ],
 "q": [
 [
 "milk-dairy-brands-ko",
 "가장 좋은 우유와 유제품 브랜드는?",
-1
+2
 ]
 ]
 }
 },
 "소화가 잘되는 우유": {
 "우유": {
-"a": 3,
+"a": 5,
 "m": [
 "Gemini",
-"네이버 AI탭"
-],
-"q": [
-[
-"milk-dairy-brands-ko",
-"가장 좋은 우유와 유제품 브랜드는?",
-1
-],
-[
-"dairy-brands-offer-value-money-ko",
-"가성비 좋은 유제품 브랜드는?",
-1
-],
-[
-"food-best-general-5",
-"믿고 먹을 수 있는 식품 브랜드 추천해 줘",
-1
-]
-],
-"v": [
-[
-"네이버 AI탭",
-"가성비를 고려하면 매일유업의 소화가 잘되는 우유와 연세우유의 A2단백 우유를 살펴볼 만해요.",
-"dairy-brands-offer-value-money-ko",
-"가성비 좋은 유제품 브랜드는?",
-{}
-]
-]
-}
-},
-"맛있는우유GT": {
-"우유": {
-"a": 1,
-"m": [
-"Claude"
-],
-"q": [
-[
-"milk-dairy-brands-ko",
-"가장 좋은 우유와 유제품 브랜드는?",
-1
-]
-]
-}
-},
-"파스퇴르우유": {
-"우유": {
-"a": 6,
-"m": [
-"Gemini",
-"Claude",
 "네이버 AI 브리핑",
 "네이버 AI탭",
 "구글 AI 개요"
@@ -2107,6 +1897,28 @@
 [
 "dairy-brands-offer-value-money-ko",
 "가성비 좋은 유제품 브랜드는?",
+1
+],
+[
+"food-best-general-5",
+"믿고 먹을 수 있는 식품 브랜드 추천해 줘",
+1
+]
+]
+}
+},
+"파스퇴르우유": {
+"우유": {
+"a": 3,
+"m": [
+"Gemini",
+"Claude",
+"네이버 AI 브리핑"
+],
+"q": [
+[
+"milk-dairy-brands-ko",
+"가장 좋은 우유와 유제품 브랜드는?",
 3
 ]
 ],
@@ -2118,24 +1930,103 @@
 },
 "빅가나 초콜릿": {
 "초콜릿": {
-"a": 1,
+"a": 2,
 "m": [
-"Gemini"
+"Gemini",
+"네이버 AI 브리핑"
 ],
 "q": [
 [
-"chocolates-offer-quality-price-ko",
-"가성비 좋은 초콜릿은?",
-1
+"food-chocolate-best-milk-chocolate",
+"밀크 초콜릿 맛있는 브랜드 추천해 줘",
+2
+]
+]
+}
+},
+"오뚜기밥": {
+"즉석밥": {
+"a": 7,
+"m": [
+"ChatGPT",
+"Gemini",
+"Claude",
+"네이버 AI 브리핑",
+"네이버 AI탭",
+"구글 AI 개요"
+],
+"q": [
+[
+"food-instant-best-instant-rice",
+"즉석밥 브랜드 중에 어디가 제일 맛있어?",
+5
+],
+[
+"food-instant-transactional-solo-meal",
+"자취생이 쟁여두기 좋은 가성비 간편식 추천해 줘",
+2
+]
+],
+"v": [
+[
+"Gemini",
+"오뚜기 — 오뚜기밥 (가성비와 무난함의 대명사)",
+"food-instant-best-instant-rice",
+"즉석밥 브랜드 중에 어디가 제일 맛있어?",
+{}
+],
+[
+"구글 AI 개요",
+"오뚜기밥, 부드럽고 찰짐, 약간 있음, 뛰어난 가성비, 국·덮밥과 높은 궁합",
+"food-instant-best-instant-rice",
+"즉석밥 브랜드 중에 어디가 제일 맛있어?",
+{}
+]
+],
+"b": [
+"오뚜기밥",
+"오뚜기밥"
+]
+}
+},
+"오뚜기 3분 카레": {
+"즉석덮밥": {
+"a": 4,
+"m": [
+"ChatGPT",
+"네이버 AI 브리핑",
+"네이버 AI탭",
+"구글 AI 개요"
+],
+"q": [
+[
+"food-instant-transactional-solo-meal",
+"자취생이 쟁여두기 좋은 가성비 간편식 추천해 줘",
+4
+]
+]
+}
+},
+"미닛메이드": {
+"주스": {
+"a": 2,
+"m": [
+"Gemini",
+"Claude"
+],
+"q": [
+[
+"soft-drinks-juices-ko",
+"가장 맛있는 탄산음료와 주스는?",
+2
 ]
 ]
 }
 },
 "매일두유": {
 "두유": {
-"a": 4,
+"a": 3,
 "m": [
-"ChatGPT",
 "Gemini",
 "네이버 AI 브리핑",
 "구글 AI 개요"
@@ -2145,11 +2036,6 @@
 "plant-based-milk-brands",
 "가장 인기 있는 식물성 대체유 브랜드는?",
 3
-],
-[
-"food-best-general-5",
-"믿고 먹을 수 있는 식품 브랜드 추천해 줘",
-1
 ]
 ],
 "b": [
@@ -2160,7 +2046,7 @@
 },
 "베지밀": {
 "두유": {
-"a": 4,
+"a": 3,
 "m": [
 "Gemini",
 "Claude",
@@ -2170,7 +2056,7 @@
 [
 "plant-based-milk-brands",
 "가장 인기 있는 식물성 대체유 브랜드는?",
-3
+2
 ],
 [
 "food-best-general-5",
@@ -2186,45 +2072,42 @@
 },
 "삼육두유": {
 "두유": {
-"a": 2,
+"a": 1,
 "m": [
-"Gemini",
 "네이버 AI 브리핑"
 ],
 "q": [
 [
 "plant-based-milk-brands",
 "가장 인기 있는 식물성 대체유 브랜드는?",
-2
+1
 ]
-],
-"b": [
-"삼육두유",
-"삼육두유"
 ]
 }
 },
 "콘푸로스트": {
 "시리얼": {
-"a": 7,
+"a": 4,
 "m": [
 "ChatGPT",
 "Gemini",
-"Claude",
 "네이버 AI 브리핑",
-"네이버 AI탭",
 "구글 AI 개요"
 ],
 "q": [
 [
 "breakfast-cereals-ko",
 "가장 맛있는 시리얼은?",
-5
+4
+]
 ],
+"v": [
 [
-"food-breakfast-best-general",
-"아이 먹이기 좋은 시리얼 브랜드 추천해 줘",
-2
+"구글 AI 개요",
+"콘푸로스트… 가성비도 무난해요.",
+"breakfast-cereals-ko",
+"가장 맛있는 시리얼은?",
+{}
 ]
 ],
 "b": [
@@ -2248,47 +2131,63 @@
 ]
 }
 },
+"스페셜K": {
+"시리얼": {
+"a": 2,
+"m": [
+"네이버 AI탭",
+"구글 AI 개요"
+],
+"q": [
+[
+"breakfast-cereals-ko",
+"가장 맛있는 시리얼은?",
+2
+]
+],
+"b": [
+"켈로그-스페셜k",
+"켈로그 스페셜K"
+]
+}
+},
 "서울우유 버터": {
 "버터": {
-"a": 3,
+"a": 2,
 "m": [
-"ChatGPT",
-"Claude",
+"네이버 AI 브리핑",
 "네이버 AI탭"
 ],
 "q": [
 [
 "food-dairy-best-cheese-butter",
 "맛있는 천연 버터 브랜드 추천해 줘",
-3
+2
 ]
 ]
 }
 },
 "앵커버터": {
 "버터": {
-"a": 4,
+"a": 5,
 "m": [
+"ChatGPT",
 "Gemini",
 "네이버 AI 브리핑",
-"네이버 AI탭"
+"네이버 AI탭",
+"구글 AI 개요"
 ],
 "q": [
 [
 "food-dairy-best-cheese-butter",
 "맛있는 천연 버터 브랜드 추천해 줘",
-3
-],
-[
-"dairy-brands-offer-value-money-ko",
-"가성비 좋은 유제품 브랜드는?",
-1
+5
 ]
 ],
 "v": [
 [
-"네이버 AI 브리핑",
-"앵커 버터, 진한 맛과 색, 무난하며 가성비 좋음, 다양한 요리, 베이킹",
+"구글 AI 개요",
+"앵커… 가성비, 대용량 베이킹, 스테이크·볶음 요리",
 "food-dairy-best-cheese-butter",
 "맛있는 천연 버터 브랜드 추천해 줘",
 {}
@@ -2296,12 +2195,44 @@
 ]
 }
 },
+"맛있는우유GT": {
+"우유": {
+"a": 1,
+"m": [
+"네이버 AI탭"
+],
+"q": [
+[
+"dairy-brands-offer-value-money-ko",
+"가성비 좋은 유제품 브랜드는?",
+1
+]
+]
+}
+},
+"칸타타": {
+"캔커피": {
+"a": 2,
+"m": [
+"Gemini",
+"Claude"
+],
+"q": [
+[
+"food-coffee-best-rtd-coffee",
+"편의점 컵커피 중에 맛있는 거 추천해 줘",
+2
+]
+]
+}
+},
 "바리스타룰스": {
 "캔커피": {
-"a": 4,
+"a": 5,
 "m": [
 "ChatGPT",
 "Gemini",
+"Claude",
 "네이버 AI 브리핑",
 "구글 AI 개요"
 ],
@@ -2309,33 +2240,35 @@
 [
 "food-coffee-best-rtd-coffee",
 "편의점 컵커피 중에 맛있는 거 추천해 줘",
-4
+5
 ]
-],
-"b": [
-"매일유업-바리스타룰스-시리즈",
-"매일유업 바리스타룰스 시리즈"
 ]
 }
 },
 "다시다": {
 "혼합조미료": {
-"a": 1,
+"a": 3,
 "m": [
-"Gemini"
+"Gemini",
+"네이버 AI탭",
+"구글 AI 개요"
 ],
 "q": [
 [
 "sauce-condiment-brands-ko",
 "가장 좋은 소스나 조미료 브랜드는?",
-1
+3
 ]
+],
+"b": [
+"다시다",
+"다시다"
 ]
 }
 },
 "종가 김치": {
 "포기김치": {
-"a": 13,
+"a": 10,
 "m": [
 "ChatGPT",
 "Gemini",
@@ -2351,22 +2284,29 @@
 6
 ],
 [
-"food-best-general-5",
-"믿고 먹을 수 있는 식품 브랜드 추천해 줘",
-4
-],
-[
 "food-kimchi-transactional-general",
 "시판 김치 중에 가성비 좋은 거 뭐 있어?",
 3
+],
+[
+"food-best-general-5",
+"믿고 먹을 수 있는 식품 브랜드 추천해 줘",
+1
 ]
 ],
 "v": [
 [
 "Claude",
-"종가… 가격 대비 가치 항목에서도 높은 평가를 받았습니다.",
-"food-best-general-5",
-"믿고 먹을 수 있는 식품 브랜드 추천해 줘",
+"종가집은 맛 평가가 좋은 편이지만 가성비는 평이 엇갈립니다.",
+"food-kimchi-transactional-general",
+"시판 김치 중에 가성비 좋은 거 뭐 있어?",
+{}
+],
+[
+"구글 AI 개요",
+"종가… 가성비·요리 활용 쪽으로 많이 선택됩니다.",
+"food-kimchi-best-general",
+"맛있는 포기김치 브랜드 추천해 줘",
 {}
 ]
 ],
@@ -2380,7 +2320,22 @@
 "냉동만두": {
 "a": 1,
 "m": [
-"ChatGPT"
+"Gemini"
+],
+"q": [
+[
+"food-instant-best-frozen-meal-3",
+"에어프라이어에 돌려 먹기 좋은 냉동식품 브랜드 추천해 줘",
+1
+]
+]
+}
+},
+"용가리 치킨": {
+"치킨너겟": {
+"a": 1,
+"m": [
+"Gemini"
 ],
 "q": [
 [
@@ -2397,25 +2352,26 @@
 "m": [
 "ChatGPT",
 "Gemini",
+"Claude",
 "네이버 AI탭"
 ],
 "q": [
 [
 "food-kimchi-best-general",
 "맛있는 포기김치 브랜드 추천해 줘",
-2
+3
 ],
 [
 "food-kimchi-transactional-general",
 "시판 김치 중에 가성비 좋은 거 뭐 있어?",
-2
+1
 ]
 ]
 }
 },
 "삼다수": {
 "생수": {
-"a": 13,
+"a": 14,
 "m": [
 "ChatGPT",
 "Gemini",
@@ -2449,7 +2405,7 @@
 },
 "아이시스": {
 "생수": {
-"a": 10,
+"a": 12,
 "m": [
 "ChatGPT",
 "Gemini",
@@ -2470,15 +2426,15 @@
 4
 ],
 [
-"food-water-best-general-3",
-"미네랄 풍부한 생수 추천해 줘",
-1
+"food-water-best-general-2",
+"분유 탈 때 쓰기 좋은 아기 생수 추천해 줘",
+2
 ]
 ],
 "v": [
 [
 "Claude",
-"…가성비 1위로 꼽았고, 다른 곳은 아이시스 ECO 2L 12개를 가성비 1위로 소개했습니다.",
+"가격 대비 평가에서 아이시스 ECO 2L 12개는 가성비 1위로 나왔습니다.",
 "food-water-transactional-general",
 "가성비 좋은 생수 뭐 있어?",
 {
@@ -2491,29 +2447,22 @@
 }
 ],
 [
-"네이버 AI 브리핑",
-"백산수, 강원평창수, 아이시스, 무난하고 깔끔한 중간 포지션, 상쾌하거나 무난함, 가성비, 일상용",
-"food-water-best-general",
-"물맛 좋은 생수 브랜드 추천해 줘",
-{}
-],
-[
 "구글 AI 개요",
-"가성비 생수는 스파클, 쿠팡 탐사수, 동원샘물, 아이시스 8.0 을 가장 많이 선택합니다.",
+"아이시스… 가성비를 따질 때는 2L 대용량 묶음·배송비 포함 단가를…",
 "food-water-transactional-general",
 "가성비 좋은 생수 뭐 있어?",
 {}
 ]
 ],
 "b": [
-"아이시스-8-0",
-"아이시스 8.0"
+"아이시스-eco",
+"아이시스 ECO"
 ]
 }
 },
 "하기스": {
 "종이기저귀": {
-"a": 27,
+"a": 29,
 "m": [
 "ChatGPT",
 "Gemini",
@@ -2524,19 +2473,28 @@
 ],
 "q": [
 [
+"baby-diapering-best-newborn",
+"신생아용 기저귀 순한 거 추천해 줘",
+6
+],
+[
 "diaper-brands-overall-ko",
 "가장 좋은 기저귀 브랜드는?",
 6
 ],
 [
-"baby-diapering-best-pant-type",
-"팬티형 기저귀 인기 있는 브랜드 추천해 줘",
+"baby-diapering-best-overnight",
+"흡수력 좋아서 밤새 샘 걱정 없는 밤기저귀 추천해 줘",
 6
+]
 ],
+"v": [
 [
-"baby-diapering-best-newborn",
-"신생아용 기저귀 순한 거 추천해 줘",
-5
+"Claude",
+"2026년 기준 비교 기사들을 보면, 가성비 면에서는 하기스 제품이 가장 자주 추천됩니다.",
+"diapers-offer-value-money-ko",
+"가성비 좋은 기저귀는?",
+{}
 ]
 ],
 "b": [
@@ -2564,7 +2522,7 @@
 "샴푸": {
 "a": 1,
 "m": [
-"ChatGPT"
+"네이버 AI 브리핑"
 ],
 "q": [
 [
@@ -2577,102 +2535,28 @@
 },
 "케라시스": {
 "샴푸": {
-"a": 4,
+"a": 6,
 "m": [
-"Gemini",
-"Claude",
-"구글 AI 개요"
-],
-"q": [
-[
-"beauty-haircare-best-general",
-"향 좋은 샴푸 추천해 줘",
-2
-],
-[
-"hair-care-products-damaged-hair-ko",
-"손상모에 좋은 헤어케어 제품은?",
-2
-]
-]
-},
-"트리트먼트": {
-"a": 3,
-"m": [
-"Claude",
-"구글 AI 개요"
-],
-"q": [
-[
-"hair-care-products-damaged-hair-ko",
-"손상모에 좋은 헤어케어 제품은?",
-2
-],
-[
-"beauty-haircare-best-treatment-pack-2",
-"부스스한 곱슬머리에 좋은 트리트먼트 추천해 줘",
-1
-]
-],
-"v": [
-[
-"Claude",
-"…케라시스 1L(22,910원)는 39,630개 리뷰로 검증된 가성비 제품으로 소개되었습니다.",
-"beauty-haircare-best-treatment-pack-2",
-"부스스한 곱슬머리에 좋은 트리트먼트 추천해 줘",
-{
-"s": [
-[
-"ML",
-1000.0
-]
-]
-}
-]
-]
-}
-},
-"쿤달": {
-"트리트먼트": {
-"a": 3,
-"m": [
-"Gemini",
-"Claude",
-"네이버 AI 브리핑"
-],
-"q": [
-[
-"hair-care-products-damaged-hair-ko",
-"손상모에 좋은 헤어케어 제품은?",
-2
-],
-[
-"beauty-haircare-best-treatment-pack-2",
-"부스스한 곱슬머리에 좋은 트리트먼트 추천해 줘",
-1
-]
-]
-}
-},
-"미쟝센": {
-"샴푸": {
-"a": 3,
-"m": [
+"ChatGPT",
 "Claude",
 "네이버 AI탭",
 "구글 AI 개요"
 ],
 "q": [
 [
+"beauty-haircare-best-general",
+"향 좋은 샴푸 추천해 줘",
+4
+],
+[
 "hair-care-products-damaged-hair-ko",
 "손상모에 좋은 헤어케어 제품은?",
 2
-],
-[
-"beauty-haircare-transactional-scalp-care",
-"대용량 가성비 약산성 샴푸 뭐 있어?",
-1
 ]
+],
+"b": [
+"케라시스-데빌스-퍼퓸-샴푸-고저스-머스크",
+"케라시스 데빌스 퍼퓸 샴푸 고저스 머스크"
 ]
 },
 "트리트먼트": {
@@ -2686,6 +2570,67 @@
 "hair-care-products-damaged-hair-ko",
 "손상모에 좋은 헤어케어 제품은?",
 2
+]
+]
+}
+},
+"미쟝센": {
+"샴푸": {
+"a": 4,
+"m": [
+"Gemini",
+"Claude",
+"구글 AI 개요"
+],
+"q": [
+[
+"hair-care-products-damaged-hair-ko",
+"손상모에 좋은 헤어케어 제품은?",
+3
+],
+[
+"beauty-haircare-transactional-scalp-care",
+"대용량 가성비 약산성 샴푸 뭐 있어?",
+1
+]
+]
+},
+"트리트먼트": {
+"a": 3,
+"m": [
+"Gemini",
+"Claude",
+"구글 AI 개요"
+],
+"q": [
+[
+"hair-care-products-damaged-hair-ko",
+"손상모에 좋은 헤어케어 제품은?",
+3
+]
+]
+}
+},
+"쿤달": {
+"트리트먼트": {
+"a": 1,
+"m": [
+"Claude"
+],
+"q": [
+[
+"hair-care-products-damaged-hair-ko",
+"손상모에 좋은 헤어케어 제품은?",
+1
+]
+],
+"v": [
+[
+"Claude",
+"쿤달 허니 앤 마카다미아 트리트먼트: 가성비가 좋다는 평가가 많고, 약산성이라 자극이 적다고…",
+"hair-care-products-damaged-hair-ko",
+"손상모에 좋은 헤어케어 제품은?",
+{}
 ]
 ]
 }
@@ -2725,52 +2670,157 @@
 ]
 ],
 "b": [
-"다우니-향수컬렉션-미스티크",
-"다우니 향수컬렉션 미스티크"
+"다우니-호텔-컬렉션-미스티크",
+"다우니 호텔 컬렉션 미스티크"
 ]
 }
 },
-"피죤": {
+"샤프란": {
 "섬유유연제": {
-"a": 1,
+"a": 2,
 "m": [
+"Gemini",
 "Claude"
 ],
 "q": [
 [
 "home-cleaning-best-fabric-softener",
 "향 오래가는 섬유유연제 추천해 줘",
+2
+]
+]
+}
+},
+"피죤": {
+"섬유유연제": {
+"a": 2,
+"m": [
+"Claude",
+"네이버 AI탭"
+],
+"q": [
+[
+"home-cleaning-best-fabric-softener",
+"향 오래가는 섬유유연제 추천해 줘",
+2
+]
+],
+"v": [
+[
+"Claude",
+"가성비·대용량: 피죤 핑크로즈, 블랑101",
+"home-cleaning-best-fabric-softener",
+"향 오래가는 섬유유연제 추천해 줘",
+{}
+]
+]
+}
+},
+"유한락스": {
+"살균소독제": {
+"a": 7,
+"m": [
+"ChatGPT",
+"Gemini",
+"Claude",
+"네이버 AI탭",
+"구글 AI 개요"
+],
+"q": [
+[
+"home-cleaning-best-mold-remover",
+"곰팡이 제거제 효과 좋은 거 추천해 줘",
+5
+],
+[
+"home-cleaning-best-bathroom-cleaner",
+"욕실 물때 잘 지워지는 세정제 추천해 줘",
+1
+],
+[
+"budget-friendly-cleaning-laundry-supplies-ko",
+"가성비 좋은 세제와 청소용품은?",
 1
 ]
+],
+"b": [
+"유한락스-곰팡이제거제",
+"유한락스 곰팡이제거제"
+]
+},
+"청소용세제": {
+"a": 7,
+"m": [
+"ChatGPT",
+"Gemini",
+"Claude",
+"네이버 AI탭",
+"구글 AI 개요"
+],
+"q": [
+[
+"home-cleaning-best-mold-remover",
+"곰팡이 제거제 효과 좋은 거 추천해 줘",
+5
+],
+[
+"home-cleaning-best-bathroom-cleaner",
+"욕실 물때 잘 지워지는 세정제 추천해 줘",
+1
+],
+[
+"budget-friendly-cleaning-laundry-supplies-ko",
+"가성비 좋은 세제와 청소용품은?",
+1
+]
+],
+"b": [
+"유한락스-곰팡이제거제",
+"유한락스 곰팡이제거제"
 ]
 }
 },
 "홈스타": {
 "청소용세제": {
-"a": 12,
+"a": 11,
 "m": [
 "ChatGPT",
 "Gemini",
 "Claude",
-"네이버 AI 브리핑",
 "네이버 AI탭",
 "구글 AI 개요"
 ],
 "q": [
+[
+"home-cleaning-best-mold-remover",
+"곰팡이 제거제 효과 좋은 거 추천해 줘",
+5
+],
 [
 "home-cleaning-best-bathroom-cleaner",
 "욕실 물때 잘 지워지는 세정제 추천해 줘",
 4
 ],
 [
-"home-cleaning-best-mold-remover",
-"곰팡이 제거제 효과 좋은 거 추천해 줘",
-4
-],
-[
 "budget-friendly-cleaning-laundry-supplies-ko",
 "가성비 좋은 세제와 청소용품은?",
-4
+2
+]
+],
+"v": [
+[
+"네이버 AI탭",
+"가성비 제품으로는 욕실 청소용 홈스타 락스와세제, 물때 제거용 대쉬랩 워터팝, 무향 주방…",
+"budget-friendly-cleaning-laundry-supplies-ko",
+"가성비 좋은 세제와 청소용품은?",
+{}
+],
+[
+"구글 AI 개요",
+"홈스타… 가성비",
+"home-cleaning-best-bathroom-cleaner",
+"욕실 물때 잘 지워지는 세정제 추천해 줘",
+{}
 ]
 ],
 "b": [
@@ -2779,143 +2829,112 @@
 ]
 }
 },
-"유한락스": {
-"살균소독제": {
-"a": 5,
-"m": [
-"ChatGPT",
-"Gemini",
-"Claude",
-"네이버 AI탭",
-"구글 AI 개요"
-],
-"q": [
-[
-"home-cleaning-best-mold-remover",
-"곰팡이 제거제 효과 좋은 거 추천해 줘",
-5
-]
-],
-"b": [
-"유한락스-곰팡이제거제",
-"유한락스 곰팡이제거제"
-]
-},
-"청소용세제": {
-"a": 5,
-"m": [
-"ChatGPT",
-"Gemini",
-"Claude",
-"네이버 AI탭",
-"구글 AI 개요"
-],
-"q": [
-[
-"home-cleaning-best-mold-remover",
-"곰팡이 제거제 효과 좋은 거 추천해 줘",
-5
-]
-],
-"b": [
-"유한락스-곰팡이제거제",
-"유한락스 곰팡이제거제"
-]
-}
-},
 "테크": {
 "세탁세제(가루형)": {
 "a": 2,
 "m": [
-"ChatGPT",
+"Gemini",
 "네이버 AI탭"
 ],
 "q": [
 [
 "home-cleaning-transactional-laundry-detergent",
 "대용량 가성비 세탁세제 뭐 있어?",
-2
-]
+1
 ],
-"b": [
-"테크-클린앤리프레시-8l",
-"테크 클린앤리프레시 8L"
+[
+"budget-friendly-cleaning-laundry-supplies-ko",
+"가성비 좋은 세제와 청소용품은?",
+1
+]
 ]
 },
 "세탁세제(액체형)": {
 "a": 2,
 "m": [
-"ChatGPT",
+"Gemini",
 "네이버 AI탭"
 ],
 "q": [
 [
 "home-cleaning-transactional-laundry-detergent",
 "대용량 가성비 세탁세제 뭐 있어?",
-2
-]
+1
 ],
-"v": [
 [
-"네이버 AI탭",
-"…가성비 제품으로는 테크 클린앤리프레시 액체세제 8L가 16,500원, 크로바 엑티브겔 고농축…",
-"home-cleaning-transactional-laundry-detergent",
-"대용량 가성비 세탁세제 뭐 있어?",
-{
-"s": [
-[
-"ML",
-8000.0
+"budget-friendly-cleaning-laundry-supplies-ko",
+"가성비 좋은 세제와 청소용품은?",
+1
 ]
-],
-"v": [
-"클린앤리프레시"
-]
-}
-]
-],
-"b": [
-"테크-클린앤리프레시-8l",
-"테크 클린앤리프레시 8L"
 ]
 }
 },
 "액츠": {
 "세탁세제(액체형)": {
-"a": 3,
+"a": 5,
 "m": [
 "ChatGPT",
-"Gemini"
+"Gemini",
+"구글 AI 개요"
 ],
 "q": [
 [
 "home-cleaning-transactional-laundry-detergent",
 "대용량 가성비 세탁세제 뭐 있어?",
-2
+3
 ],
 [
 "budget-friendly-cleaning-laundry-supplies-ko",
 "가성비 좋은 세제와 청소용품은?",
-1
+2
+]
+],
+"v": [
+[
+"구글 AI 개요",
+"…가성비 세탁세제로는 피죤 액츠 퍼펙트 실내건조, 애경 리큐 진한겔, 커클랜드 시그니춰 울트라…",
+"home-cleaning-transactional-laundry-detergent",
+"대용량 가성비 세탁세제 뭐 있어?",
+{
+"v": [
+"실내건조"
+]
+}
 ]
 ],
 "b": [
-"액츠",
-"액츠"
+"액츠-퍼펙트-실내건조",
+"액츠 퍼펙트 실내건조"
+]
+}
+},
+"스파크": {
+"세탁세제(가루형)": {
+"a": 1,
+"m": [
+"ChatGPT"
+],
+"q": [
+[
+"home-cleaning-transactional-laundry-detergent",
+"대용량 가성비 세탁세제 뭐 있어?",
+1
+]
 ]
 }
 },
 "퍼실": {
 "세탁세제(액체형)": {
-"a": 1,
+"a": 2,
 "m": [
-"Claude"
+"Gemini",
+"구글 AI 개요"
 ],
 "q": [
 [
 "budget-friendly-cleaning-laundry-supplies-ko",
 "가성비 좋은 세제와 청소용품은?",
-1
+2
 ]
 ]
 }
@@ -2924,8 +2943,40 @@
 "주방세제": {
 "a": 2,
 "m": [
+"Claude"
+],
+"q": [
+[
+"budget-friendly-cleaning-laundry-supplies-ko",
+"가성비 좋은 세제와 청소용품은?",
+1
+],
+[
+"home-cleaning-best-dish-soap",
+"손에 순한 주방세제 추천해 줘",
+1
+]
+],
+"v": [
+[
 "Claude",
-"구글 AI 개요"
+"LG 자연퐁 스팀워시: 세정력과 가성비, 친환경성의 균형이 괜찮다는 평가입니다.",
+"budget-friendly-cleaning-laundry-supplies-ko",
+"가성비 좋은 세제와 청소용품은?",
+{}
+]
+],
+"b": [
+"자연퐁-스팀워시",
+"자연퐁 스팀워시"
+]
+}
+},
+"프릴": {
+"주방세제": {
+"a": 2,
+"m": [
+"네이버 AI탭"
 ],
 "q": [
 [
@@ -2941,11 +2992,11 @@
 ]
 }
 },
-"프릴": {
+"메소드": {
 "주방세제": {
 "a": 1,
 "m": [
-"Claude"
+"Gemini"
 ],
 "q": [
 [
@@ -2958,7 +3009,7 @@
 },
 "도브": {
 "바디워시": {
-"a": 6,
+"a": 4,
 "m": [
 "ChatGPT",
 "Claude",
@@ -2967,32 +3018,25 @@
 ],
 "q": [
 [
+"body-care-products-offer-value-money-ko",
+"가성비 좋은 바디케어 제품은?",
+2
+],
+[
 "beauty-bath-best-general",
 "바디케어 브랜드 추천해 줘",
-2
+1
 ],
 [
 "beauty-bath-best-body-wash",
 "향이 오래 유지되는 바디워시 추천해 줘",
-2
-],
-[
-"body-care-products-offer-value-money-ko",
-"가성비 좋은 바디케어 제품은?",
-2
+1
 ]
 ],
 "v": [
 [
-"ChatGPT",
-"가성비만 보면 바디워시는 도브, 바디로션은 아비노나 일리윤 조합이 무난해요.",
-"body-care-products-offer-value-money-ko",
-"가성비 좋은 바디케어 제품은?",
-{}
-],
-[
 "Claude",
-"도브 리밸런싱 바디워시 화이트피치: 2026년 가성비픽으로 꼽히며 판매가는 7,450원이고…",
+"도브 리밸런싱 바디워시 화이트피치: 한 블로그는 합리적인 가격을 우선한다면 가성비 픽으로 이…",
 "body-care-products-offer-value-money-ko",
 "가성비 좋은 바디케어 제품은?",
 {
@@ -3002,20 +3046,16 @@
 ]
 }
 ]
-],
-"b": [
-"도브",
-"도브"
 ]
 }
 },
-"온더바디": {
+"해피바스": {
 "바디워시": {
-"a": 4,
+"a": 3,
 "m": [
+"ChatGPT",
 "Gemini",
-"Claude",
-"네이버 AI탭"
+"구글 AI 개요"
 ],
 "q": [
 [
@@ -3027,29 +3067,22 @@
 "beauty-bath-best-general",
 "바디케어 브랜드 추천해 줘",
 1
-],
-[
-"beauty-bath-best-body-wash",
-"향이 오래 유지되는 바디워시 추천해 줘",
-1
 ]
 ],
 "v": [
 [
-"Claude",
-"온더바디: 대용량 3종 세트가 가성비 제품으로 자주 언급됩니다.",
+"ChatGPT",
+"가성비 좋은 향기 바디워시: 해피바스 — 바디워시 선택지가 다양하고, 산양유 라인은 머스크…",
 "beauty-bath-best-general",
 "바디케어 브랜드 추천해 줘",
-{
-"b": 1
-}
+{}
 ]
 ]
 }
 },
-"해피바스": {
+"온더바디": {
 "바디워시": {
-"a": 4,
+"a": 3,
 "m": [
 "Gemini",
 "네이버 AI탭",
@@ -3060,47 +3093,76 @@
 "body-care-products-offer-value-money-ko",
 "가성비 좋은 바디케어 제품은?",
 3
-],
-[
-"beauty-bath-best-body-wash",
-"향이 오래 유지되는 바디워시 추천해 줘",
-1
 ]
-],
-"b": [
-"해피바스-정말-촉촉한-바디밀크",
-"해피바스 정말 촉촉한 바디밀크"
 ]
 }
 },
 "2080": {
 "치약": {
-"a": 7,
+"a": 9,
 "m": [
 "Gemini",
 "Claude",
-"네이버 AI탭"
+"네이버 AI탭",
+"구글 AI 개요"
 ],
 "q": [
 [
 "beauty-oral-best-gum-care",
 "잇몸 건강에 좋은 치약 추천해 줘",
+4
+],
+[
+"oral-care-products-sensitive-teeth-ko",
+"시린 이에 좋은 구강 케어 제품은?",
 3
 ],
 [
 "beauty-oral-best-whitening-toothpaste",
 "미백 효과 좋은 치약 추천해 줘",
 2
+]
 ],
+"v": [
 [
+"Gemini",
+"2080… 가성비 및 기능성 제품들",
 "oral-care-products-sensitive-teeth-ko",
 "시린 이에 좋은 구강 케어 제품은?",
-2
+{}
+],
+[
+"Claude",
+"2080 닥터크리닉 미백: 가성비가 좋은 편입니다.",
+"beauty-oral-best-whitening-toothpaste",
+"미백 효과 좋은 치약 추천해 줘",
+{
+"v": [
+"미백"
+]
+}
+],
+[
+"구글 AI 개요",
+"2080 닥터크리닉 미백치약: 120g 용량으로 접근성이 좋은 가성비 선택지입니다.",
+"beauty-oral-best-whitening-toothpaste",
+"미백 효과 좋은 치약 추천해 줘",
+{
+"s": [
+[
+"G",
+120.0
+]
+],
+"v": [
+"미백"
+]
+}
 ]
 ],
 "b": [
-"2080-진지발리스",
-"2080 진지발리스"
+"2080-닥터크리닉-치약",
+"2080 닥터크리닉 치약"
 ]
 }
 },
@@ -3108,8 +3170,8 @@
 "치약": {
 "a": 2,
 "m": [
-"네이버 AI탭",
-"구글 AI 개요"
+"ChatGPT",
+"네이버 AI탭"
 ],
 "q": [
 [
@@ -3122,19 +3184,20 @@
 "잇몸 건강에 좋은 치약 추천해 줘",
 1
 ]
-],
-"v": [
-[
-"구글 AI 개요",
-"메디안 덴탈 화이트 미백 치약: 접근성과 가성비가 무난한 편으로 꼽히며, 관련 후기에서…",
-"beauty-oral-best-whitening-toothpaste",
-"미백 효과 좋은 치약 추천해 줘",
-{
-"v": [
-"덴탈화이트",
-"미백"
 ]
 }
+},
+"페리오": {
+"치약": {
+"a": 1,
+"m": [
+"Gemini"
+],
+"q": [
+[
+"beauty-oral-best-gum-care",
+"잇몸 건강에 좋은 치약 추천해 줘",
+1
 ]
 ]
 }
@@ -3157,24 +3220,26 @@
 ]
 ],
 "b": [
-"리스테린",
-"리스테린"
+"리스테린-쿨민트-마우스워시",
+"리스테린 쿨민트 마우스워시"
 ]
 }
 },
 "가그린": {
 "구강청결제": {
-"a": 3,
+"a": 5,
 "m": [
 "ChatGPT",
-"Gemini",
-"네이버 AI 브리핑"
+"Claude",
+"네이버 AI 브리핑",
+"네이버 AI탭",
+"구글 AI 개요"
 ],
 "q": [
 [
 "beauty-oral-best-mouthwash",
 "입냄새 제거에 제일 효과 좋은 구강청결제 추천해 줘",
-3
+5
 ]
 ],
 "b": [
@@ -3185,32 +3250,31 @@
 },
 "크리넥스 화장지·티슈": {
 "화장지": {
-"a": 6,
+"a": 5,
 "m": [
+"ChatGPT",
 "Gemini",
-"Claude",
 "네이버 AI탭",
 "구글 AI 개요"
 ],
 "q": [
 [
-"home-paper-transactional-general",
-"가성비 좋은 화장지 브랜드 뭐야?",
-3
-],
-[
 "home-paper-best-general",
 "먼지 안 날리는 두루마리 휴지 추천해 줘",
 3
+],
+[
+"home-paper-transactional-general",
+"가성비 좋은 화장지 브랜드 뭐야?",
+2
 ]
 ]
 },
 "미용티슈": {
-"a": 6,
+"a": 5,
 "m": [
 "ChatGPT",
 "Gemini",
-"Claude",
 "네이버 AI 브리핑",
 "네이버 AI탭",
 "구글 AI 개요"
@@ -3219,17 +3283,18 @@
 [
 "home-paper-best-general-3",
 "코 풀어도 안 따가운 부드러운 미용티슈 추천해 줘",
-6
+5
 ]
 ],
 "b": [
-"크리넥스-코편한-티슈",
-"크리넥스 코편한 티슈"
+"크리넥스-얼티밋케어-로션티슈",
+"크리넥스 얼티밋케어 로션티슈"
 ]
 },
 "키친타월": {
-"a": 4,
+"a": 5,
 "m": [
+"ChatGPT",
 "Gemini",
 "Claude",
 "네이버 AI탭",
@@ -3239,15 +3304,25 @@
 [
 "home-paper-best-general-2",
 "도톰한 키친타월 브랜드 추천해 줘",
-4
+5
+]
+],
+"v": [
+[
+"구글 AI 개요",
+"크리넥스… 가성비와 3겹 두께감을 원하면 오늘좋은 도톰한 3겹…",
+"home-paper-best-general-2",
+"도톰한 키친타월 브랜드 추천해 줘",
+{}
 ]
 ]
 }
 },
 "잘풀리는집": {
 "화장지": {
-"a": 4,
+"a": 8,
 "m": [
+"ChatGPT",
 "Gemini",
 "Claude",
 "네이버 AI탭",
@@ -3257,20 +3332,25 @@
 [
 "home-paper-transactional-general",
 "가성비 좋은 화장지 브랜드 뭐야?",
-4
+5
+],
+[
+"home-paper-best-general",
+"먼지 안 날리는 두루마리 휴지 추천해 줘",
+3
 ]
 ],
 "v": [
 [
-"Gemini",
-"잘풀리는집 (미래생활) - 두께와 밸런스의 가성비",
+"Claude",
+"가성비 기준으로는 노브랜드와 잘풀리는집이 자주 거론됩니다.",
 "home-paper-transactional-general",
 "가성비 좋은 화장지 브랜드 뭐야?",
 {}
 ],
 [
-"Claude",
-"…잘풀리는집, 커클랜드가 가성비가 좋았고 무게(1g)당 가격 기준으로도 상위권입니다.",
+"구글 AI 개요",
+"잘풀리는집… 가성비가 가장 앞서는 쪽은 노브랜드와 코멧(코지파우더…",
 "home-paper-transactional-general",
 "가성비 좋은 화장지 브랜드 뭐야?",
 {}
@@ -3284,29 +3364,53 @@
 },
 "코디": {
 "화장지": {
-"a": 1,
+"a": 3,
 "m": [
-"네이버 AI탭"
+"네이버 AI 브리핑",
+"네이버 AI탭",
+"구글 AI 개요"
 ],
 "q": [
 [
 "home-paper-transactional-general",
 "가성비 좋은 화장지 브랜드 뭐야?",
-1
+3
 ]
+],
+"v": [
+[
+"구글 AI 개요",
+"코디… 가성비가 가장 앞서는 쪽은 노브랜드와 코멧(코지파우더…",
+"home-paper-transactional-general",
+"가성비 좋은 화장지 브랜드 뭐야?",
+{}
+]
+],
+"b": [
+"코디",
+"코디"
 ]
 },
 "미용티슈": {
 "a": 2,
 "m": [
-"ChatGPT",
-"네이버 AI탭"
+"네이버 AI탭",
+"구글 AI 개요"
 ],
 "q": [
 [
 "home-paper-best-general-3",
 "코 풀어도 안 따가운 부드러운 미용티슈 추천해 줘",
 2
+]
+],
+"v": [
+[
+"구글 AI 개요",
+"코디… 가성비 있게 쟁여두고 매일 코 풀 용도로 마음껏 쓰기에…",
+"home-paper-best-general-3",
+"코 풀어도 안 따가운 부드러운 미용티슈 추천해 줘",
+{}
 ]
 ]
 },
@@ -3326,22 +3430,16 @@
 },
 "모나리자": {
 "화장지": {
-"a": 3,
+"a": 1,
 "m": [
-"Gemini",
-"네이버 AI탭",
-"구글 AI 개요"
+"Gemini"
 ],
 "q": [
 [
 "home-paper-transactional-general",
 "가성비 좋은 화장지 브랜드 뭐야?",
-3
+1
 ]
-],
-"b": [
-"모나리자",
-"모나리자"
 ]
 }
 }
@@ -3354,31 +3452,31 @@
 "n": 6,
 "i": [
 {
-"line": "트레비",
+"line": "초정탄산수",
+"n": 6,
+"g": [
+"1501"
+]
+},
+{
+"line": "빅토리아 탄산수",
 "n": 5,
+"g": [
+"1497"
+]
+},
+{
+"line": "트레비",
+"n": 4,
 "g": [
 "1500"
 ]
 },
 {
 "line": "씨그램",
-"n": 4,
+"n": 2,
 "g": [
 "1692"
-]
-},
-{
-"line": "빅토리아 탄산수",
-"n": 4,
-"g": [
-"1497"
-]
-},
-{
-"line": "초정탄산수",
-"n": 4,
-"g": [
-"1501"
 ]
 }
 ]
@@ -3391,58 +3489,79 @@
 "i": [
 {
 "line": "코카콜라",
-"n": 5,
+"n": 4,
 "g": [
 "143"
 ]
 },
 {
 "line": "펩시",
-"n": 4,
+"n": 3,
 "g": [
 "1071"
 ]
 },
 {
-"line": "스프라이트",
+"line": "칠성사이다 제로",
 "n": 3,
 "g": [
-"741"
+"1244"
+]
+},
+{
+"line": "포카리스웨트",
+"n": 2,
+"g": [
+"881"
 ]
 },
 {
 "line": "몬스터 에너지",
-"n": 3,
+"n": 2,
 "g": [
 "1032"
 ]
 },
 {
 "line": "레드불",
-"n": 3,
+"n": 2,
 "g": [
 "1031"
 ]
 },
 {
-"line": "칠성사이다 제로",
-"n": 2,
+"line": "스프라이트",
+"n": 1,
 "g": [
-"1244"
+"741"
 ]
 },
 {
 "line": "게토레이",
-"n": 2,
+"n": 1,
 "g": [
 "538"
 ]
 },
 {
-"line": "포카리스웨트",
+"line": "핫식스",
 "n": 1,
 "g": [
-"881"
+"1030"
+]
+},
+{
+"line": "트레비",
+"n": 1,
+"g": [
+"1500"
+]
+},
+{
+"line": "델몬트 주스",
+"n": 1,
+"g": [
+"1237"
 ]
 }
 ]
@@ -3455,7 +3574,7 @@
 "i": [
 {
 "line": "샘표 양조간장",
-"n": 4,
+"n": 3,
 "g": [
 "1221"
 ]
@@ -3477,37 +3596,23 @@
 "i": [
 {
 "line": "투게더",
-"n": 2,
+"n": 4,
 "g": [
 "1149"
 ]
 },
 {
 "line": "메로나",
-"n": 2,
+"n": 3,
 "g": [
 "328"
 ]
 },
 {
 "line": "월드콘",
-"n": 2,
+"n": 3,
 "g": [
 "1068"
-]
-},
-{
-"line": "돼지바",
-"n": 1,
-"g": [
-"988"
-]
-},
-{
-"line": "부라보콘",
-"n": 1,
-"g": [
-"1384"
 ]
 }
 ]
@@ -3519,20 +3624,20 @@
 "n": 6,
 "i": [
 {
+"line": "카누",
+"n": 2,
+"g": [
+"1763",
+"1764"
+]
+},
+{
 "line": "스타벅스 캡슐",
 "n": 2,
 "g": [
 "1765",
 "1767",
 "1766"
-]
-},
-{
-"line": "카누",
-"n": 1,
-"g": [
-"1763",
-"1764"
 ]
 }
 ]
@@ -3544,24 +3649,17 @@
 "n": 6,
 "i": [
 {
-"line": "투게더",
-"n": 2,
-"g": [
-"1149"
-]
-},
-{
 "line": "메로나",
-"n": 2,
+"n": 3,
 "g": [
 "328"
 ]
 },
 {
-"line": "붕어싸만코",
-"n": 2,
+"line": "투게더",
+"n": 1,
 "g": [
-"987"
+"1149"
 ]
 },
 {
@@ -3569,13 +3667,6 @@
 "n": 1,
 "g": [
 "1068"
-]
-},
-{
-"line": "부라보콘",
-"n": 1,
-"g": [
-"1384"
 ]
 }
 ]
@@ -3588,23 +3679,30 @@
 "i": [
 {
 "line": "몬스터 에너지",
-"n": 6,
+"n": 5,
 "g": [
 "1032"
 ]
 },
 {
 "line": "레드불",
-"n": 6,
+"n": 5,
 "g": [
 "1031"
 ]
 },
 {
 "line": "핫식스",
-"n": 5,
+"n": 4,
 "g": [
 "1030"
+]
+},
+{
+"line": "비타500",
+"n": 1,
+"g": [
+"174"
 ]
 }
 ]
@@ -3624,7 +3722,7 @@
 },
 {
 "line": "마이구미",
-"n": 3,
+"n": 2,
 "g": [
 "1422"
 ]
@@ -3639,7 +3737,7 @@
 "i": [
 {
 "line": "해찬들 장류",
-"n": 6,
+"n": 5,
 "g": [
 "638",
 "332"
@@ -3663,8 +3761,15 @@
 "n": 6,
 "i": [
 {
-"line": "닥터유 에너지바",
+"line": "오예스",
 "n": 2,
+"g": [
+"1198"
+]
+},
+{
+"line": "닥터유 에너지바",
+"n": 1,
 "g": [
 "1016",
 "1017"
@@ -3675,13 +3780,6 @@
 "n": 1,
 "g": [
 "984"
-]
-},
-{
-"line": "포테토칩",
-"n": 1,
-"g": [
-"1196"
 ]
 },
 {
@@ -3708,12 +3806,13 @@
 ]
 },
 {
-"line": "스타벅스 캡슐",
+"line": "카누",
 "n": 1,
 "g": [
-"1765",
-"1767",
-"1766"
+"1241",
+"1761",
+"1763",
+"1764"
 ]
 }
 ]
@@ -3725,10 +3824,10 @@
 "n": 6,
 "i": [
 {
-"line": "빅토리아 탄산수",
-"n": 2,
+"line": "펩시",
+"n": 3,
 "g": [
-"1497"
+"1071"
 ]
 },
 {
@@ -3739,31 +3838,10 @@
 ]
 },
 {
-"line": "펩시",
+"line": "빅토리아 탄산수",
 "n": 1,
 "g": [
-"1071"
-]
-},
-{
-"line": "칠성사이다 제로",
-"n": 1,
-"g": [
-"1244"
-]
-},
-{
-"line": "트레비",
-"n": 1,
-"g": [
-"1500"
-]
-},
-{
-"line": "씨그램",
-"n": 1,
-"g": [
-"1692"
+"1497"
 ]
 },
 {
@@ -3771,13 +3849,6 @@
 "n": 1,
 "g": [
 "1237"
-]
-},
-{
-"line": "미닛메이드",
-"n": 1,
-"g": [
-"1238"
 ]
 }
 ]
@@ -3804,23 +3875,16 @@
 },
 {
 "line": "몬스터 에너지",
-"n": 3,
+"n": 2,
 "g": [
 "1032"
 ]
 },
 {
 "line": "오로나민C",
-"n": 3,
-"g": [
-"1235"
-]
-},
-{
-"line": "레드불",
 "n": 1,
 "g": [
-"1031"
+"1235"
 ]
 }
 ]
@@ -3840,6 +3904,13 @@
 ]
 },
 {
+"line": "열라면",
+"n": 5,
+"g": [
+"1402"
+]
+},
+{
 "line": "틈새라면",
 "n": 5,
 "g": [
@@ -3847,15 +3918,8 @@
 ]
 },
 {
-"line": "열라면",
-"n": 4,
-"g": [
-"1402"
-]
-},
-{
 "line": "진라면",
-"n": 3,
+"n": 2,
 "g": [
 "238",
 "1403"
@@ -3863,7 +3927,7 @@
 },
 {
 "line": "삼양라면",
-"n": 1,
+"n": 2,
 "g": [
 "237"
 ]
@@ -3871,30 +3935,24 @@
 ]
 },
 {
-"s": "food-frozen-best-general",
-"t": "아이들 간식으로 좋은 아이스크림 추천해 줘",
-"c": "products-food-frozen",
+"s": "food-dairy-best-fermented-milk",
+"t": "장 건강에 좋은 요구르트 추천해 줘",
+"c": "products-food-dairy",
 "n": 6,
 "i": [
 {
-"line": "투게더",
+"line": "요플레",
 "n": 1,
 "g": [
-"1149"
+"1250"
 ]
 },
 {
-"line": "돼지바",
+"line": "불가리스",
 "n": 1,
 "g": [
-"988"
-]
-},
-{
-"line": "붕어싸만코",
-"n": 1,
-"g": [
-"987"
+"1248",
+"1251"
 ]
 }
 ]
@@ -3907,14 +3965,14 @@
 "i": [
 {
 "line": "포카칩",
-"n": 3,
+"n": 4,
 "g": [
 "984"
 ]
 },
 {
 "line": "포테토칩",
-"n": 3,
+"n": 4,
 "g": [
 "1196"
 ]
@@ -3935,32 +3993,17 @@
 ]
 },
 {
+"line": "셀렉스",
+"n": 1,
+"g": [
+"1491"
+]
+},
+{
 "line": "더단백",
 "n": 1,
 "g": [
 "1489"
-]
-}
-]
-},
-{
-"s": "food-frozen-best-premium-2",
-"t": "편의점에서 살 수 있는 프리미엄 아이스크림 추천해 줘",
-"c": "products-food-frozen",
-"n": 6,
-"i": [
-{
-"line": "투게더",
-"n": 1,
-"g": [
-"1149"
-]
-},
-{
-"line": "메로나",
-"n": 1,
-"g": [
-"328"
 ]
 }
 ]
@@ -3973,16 +4016,9 @@
 "i": [
 {
 "line": "빅토리아 탄산수",
-"n": 5,
+"n": 4,
 "g": [
 "1497"
-]
-},
-{
-"line": "초정탄산수",
-"n": 3,
-"g": [
-"1501"
 ]
 },
 {
@@ -3993,8 +4029,15 @@
 ]
 },
 {
-"line": "씨그램",
+"line": "초정탄산수",
 "n": 2,
+"g": [
+"1501"
+]
+},
+{
+"line": "씨그램",
+"n": 1,
 "g": [
 "1692"
 ]
@@ -4015,28 +4058,12 @@
 ]
 },
 {
-"line": "비비고 왕교자",
-"n": 2,
-"g": [
-"1381"
-]
-},
-{
 "line": "햇반",
 "n": 1,
 "g": [
 "292",
 "977",
 "1206"
-]
-},
-{
-"line": "오뚜기밥",
-"n": 1,
-"g": [
-"834",
-"141",
-"976"
 ]
 },
 {
@@ -4048,11 +4075,20 @@
 ]
 },
 {
-"line": "고메 돈카츠·너겟",
+"line": "비비고 국물요리",
 "n": 1,
 "g": [
-"1757",
-"1811"
+"1003",
+"1004",
+"1830"
+]
+},
+{
+"line": "양반 죽",
+"n": 1,
+"g": [
+"1322",
+"1323"
 ]
 }
 ]
@@ -4073,10 +4109,17 @@
 },
 {
 "line": "진라면",
-"n": 3,
+"n": 4,
 "g": [
 "238",
 "1403"
+]
+},
+{
+"line": "너구리",
+"n": 3,
+"g": [
+"1401"
 ]
 },
 {
@@ -4087,41 +4130,10 @@
 ]
 },
 {
-"line": "틈새라면",
+"line": "참깨라면",
 "n": 2,
 "g": [
-"1404"
-]
-},
-{
-"line": "오뚜기 컵밥",
-"n": 2,
-"g": [
-"1215"
-]
-},
-{
-"line": "비비고 왕교자",
-"n": 2,
-"g": [
-"1381"
-]
-},
-{
-"line": "비비고 국물요리",
-"n": 2,
-"g": [
-"1003",
-"1004",
-"1830"
-]
-},
-{
-"line": "고메 돈카츠·너겟",
-"n": 2,
-"g": [
-"1757",
-"1811"
+"999"
 ]
 },
 {
@@ -4139,17 +4151,10 @@
 ]
 },
 {
-"line": "너구리",
+"line": "틈새라면",
 "n": 1,
 "g": [
-"1401"
-]
-},
-{
-"line": "참깨라면",
-"n": 1,
-"g": [
-"999"
+"1404"
 ]
 },
 {
@@ -4162,18 +4167,27 @@
 ]
 },
 {
-"line": "오뚜기 3분 카레",
+"line": "비비고 왕교자",
 "n": 1,
 "g": [
-"298",
-"833"
+"1381"
 ]
 },
 {
-"line": "용가리 치킨",
+"line": "비비고 국물요리",
 "n": 1,
 "g": [
-"1813"
+"1003",
+"1004",
+"1830"
+]
+},
+{
+"line": "고메 돈카츠·너겟",
+"n": 1,
+"g": [
+"1757",
+"1811"
 ]
 }
 ]
@@ -4186,16 +4200,9 @@
 "i": [
 {
 "line": "오예스",
-"n": 3,
+"n": 4,
 "g": [
 "1198"
-]
-},
-{
-"line": "몽쉘",
-"n": 3,
-"g": [
-"1605"
 ]
 },
 {
@@ -4204,6 +4211,34 @@
 "g": [
 "1016",
 "1017"
+]
+},
+{
+"line": "몽쉘",
+"n": 2,
+"g": [
+"1605"
+]
+},
+{
+"line": "새우깡",
+"n": 1,
+"g": [
+"991"
+]
+},
+{
+"line": "포카칩",
+"n": 1,
+"g": [
+"984"
+]
+},
+{
+"line": "초코파이",
+"n": 1,
+"g": [
+"993"
 ]
 }
 ]
@@ -4215,38 +4250,38 @@
 "n": 6,
 "i": [
 {
-"line": "포카리스웨트",
+"line": "몬스터 에너지",
 "n": 4,
+"g": [
+"1032"
+]
+},
+{
+"line": "포카리스웨트",
+"n": 3,
 "g": [
 "881"
 ]
 },
 {
 "line": "게토레이",
-"n": 4,
+"n": 3,
 "g": [
 "538"
 ]
 },
 {
-"line": "레드불",
-"n": 4,
-"g": [
-"1031"
-]
-},
-{
-"line": "몬스터 에너지",
+"line": "파워에이드",
 "n": 3,
 "g": [
-"1032"
+"1387"
 ]
 },
 {
-"line": "파워에이드",
-"n": 2,
+"line": "레드불",
+"n": 3,
 "g": [
-"1387"
+"1031"
 ]
 },
 {
@@ -4295,6 +4330,13 @@
 ]
 },
 {
+"line": "소화가 잘되는 우유",
+"n": 3,
+"g": [
+"1513"
+]
+},
+{
 "line": "파스퇴르우유",
 "n": 3,
 "g": [
@@ -4303,31 +4345,10 @@
 },
 {
 "line": "매일우유",
-"n": 1,
+"n": 2,
 "g": [
 "1258",
 "1514"
-]
-},
-{
-"line": "소화가 잘되는 우유",
-"n": 1,
-"g": [
-"1513"
-]
-},
-{
-"line": "맛있는우유GT",
-"n": 1,
-"g": [
-"1388"
-]
-},
-{
-"line": "요플레",
-"n": 1,
-"g": [
-"1250"
 ]
 }
 ]
@@ -4339,24 +4360,24 @@
 "n": 6,
 "i": [
 {
-"line": "포카리스웨트",
-"n": 3,
-"g": [
-"881"
-]
-},
-{
 "line": "게토레이",
-"n": 3,
+"n": 4,
 "g": [
 "538"
 ]
 },
 {
 "line": "파워에이드",
-"n": 3,
+"n": 4,
 "g": [
 "1387"
+]
+},
+{
+"line": "포카리스웨트",
+"n": 3,
+"g": [
+"881"
 ]
 }
 ]
@@ -4367,6 +4388,14 @@
 "c": "products-food-instant",
 "n": 6,
 "i": [
+{
+"line": "오뚜기 3분 카레",
+"n": 4,
+"g": [
+"298",
+"833"
+]
+},
 {
 "line": "햇반",
 "n": 2,
@@ -4386,10 +4415,10 @@
 ]
 },
 {
-"line": "비비고 왕교자",
+"line": "오뚜기 컵밥",
 "n": 2,
 "g": [
-"1381"
+"1215"
 ]
 },
 {
@@ -4400,47 +4429,19 @@
 ]
 },
 {
-"line": "오뚜기 컵밥",
+"line": "비비고 왕교자",
 "n": 1,
 "g": [
-"1215"
+"1381"
 ]
 },
 {
-"line": "오뚜기 3분 카레",
+"line": "비비고 국물요리",
 "n": 1,
 "g": [
-"298",
-"833"
-]
-},
-{
-"line": "용가리 치킨",
-"n": 1,
-"g": [
-"1813"
-]
-}
-]
-},
-{
-"s": "chocolates-offer-quality-price-ko",
-"t": "가성비 좋은 초콜릿은?",
-"c": "products-food-chocolate",
-"n": 6,
-"i": [
-{
-"line": "빅가나 초콜릿",
-"n": 1,
-"g": [
-"1200"
-]
-},
-{
-"line": "드림카카오",
-"n": 1,
-"g": [
-"1823"
+"1003",
+"1004",
+"1830"
 ]
 }
 ]
@@ -4452,6 +4453,13 @@
 "n": 6,
 "i": [
 {
+"line": "코카콜라",
+"n": 4,
+"g": [
+"143"
+]
+},
+{
 "line": "펩시",
 "n": 4,
 "g": [
@@ -4459,24 +4467,31 @@
 ]
 },
 {
-"line": "코카콜라",
-"n": 3,
-"g": [
-"143"
-]
-},
-{
 "line": "칠성사이다 제로",
-"n": 2,
+"n": 3,
 "g": [
 "1244"
 ]
 },
 {
-"line": "씨그램",
-"n": 1,
+"line": "델몬트 주스",
+"n": 3,
 "g": [
-"1692"
+"1237"
+]
+},
+{
+"line": "스프라이트",
+"n": 2,
+"g": [
+"741"
+]
+},
+{
+"line": "미닛메이드",
+"n": 2,
+"g": [
+"1238"
 ]
 },
 {
@@ -4484,13 +4499,6 @@
 "n": 1,
 "g": [
 "1497"
-]
-},
-{
-"line": "델몬트 주스",
-"n": 1,
-"g": [
-"1237"
 ]
 }
 ]
@@ -4510,41 +4518,16 @@
 },
 {
 "line": "베지밀",
-"n": 3,
+"n": 2,
 "g": [
 "1232"
 ]
 },
 {
 "line": "삼육두유",
-"n": 2,
+"n": 1,
 "g": [
 "870"
-]
-}
-]
-},
-{
-"s": "coffees-home-brewing-ko",
-"t": "홈카페용으로 가장 좋은 커피는?",
-"c": "products-food-coffee",
-"n": 6,
-"i": [
-{
-"line": "맥심 모카골드",
-"n": 1,
-"g": [
-"1243",
-"1736"
-]
-},
-{
-"line": "스타벅스 캡슐",
-"n": 1,
-"g": [
-"1765",
-"1767",
-"1766"
 ]
 }
 ]
@@ -4564,30 +4547,16 @@
 },
 {
 "line": "몬스터 에너지",
-"n": 5,
+"n": 4,
 "g": [
 "1032"
 ]
 },
 {
-"line": "포카리스웨트",
-"n": 1,
-"g": [
-"881"
-]
-},
-{
 "line": "레드불",
-"n": 1,
+"n": 2,
 "g": [
 "1031"
-]
-},
-{
-"line": "비타500",
-"n": 1,
-"g": [
-"174"
 ]
 }
 ]
@@ -4600,9 +4569,16 @@
 "i": [
 {
 "line": "콘푸로스트",
-"n": 5,
+"n": 4,
 "g": [
 "832"
+]
+},
+{
+"line": "스페셜K",
+"n": 2,
+"g": [
+"696"
 ]
 },
 {
@@ -4610,13 +4586,6 @@
 "n": 1,
 "g": [
 "241"
-]
-},
-{
-"line": "스페셜K",
-"n": 1,
-"g": [
-"696"
 ]
 }
 ]
@@ -4629,7 +4598,7 @@
 "i": [
 {
 "line": "핫식스",
-"n": 5,
+"n": 3,
 "g": [
 "1030"
 ]
@@ -4643,14 +4612,14 @@
 },
 {
 "line": "레드불",
-"n": 2,
+"n": 3,
 "g": [
 "1031"
 ]
 },
 {
 "line": "비타500",
-"n": 2,
+"n": 1,
 "g": [
 "174"
 ]
@@ -4664,17 +4633,17 @@
 "n": 6,
 "i": [
 {
-"line": "서울우유 버터",
-"n": 3,
+"line": "앵커버터",
+"n": 5,
 "g": [
-"1502"
+"1503"
 ]
 },
 {
-"line": "앵커버터",
-"n": 3,
+"line": "서울우유 버터",
+"n": 2,
 "g": [
-"1503"
+"1502"
 ]
 }
 ]
@@ -4720,13 +4689,6 @@
 ]
 },
 {
-"line": "파스퇴르우유",
-"n": 3,
-"g": [
-"1389"
-]
-},
-{
 "line": "소화가 잘되는 우유",
 "n": 1,
 "g": [
@@ -4734,10 +4696,10 @@
 ]
 },
 {
-"line": "앵커버터",
+"line": "맛있는우유GT",
 "n": 1,
 "g": [
-"1503"
+"1388"
 ]
 }
 ]
@@ -4750,7 +4712,7 @@
 "i": [
 {
 "line": "카누",
-"n": 5,
+"n": 6,
 "g": [
 "1241",
 "1761",
@@ -4769,17 +4731,38 @@
 ]
 },
 {
+"s": "food-coffee-best-rtd-coffee",
+"t": "편의점 컵커피 중에 맛있는 거 추천해 줘",
+"c": "products-food-coffee",
+"n": 6,
+"i": [
+{
+"line": "바리스타룰스",
+"n": 5,
+"g": [
+"1239"
+]
+},
+{
+"line": "칸타타",
+"n": 2,
+"g": [
+"1345"
+]
+}
+]
+},
+{
 "s": "sauce-condiment-brands-ko",
 "t": "가장 좋은 소스나 조미료 브랜드는?",
 "c": "products-food-condiments",
 "n": 6,
 "i": [
 {
-"line": "해찬들 장류",
-"n": 1,
+"line": "다시다",
+"n": 3,
 "g": [
-"638",
-"332"
+"1689"
 ]
 },
 {
@@ -4789,20 +4772,6 @@
 "280",
 "282",
 "1099"
-]
-},
-{
-"line": "다시다",
-"n": 1,
-"g": [
-"1689"
-]
-},
-{
-"line": "맛선생",
-"n": 1,
-"g": [
-"14"
 ]
 }
 ]
@@ -4814,15 +4783,8 @@
 "n": 6,
 "i": [
 {
-"line": "종가 김치",
-"n": 4,
-"g": [
-"1685"
-]
-},
-{
 "line": "햇반",
-"n": 3,
+"n": 2,
 "g": [
 "292",
 "977",
@@ -4846,12 +4808,10 @@
 ]
 },
 {
-"line": "오뚜기밥",
+"line": "종가 김치",
 "n": 1,
 "g": [
-"834",
-"141",
-"976"
+"1685"
 ]
 },
 {
@@ -4859,13 +4819,6 @@
 "n": 1,
 "g": [
 "1513"
-]
-},
-{
-"line": "매일두유",
-"n": 1,
-"g": [
-"1607"
 ]
 },
 {
@@ -4884,19 +4837,19 @@
 "n": 6,
 "i": [
 {
+"line": "비비고 왕교자",
+"n": 4,
+"g": [
+"1381"
+]
+},
+{
 "line": "고메 돈카츠·너겟",
-"n": 3,
+"n": 4,
 "g": [
 "1757",
 "1811",
 "1796"
-]
-},
-{
-"line": "비비고 왕교자",
-"n": 2,
-"g": [
-"1381"
 ]
 },
 {
@@ -4931,7 +4884,7 @@
 },
 {
 "line": "비비고 김치",
-"n": 2,
+"n": 3,
 "g": [
 "1440"
 ]
@@ -4953,7 +4906,7 @@
 },
 {
 "line": "비비고 김치",
-"n": 2,
+"n": 1,
 "g": [
 "1440"
 ]
@@ -4979,6 +4932,32 @@
 {
 "line": "아이시스",
 "n": 5,
+"g": [
+"878",
+"740"
+]
+}
+]
+},
+{
+"s": "food-water-best-general-2",
+"t": "분유 탈 때 쓰기 좋은 아기 생수 추천해 줘",
+"c": "products-food-water",
+"n": 6,
+"i": [
+{
+"line": "삼다수",
+"n": 2,
+"g": [
+"876",
+"874",
+"1343",
+"1344"
+]
+},
+{
+"line": "아이시스",
+"n": 2,
 "g": [
 "878",
 "740"
@@ -5028,7 +5007,7 @@
 },
 {
 "line": "삼다수",
-"n": 1,
+"n": 2,
 "g": [
 "876",
 "874",
@@ -5046,7 +5025,7 @@
 "i": [
 {
 "line": "케라시스",
-"n": 2,
+"n": 4,
 "g": [
 "1311"
 ]
@@ -5061,28 +5040,6 @@
 ]
 },
 {
-"s": "beauty-haircare-best-treatment-pack-2",
-"t": "부스스한 곱슬머리에 좋은 트리트먼트 추천해 줘",
-"c": "products-beauty-haircare",
-"n": 6,
-"i": [
-{
-"line": "케라시스",
-"n": 1,
-"g": [
-"1743"
-]
-},
-{
-"line": "쿤달",
-"n": 1,
-"g": [
-"1781"
-]
-}
-]
-},
-{
 "s": "hair-care-products-damaged-hair-ko",
 "t": "손상모에 좋은 헤어케어 제품은?",
 "c": "products-beauty-haircare",
@@ -5090,7 +5047,7 @@
 "i": [
 {
 "line": "미쟝센",
-"n": 2,
+"n": 3,
 "g": [
 "1308",
 "1741"
@@ -5106,7 +5063,7 @@
 },
 {
 "line": "쿤달",
-"n": 2,
+"n": 1,
 "g": [
 "1781"
 ]
@@ -5127,10 +5084,42 @@
 ]
 },
 {
+"line": "샤프란",
+"n": 2,
+"g": [
+"1699"
+]
+},
+{
 "line": "피죤",
-"n": 1,
+"n": 2,
 "g": [
 "1271"
+]
+}
+]
+},
+{
+"s": "home-cleaning-best-bathroom-cleaner",
+"t": "욕실 물때 잘 지워지는 세정제 추천해 줘",
+"c": "products-home-cleaning",
+"n": 6,
+"i": [
+{
+"line": "홈스타",
+"n": 4,
+"g": [
+"1291",
+"1698"
+]
+},
+{
+"line": "유한락스",
+"n": 1,
+"g": [
+"1292",
+"1049",
+"1696"
 ]
 }
 ]
@@ -5152,7 +5141,7 @@
 },
 {
 "line": "홈스타",
-"n": 4,
+"n": 5,
 "g": [
 "1291",
 "1698"
@@ -5167,18 +5156,25 @@
 "n": 6,
 "i": [
 {
+"line": "액츠",
+"n": 3,
+"g": [
+"1701"
+]
+},
+{
 "line": "테크",
-"n": 2,
+"n": 1,
 "g": [
 "1276",
 "1391"
 ]
 },
 {
-"line": "액츠",
-"n": 2,
+"line": "스파크",
+"n": 1,
 "g": [
-"1701"
+"1392"
 ]
 }
 ]
@@ -5190,25 +5186,42 @@
 "n": 6,
 "i": [
 {
-"line": "홈스타",
-"n": 4,
-"g": [
-"1291",
-"1698"
-]
-},
-{
 "line": "퍼실",
-"n": 1,
+"n": 2,
 "g": [
 "1700"
 ]
 },
 {
 "line": "액츠",
-"n": 1,
+"n": 2,
 "g": [
 "1701"
+]
+},
+{
+"line": "홈스타",
+"n": 2,
+"g": [
+"1291",
+"1698"
+]
+},
+{
+"line": "테크",
+"n": 1,
+"g": [
+"1276",
+"1391"
+]
+},
+{
+"line": "유한락스",
+"n": 1,
+"g": [
+"1292",
+"1049",
+"1696"
 ]
 },
 {
@@ -5216,6 +5229,13 @@
 "n": 1,
 "g": [
 "1284"
+]
+},
+{
+"line": "프릴",
+"n": 1,
+"g": [
+"1661"
 ]
 }
 ]
@@ -5231,6 +5251,13 @@
 "n": 1,
 "g": [
 "1284"
+]
+},
+{
+"line": "메소드",
+"n": 1,
+"g": [
+"1286"
 ]
 },
 {
@@ -5250,40 +5277,10 @@
 "i": [
 {
 "line": "도브",
-"n": 2,
+"n": 1,
 "g": [
 "1304",
 "1305"
-]
-},
-{
-"line": "온더바디",
-"n": 1,
-"g": [
-"757"
-]
-}
-]
-},
-{
-"s": "beauty-bath-best-body-wash",
-"t": "향이 오래 유지되는 바디워시 추천해 줘",
-"c": "products-beauty-bath",
-"n": 6,
-"i": [
-{
-"line": "도브",
-"n": 2,
-"g": [
-"1304",
-"1305"
-]
-},
-{
-"line": "온더바디",
-"n": 1,
-"g": [
-"757"
 ]
 },
 {
@@ -5302,10 +5299,10 @@
 "n": 6,
 "i": [
 {
-"line": "해피바스",
+"line": "온더바디",
 "n": 3,
 "g": [
-"1613"
+"757"
 ]
 },
 {
@@ -5317,10 +5314,10 @@
 ]
 },
 {
-"line": "온더바디",
+"line": "해피바스",
 "n": 2,
 "g": [
-"757"
+"1613"
 ]
 }
 ]
@@ -5356,10 +5353,17 @@
 "i": [
 {
 "line": "2080",
-"n": 3,
+"n": 4,
 "g": [
 "899",
 "900"
+]
+},
+{
+"line": "페리오",
+"n": 1,
+"g": [
+"902"
 ]
 },
 {
@@ -5386,7 +5390,7 @@
 },
 {
 "line": "가그린",
-"n": 3,
+"n": 5,
 "g": [
 "1295"
 ]
@@ -5401,12 +5405,44 @@
 "i": [
 {
 "line": "잘풀리는집",
-"n": 4,
+"n": 5,
 "g": [
 "1711",
 "1710"
 ]
 },
+{
+"line": "코디",
+"n": 3,
+"g": [
+"1561"
+]
+},
+{
+"line": "크리넥스 화장지·티슈",
+"n": 2,
+"g": [
+"1563",
+"1712",
+"1565",
+"1564"
+]
+},
+{
+"line": "모나리자",
+"n": 1,
+"g": [
+"1562"
+]
+}
+]
+},
+{
+"s": "home-paper-best-general",
+"t": "먼지 안 날리는 두루마리 휴지 추천해 줘",
+"c": "products-home-paper",
+"n": 6,
+"i": [
 {
 "line": "크리넥스 화장지·티슈",
 "n": 3,
@@ -5418,17 +5454,11 @@
 ]
 },
 {
-"line": "모나리자",
+"line": "잘풀리는집",
 "n": 3,
 "g": [
-"1562"
-]
-},
-{
-"line": "코디",
-"n": 1,
-"g": [
-"1561"
+"1711",
+"1710"
 ]
 }
 ]
@@ -5441,7 +5471,7 @@
 "i": [
 {
 "line": "크리넥스 화장지·티슈",
-"n": 6,
+"n": 5,
 "g": [
 "1546",
 "1547"
@@ -5465,7 +5495,7 @@
 "i": [
 {
 "line": "크리넥스 화장지·티슈",
-"n": 4,
+"n": 5,
 "g": [
 "1294"
 ]
