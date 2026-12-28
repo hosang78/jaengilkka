@@ -31,7 +31,7 @@ header h1{flex:1;min-width:0;font-size:16px;font-weight:700;line-height:1.25}
 .empty{padding:26px 0;text-align:center;color:var(--soft)}
 footer{text-align:center;font-size:12.5px;color:var(--soft);padding:26px 0 14px}footer a{display:inline-block;padding:4px 0}footer .q{display:inline-grid;vertical-align:middle;margin:-8px -10px}
 
-/* 할인 딱지: 덥수가 문 물건과 쏟아지는 물건에 붙인다. 크기는 물건 그림을 따른다 */
+/* 할인 스티커: 덥수가 문 물건과 쏟아지는 물건에 붙인다. 크기는 물건 그림을 따른다 */
 .dc{position:absolute;left:58%;top:46%;width:56%;aspect-ratio:1;container-type:inline-size;transform:rotate(10deg);filter:drop-shadow(0 2px 2px rgb(27 36 64/.28))}
 .dc:before{content:"";position:absolute;inset:0;background:var(--red);clip-path:polygon(50% 0,60% 9%,72% 4%,78% 16%,90% 16%,90% 29%,100% 36%,95% 48%,100% 60%,90% 68%,91% 81%,78% 83%,73% 95%,61% 91%,50% 100%,39% 91%,27% 95%,22% 83%,9% 81%,10% 68%,0 60%,5% 48%,0 36%,10% 29%,10% 16%,22% 16%,28% 4%,40% 9%)}
 .dc:after{content:"할인";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:40cqw;font-weight:800;letter-spacing:-.06em;line-height:1;white-space:nowrap}
@@ -136,6 +136,7 @@ dialog{border:0;padding:0 22px calc(24px + env(safe-area-inset-bottom));margin:a
 #stage{position:relative;gap:6px;padding:0 18px 0 12px;touch-action:pan-y}#got{display:block;position:relative;z-index:1}#tell{letter-spacing:-.03em}#tell>*{transition:opacity .15s}#tell.gone>:not(.ord){opacity:0}
 /* 덥수의 대답: 제목의 물음에 말풍선으로 바로 답한다. 첫 화면이 뜨는 순간부터 보이고, 덥수가 자리를 잡을 때 한 번 튄다 */
 #says{position:relative;z-index:2;width:fit-content;margin:0 0 8px 3px;padding:6px 13px 7px;border-radius:17px;background:#fff;font-size:min(19px,4.7vw);font-weight:800;line-height:1.25;letter-spacing:-.05em;white-space:nowrap;transform-origin:0 100%;animation:hey .5s .5s}@keyframes hey{45%{transform:scale(1.08)}}#says:after{content:"";position:absolute;left:-10px;bottom:7px;width:16px;height:16px;background:#fff;clip-path:polygon(100% 0,100% 100%,0 85%)}#says.say1{animation:woof .42s var(--pop)}.hush #says{visibility:hidden}
+#what em.stop{display:inline-block;animation:stop .34s var(--pop)}@keyframes stop{from{transform:scale(1.28)}}
 /* 세 칸: 언제 바뀌나, 무엇이 몇 개인가 */
 .tabs{grid-column:1/-1;display:flex;gap:6px;padding:2px 4px 6px 10px}.tabs button{flex:1 1 auto;min-width:0;height:48px;padding:0 7px;border-radius:14px;background:rgb(255 255 255/.42);line-height:1.28;text-align:center;letter-spacing:-.035em;transition:background .2s,transform .15s}.tabs button:active{transform:scale(.97)}.tabs [aria-pressed=true]{background:#fff}.tabs small,.tabs b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tabs small{font-size:12px;color:inherit;opacity:.85}.tabs b{font-size:15.5px;font-weight:800;letter-spacing:-.055em}.tabs .hot small{color:#B3231B;opacity:1;font-weight:700}
 #what{display:block;text-decoration:none}#what b{display:block;font-size:17px;line-height:1.3}#what b{padding-right:17px}#what .ic{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin:0 -18px 0 1px;opacity:.7}#what strong{display:block;font-size:28px;font-weight:800;line-height:1.2;letter-spacing:-.05em;padding-top:3px}#what em{display:block;font-style:normal;font-size:15px;font-weight:700;letter-spacing:-.045em;color:#B3231B}
@@ -188,9 +189,9 @@ dialog{border:0;padding:0 22px calc(24px + env(safe-area-inset-bottom));margin:a
 /* 157개가 나온 질문 */
 .heap{padding-bottom:24px}.qs{background:var(--fill);border-radius:14px;margin:0 22px}
 .rec{display:flex;flex-wrap:wrap;gap:6px 8px;padding:2px 0 10px;font-size:14px}.rec span{width:100%;color:var(--soft)}.rec b{flex:1;padding:9px 12px;border-radius:12px;font-size:16px;font-weight:800;letter-spacing:-.04em;line-height:1.35;background:var(--sky);white-space:nowrap}.rec b+b{background:var(--yel)}.rec i{display:block;font-style:normal;font-weight:400;font-size:13px;letter-spacing:-.02em}.qs summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:6px 14px;cursor:pointer;list-style:none;font-size:14.5px}.qs summary::-webkit-details-marker{display:none}.qs[open] summary .ic{transform:rotate(180deg)}.qs h3{font-size:15px;font-weight:800;padding:12px 14px 0}.qs a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:14px}.qs h3 a{font-size:15px}.qs li{padding:0 14px;border-top:1px solid var(--line)}.qs a{text-decoration:none}.qs li span{text-decoration:underline;text-underline-offset:3px}.qs a small{flex:none;font-weight:400}.qs h3 small{text-decoration:underline;text-underline-offset:3px}.qs>:last-child{padding-bottom:8px}
-@media(max-height:600px){[data-s=fail] #cS{min-height:80px}}
+@media(max-height:600px){[data-s=fail] #cS{min-height:72px}}
 @media(max-height:700px){#hear{font-size:23px}#cE ul{padding:8px 0 8px;gap:5px}#mic{padding-top:8px}#mic i,[data-s=listen] #mic:before{width:58px;height:58px}[data-s=listen] #mic:before{top:8px}#cA .say{font-size:40px}#cA .say.long{font-size:33px}#cA .rows{max-height:42dvh}}
-@media(max-width:349px){#callme{font-size:16px}#cA .vow{font-size:13px;margin:-9px 0 6px}#cA .say{font-size:36px}.rule{font-size:13px}.woof{font-size:32px}}
+@media(max-width:349px){#callme{font-size:16px}#cA .vow{font-size:13px;margin:-9px 0 6px}#cA .say{font-size:36px}#cA .say.long{font-size:30px}.rule{font-size:13px}.woof{font-size:32px}}
 @media(min-width:900px){#call{height:min(860px,92dvh);margin:auto;border-radius:24px;max-width:520px}}
 
 /* ===== 화면 크기에 따라 =====
@@ -198,7 +199,7 @@ dialog{border:0;padding:0 22px calc(24px + env(safe-area-inset-bottom));margin:a
    481px부터: 색 띠를 화면 끝까지
    900px부터(컴퓨터): 메뉴는 위로, 첫 화면은 왼쪽에 부르기 오른쪽에 덥수, 구역은 두 칸씩 */
 @media(min-height:760px) and (max-width:899px){
-#stage{padding:0;--w:clamp(180px,calc((100dvh - 554px)*.98),min(300px,82vw))}#run{padding-top:4px}#tell{padding:2px 22px 0}.tabs{padding:4px 22px 0}
+#stage{padding:0;--w:clamp(180px,calc((100dvh - 554px)*.98),min(300px,82vw,calc(113vw - 142px)))/* 좁고 긴 화면에서는 옆에 내려놓은 물건이 번호에 닿지 않게 줄인다 */}#run{padding-top:4px}#tell{padding:2px 22px 0}.tabs{padding:4px 22px 0}
 #says{position:absolute;right:12px;top:max(129px,calc(15px + var(--w)*.5));translate:0 -100%;margin:0;padding:9px 15px 10px;border-radius:20px;font-size:min(22px,5.4vw);line-height:1.2;white-space:pre;text-align:center}#says:after{left:8px;bottom:-11px;width:20px;height:18px;clip-path:polygon(0 0,100% 0,0 100%)}
 #what b{padding:3px 17px 0}#what strong{font-size:24px;padding:0}#what em{display:inline;font-size:16px;margin-left:7px}.gm{justify-content:center}.ord{position:absolute;z-index:2;inset:calc(34px + var(--w)*.5) 12px auto;justify-content:space-between;pointer-events:none}.ord button{width:50px;height:50px;pointer-events:auto}.ord b{position:absolute;right:0;top:calc(var(--w)*.48 - 12px);min-width:50px;padding:3px 0;border-radius:13px;background:rgb(255 255 255/.6);font-size:14px}
 }
@@ -222,5 +223,8 @@ main>.sec.rest{padding-top:64px}.yard{margin:64px calc(var(--side)*-1) 0;padding
 main:not([data-page=home],[data-page=price])>:not(header){max-width:640px;margin-inline:auto}main:not([data-page=home]) .sec{padding-inline:0}main[data-page=find]>:not(header){max-width:min(1120px,100vw - 80px)}main[data-page=find] .pad0{max-width:640px;padding:0}.kinds{grid-template-columns:repeat(8,1fr);gap:18px 10px;font-size:14px}.kinds button{font-size:14.5px}.kinds img{width:72px;height:72px}main[data-page=quiz] .sec{padding:6px 24px}.pl:not(:has(li:nth-child(3))){grid-template-columns:repeat(2,1fr)}[data-duo=ask] #duo{background:none}.fa{background:#fff;border-radius:24px;padding-bottom:26px}main[data-page=price]{max-width:560px}main[data-page=price] header{padding:0 8px}
 }
 @media(hover:hover) and (min-width:900px){.tag,.try button,.ord button,.pl a,.pl button,.kinds button{transition:transform .15s,background .15s}.tag:hover,.try button:hover,.pl a:hover,.pl button:hover{transform:translateY(-3px)}.try button:hover,.ord button:hover{background:#fff}.tabs button:hover{background:rgb(255 255 255/.75)}.tabs [aria-pressed=true]:hover{background:#fff}.kinds button:hover img{transform:scale(1.08)}.nme:hover b,#what:hover b{text-decoration:underline;text-underline-offset:4px}}
+@media(max-height:759px) and (max-width:899px){#says.two{align-self:flex-end;margin-right:-4px}#says.two:after{left:30px;bottom:-9px;width:18px;height:16px;clip-path:polygon(0 0,100% 0,0 100%)}}
 @media(max-height:680px) and (max-width:899px){#says{margin-bottom:4px}#what strong{padding-top:0}}
 @media(max-width:349px){#says{margin-bottom:4px}#what strong{padding-top:0!important}.tabs{gap:4px}.tabs button{padding:0 3px}.tabs small{letter-spacing:-.07em}.tabs b{font-size:13px}.try{gap:5px}.try button{padding:0 3px;gap:3px;font-size:13.5px}.try img{width:24px;height:24px}#stage{gap:2px;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr)}#what b{font-size:16px}#what strong{font-size:26px}#what em{font-size:14px;letter-spacing:-.06em}}
+#what b.l{font-size:14.5px;letter-spacing:-.06em}
+@media(max-height:759px) and (max-width:899px){#what b.l{font-size:13.5px;line-height:1.2}}

@@ -42,7 +42,7 @@ STAR = [(50, 0), (60, 9), (72, 4), (78, 16), (90, 16), (90, 29), (100, 36), (95,
 
 
 def label(im):
-    """물건 그림에 할인 딱지를 붙인다. 화면의 딱지(web/style.css의 .dc)와 같은 모양"""
+    """물건 그림에 할인 스티커를 붙인다. 화면의 스티커(web/style.css의 .dc)와 같은 모양"""
     n = round(im.width * .56)
     x = Image.new("RGBA", (n * 4, n * 4))
     d = ImageDraw.Draw(x)
@@ -67,6 +67,10 @@ def dog(o):
             it, mid = label(it), 78
         it = it.rotate(-5, Image.BICUBIC, expand=True)
         im.alpha_composite(it, (252 - mid - (it.width - 164) // 4, max(0, 208 - it.getchannel("A").getbbox()[3])))
+        return im
+    if o.get("torn"):  # 할인 스티커를 다 뜯어 발밑에 쌓고, 물건은 옆에 내려놓았다. 자리는 앱의 tear 몸짓과 같다
+        im = Image.open(ROOT / "web/img/dog/torn.webp").convert("RGBA")
+        im.alpha_composite(goods(o["i"], o.get("h", 0), 158), (356, 364))
         return im
     im = Image.open(ROOT / "web/img/dog/back.webp").convert("RGBA")
     it = goods(o.get("i", "packet"), o.get("h", 0), 172)
@@ -96,7 +100,8 @@ def draw(o, path):
     for x in t:
         d.text((64, y), x, INK, F[s])
         y += s * 1.3
-    s, t = lines(d, o["b"], 104, 640, o.get("most", 2))
+    b = o["b"].split("\n")  # 줄을 정해 둔 글은 그대로, 나머지는 폭에 맞춰 나눈다
+    s, t = (min(lines(d, x, 104, 640, 1)[0] for x in b), b) if len(b) > 1 else lines(d, o["b"], 104, 640, o.get("most", 2))
     y = max(y + 14, 160)
     for x in t:
         d.text((64, y), x, INK, F[s])
@@ -105,9 +110,9 @@ def draw(o, path):
     if o["f"] != "home":  # 첫 화면 그림은 제목이 곧 이름이다
         d.text((64, 569), "덥수야, 사도 돼?", INK, F[44])
     it = dog(o)
-    k, y = (1.0, -18) if o.get("bark") else (1.18, -10)
+    k, x, y = (1.0, 690, -18) if o.get("bark") else (1.12, 612, 24) if o.get("torn") else (1.18, 650, -10)
     it = it.resize((round(it.width * k), round(it.height * k)), Image.LANCZOS)
-    im.paste(it, (690 if o.get("bark") else 650, y), it)
+    im.paste(it, (x, y), it)
     im.save(path, quality=86)
 
 

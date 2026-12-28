@@ -311,12 +311,12 @@ CC.fur = (() => {
 /* 몸짓. 표정(m)과 따로, 답마다 하는 일(a)이 다르다. t: 초, k: 시선 */
 {
   const { sin, cos, abs, max, PI } = CC;
-  const FACE = { fetch: 'calm', hold: 'calm', dance: 'joy', stack: 'joy', wait: 'calm', pull: 'calm', tilt: 'calm', bark: 'sulk', sad: 'sad', shake: 'shut', peek: 'calm', listen: 'calm', yes: 'joy', no: 'wow' };
+  const FACE = { fetch: 'calm', hold: 'calm', dance: 'joy', stack: 'joy', wait: 'calm', pull: 'calm', tilt: 'calm', bark: 'sulk', sad: 'sad', shake: 'shut', tear: 'calm', peek: 'calm', listen: 'calm', yes: 'joy', no: 'wow' };
   CC.faceOf = a => FACE[a] || 'calm';
   // 한 번 짖을 때의 몸짓: 재빨리 튀어 올랐다가 내려온다. u는 짖기 시작한 뒤 지난 초
-  CC.WOOF = .46; const woof = (u, n) => { let q = 0; for (let i = 0; i < n; i++) { const v = u - .06 - i * CC.WOOF; if (v > 0) q = max(q, Math.min(1, v / .05) * Math.exp(-max(0, v - .05) / .1)); } return q; };
+  CC.WOOF = .46; /** 스티커 n장이 떨어지는 때(초). 처음 몇 장은 천천히, 나머지는 파헤치듯 빠르게 */ CC.rips = n => { const a = []; let t = .95, d = .42; for (let i = 0; i < n; i++) { a.push(t); t += d; d = max(.05, d * .74); } return a; }; const woof = (u, n) => { let q = 0; for (let i = 0; i < n; i++) { const v = u - .06 - i * CC.WOOF; if (v > 0) q = max(q, Math.min(1, v / .05) * Math.exp(-max(0, v - .05) / .1)); } return q; };
   const breath = (t, w = 2.1, a = 1) => { const s = sin(t * w) * .011 * a; return { sy: 1 + s, sx: 1 - s * .7 }; };
-  CC.pose = { dog: (t, m, k, a = 'hold', u = 9) => {
+  CC.pose = { dog: (t, m, k, a = 'hold', u = 9, n = 0) => {
     const o = { body: breath(t), head: { r: 1.4 * sin(t * 1.1) + k.x * 3, x: k.x * 3, y: k.y * 2 }, earL: { r: 2 * sin(t * 1.1 - .6) }, earR: { r: -2 * sin(t * 1.1 - .9) }, tail: { r: 6 * sin(t * 3.2) }, pawL: {}, pawR: {}, bite: { r: 2.5 * sin(t * 1.1 - .4) }, top: {}, left: {}, right: {} };
     if (a === 'dance' || a === 'stack') { // 좌우로 몸을 흔들며 발을 번갈아 들고, 머리 위 물건은 박자마다 튀어 오른다
       const w = 5.6, s = sin(t * w), up = abs(cos(t * w)), k2 = a === 'stack' ? .7 : 1;
@@ -330,6 +330,16 @@ CC.fur = (() => {
     }
     if (a === 'pull') { // 싼 마트 쪽으로 옷자락 끌듯 당긴다
       const q = max(0, sin(t * 3.4)); o.body = { r: 5 + 5 * q, x: 10 * q, sy: 1 - .02 * q }; o.head = { r: 6 + 5 * q, x: 8 + 6 * q, y: 2 * q }; o.earL = { r: 10 + 8 * q }; o.earR = { r: 6 + 6 * q }; o.tail = { r: 13 * sin(t * 11) }; o.pawR = { y: -12 * max(0, sin(t * 6.8)) }; o.pawL = { y: -12 * max(0, -sin(t * 6.8)) }; o.bite = { r: 5 * q };
+    }
+    if (a === 'tear') { // 할인 스티커: 킁킁 맡고, 몇 장은 물어뜯고, 나머지는 앞발로 파헤친 다음 고개를 들고 두 번 짖는다. 뜯지 않을 것(n 0)은 맡기만 한다
+      const R = CC.rips(n), end = R.at(-1) ?? 9, s = (a, b) => Math.min(1, max(0, (u - a) / (b - a))), e = q => q * q * (3 - 2 * q), down = e(s(.1, .5)) * (1 - e(s(end + .1, end + .34))), sn = u > .45 && u < .85 ? 1 : 0;
+      const at = R.filter(x => x <= u).at(-1) ?? -9, tug = at > 0 ? Math.exp(-(u - at) / .1) : 0, dig = n > 4 ? e(s(R[3] - .1, R[3] + .16)) * (1 - e(s(end, end + .12))) : 0, w = sin(u * 36), bit = tug * (1 - dig), q = n ? woof(u - end - .3, 2) : 0;
+      o.body = { ...breath(t), r: 13 * down - 5 * bit + 1.5 * dig * w, x: 14 * down - 6 * bit, y: -13 * q, ...(q ? { sy: 1 + .05 * q, sx: 1 - .03 * q } : {}) };
+      o.head = { r: 24 * down - 21 * bit + 4 * dig * w + 1.4 * sin(t * 1.1) + k.x * 3 * (1 - down) - 4 * q, x: 46 * down + sn * 1.5 * sin(u * 40) - 16 * bit - 6 * dig, y: 58 * down + sn * 3 * sin(u * 34) - 22 * bit - 10 * dig + 4 * dig * w - 20 * q };
+      o.earL = { r: 10 * down + 20 * bit + dig * (16 + 14 * w) + 2 * sin(t * 1.1 - .6) + 28 * q }; o.earR = { r: 6 * down + 14 * bit - dig * (10 - 12 * w) - 2 * sin(t * 1.1 - .9) - 28 * q };
+      o.tail = { r: 6 * sin(t * 3.2) + (dig + (u > end ? 1 : 0)) * 11 * sin(t * 13) };
+      o.pawR = { x: dig * (34 + 12 * w), y: -dig * (26 + 20 * w), r: -dig * (20 + 16 * w) }; o.pawL = { x: dig * (30 - 12 * w), y: -dig * (24 - 20 * w), r: -dig * (16 - 16 * w) };
+      o.right = { r: 7 * bit + 3 * dig * w, x: 4 * bit + 2 * dig * w };
     }
     if (a === 'fetch') { o.tail = { r: 15 * sin(t * 12) }; o.head.r = 3 * sin(t * 2.4) + k.x * 3; o.bite = { r: 4 * sin(t * 2.4 - .5) }; }
     if (a === 'tilt') { o.head = { r: 15 + 1.5 * sin(t * 1.3), x: 6, y: 4 }; o.earL = { r: 8 }; o.earR = { r: 6 }; }
@@ -407,6 +417,7 @@ CC.fur = (() => {
     const at = (x, y, w, r = 0) => ({ img: u.src, hue: u.hue, r, tag: u.tag ? 45 + (u.top || 0) * .263 : 0, side: x > 300 ? 38 : 58, box: [x - w / 2, y, w, w] }), on = (x, y, w) => at(x, y - w * (1 - (u.low || 0) / 100), w), under = (x, y, w, r) => at(x, y - w * (u.top || 0) / 100, w, r);
     if (a === 'dance' || a === 'wait' || (u.up && /yes|no/.test(a))) return [['top', on(200, 74, 164)]];
     if (a === 'stack') return [['top', on(200, 74, 142)], ['left', on(34, 414, 136)], ['right', on(366, 414, 136)]].slice(u.n === 2 ? 1 : 0);
+    if (a === 'tear') return [['right', on(334, 424, 158)]];
     if (/fetch|hold|pull|run/.test(a)) return [['bite', under(200, 214, 172, -11)], ['right', on(366, 414, 136)], ['left', on(34, 414, 136)]].slice(0, u.n || 1);
     if (/tilt|bark|yes|no/.test(a)) return [['right', on(366, 414, 158)]];
     return [];
@@ -415,7 +426,7 @@ CC.fur = (() => {
   const ask = `<g transform="translate(330 78) rotate(12)"><path d="M-13 -14Q-12 -30 2 -30Q17 -30 17 -16Q17 -6 7 -1Q1 3 1 11M1 25v1" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M-13 -14Q-12 -30 2 -30Q17 -30 17 -16Q17 -6 7 -1Q1 3 1 11M1 25v1" fill="none" stroke="#1B2440" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   CC.mount = (el, id, o = {}) => {
     const c = CC.find(id), B = CC.BOX, L = new Map(), t0 = random() * 20;
-    let act = o.act || 'hold', load = [], uid = '', drawn = '', m = CC.faceOf(act), p = CC.pal(c, o.palette), list = [], k = 1, from = null, cur = {}, changed = -9, hop = null, blinkAt = 1 + random() * 4, look = { x: 0, y: 0 }, aim = { x: 0, y: 0, next: 0 }, turned = '', live = null;
+    let act = o.act || 'hold', load = [], uid = '', drawn = '', m = CC.faceOf(act), p = CC.pal(c, o.palette), list = [], k = 1, from = null, cur = {}, changed = -9, hop = null, blinkAt = 1 + random() * 4, look = { x: 0, y: 0 }, aim = { x: 0, y: 0, next: 0 }, turned = '', live = null, bits = [], lay = 0;
     el.replaceChildren(); el.style.position = 'relative'; el.style.aspectRatio = B[2] + ' / ' + B[3];
     const defs = document.createElementNS(NS, 'svg'); defs.setAttribute('aria-hidden', 'true'); defs.style.cssText = 'position:absolute;width:0;height:0'; el.append(defs);
 
@@ -425,7 +436,7 @@ CC.fur = (() => {
       if (l.img !== undefined) { // 물건 그림
         if (!r) { const s = document.createElement('div'); s.style.cssText = 'position:absolute;transform-origin:0 0;pointer-events:none'; s.append(new Image()); s.firstChild.alt = ''; s.firstChild.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain'; el.append(s); L.set(l.id, r = { s, b: B }); }
         const i = r.s.firstChild; r.s.style.display = l.img ? '' : 'none'; if (!l.img) return r;
-        if (i.getAttribute('src') !== l.img) i.src = l.img; i.style.filter = l.hue ? `hue-rotate(${l.hue}deg)` : ''; i.style.transform = l.r ? `rotate(${l.r}deg)` : ''; if (l.tag && !r.s.children[1]) r.s.append(Object.assign(document.createElement('b'), { className: 'dc' })); const dc = r.s.children[1]; if (dc) { dc.hidden = !l.tag; dc.style.top = `${l.tag}%`; dc.style.left = `${l.side}%`; } // 할인 딱지. 납작한 물건일수록 아래에, 오른쪽에 놓은 물건은 안쪽에 붙인다
+        if (i.getAttribute('src') !== l.img) i.src = l.img; i.style.filter = l.hue ? `hue-rotate(${l.hue}deg)` : ''; i.style.transform = l.r ? `rotate(${l.r}deg)` : ''; if (l.tag && !r.s.children[1]) r.s.append(Object.assign(document.createElement('b'), { className: 'dc' })); const dc = r.s.children[1]; if (dc) { dc.hidden = !l.tag; dc.style.top = `${l.tag}%`; dc.style.left = `${l.side}%`; } // 할인 스티커. 납작한 물건일수록 아래에, 오른쪽에 놓은 물건은 안쪽에 붙인다
         return seat(r, l.box);
       }
       const src = l.svg.replaceAll('§', uid);
@@ -448,6 +459,25 @@ CC.fur = (() => {
       live = { d: q('[data-d]'), b: q('[data-b]'), h: q('[data-h]'), base: el.querySelector('[data-turn=base]'), eyes: el.querySelector('[data-turn=eyes]'), pupil: q('[data-pupil]'), open: el.querySelector('[data-open]'), shut: el.querySelector('[data-shut]') };
     };
 
+    // 뜯긴 스티커: 물건에서 떨어져 발치에 쌓인다. 내려앉을 자리는 차례마다 정해져 있다. 오래된 것일수록 색이 바랜다
+    const SZ = 78, old = (i, n) => min(1, i / 26), land = (i, n) => { const f = (i * .618 + .22) % 1, g = (i * .377 + .4) % 1, up = i / max(n, 16), w = 122 * (1 - .62 * up); return { x: 74 + (f - .5) * 2 * w, y: 399 - 74 * up * (1 - abs(f - .5)) - 7 * g, r: (g - .5) * 120 }; }; let lo = -48; // lo: 더미의 왼쪽 끝. 화면 밖으로 나가지 않게 당긴다
+    const abs = Math.abs, litter = u => {
+      bits.forEach(q => { q.style.transition = 'opacity .18s'; q.style.opacity = 0; setTimeout(() => q.remove(), 200); }); bits = []; lay = act === 'tear' && u?.lay || 0; const d = L.get('right')?.s.children[1]; if (d) { d.style.opacity = d.style.rotate = ''; d.style.removeProperty('--red'); d.k = 0; }
+      for (let i = 0; i < lay; i++) { const q = document.createElement('i'); q.className = 'rip'; q.style.cssText = `position:absolute;left:0;top:0;width:${SZ / B[2] * 100}%;aspect-ratio:1;opacity:0;pointer-events:none;background:url(${u.torn}) ${min(2, old(i) * 3 | 0) * 50}% 0/300% 100%`; if (i % 4 === 1) el.insertBefore(q, L.get('body').s); else el.append(q); bits.push(q); }
+      if (lay) lo = max(-48, SZ / 2 + 6 + B[0] - (el.getBoundingClientRect().left + scrollX) / (el.clientWidth / B[2] || 1));
+    };
+    const fade = v => `rgb(${[[213, 227], [56, 167], [47, 147]].map(([a, b]) => Math.round(a + (b - a) * v)).join()})`; // 붙어 있는 스티커도 밑으로 갈수록 바랜다
+    /** 뜯기 시작한 지 u초의 스티커들 */
+    const strew = u => {
+      if (u > CC.rips(lay).at(-1) + .7 && bits.k === k) return; // 다 내려앉은 뒤에는 크기가 바뀔 때만 다시 놓는다
+      bits.k = k;
+      const R = CC.rips(lay), { b } = L.get('right'), d = L.get('right').s.children[1], sx = b[0] + b[2] * .66, sy = b[1] + b[3] * .76, n = R.filter(x => x <= u).length;
+      if (d) { d.style.opacity = n < lay ? 1 : 0; if (d.k !== n) { d.k = n; d.style.setProperty('--red', fade(old(n))); d.style.rotate = `${n ? (n % 2 ? -1 : 1) * (5 + n * 7 % 9) : 0}deg`; } }
+      bits.forEach((q, i) => {
+        const p = clamp((u - R[i]) / (i < 3 ? .62 : .5)), e = land(i, lay), ex = lo + (e.x + 48) * (196 - lo) / 244, x = sx + (ex - sx) * p, y = sy + (e.y - sy) * p - (150 + i * 37 % 90) * 4 * p * (1 - p), r = 10 + (e.r - 10 - 360) * p;
+        q.style.opacity = u < R[i] ? 0 : 1; q.style.transform = `translate(${((x - SZ / 2 - B[0]) * k).toFixed(1)}px,${((y - SZ / 2 - B[1]) * k).toFixed(1)}px) rotate(${r.toFixed(1)}deg)`;
+      });
+    };
     const frame = (now, dt) => {
       const s = now / 1000, t = s + t0, w = el.clientWidth; if (!w) return; k = w / B[2];
       // 시선: 손가락이나 마우스를 보다가, 멈추면 두리번거린다
@@ -456,7 +486,7 @@ CC.fur = (() => {
       const e = 1 - exp(-dt * 8); look.x += (aim.x - look.x) * e; look.y += (aim.y - look.y) * e;
       const lk = act === 'wait' ? { x: look.x * .25, y: -1.1 } : look;
 
-      const pose = CC.pose[id](t, m, lk, act, s - changed), mix = clamp((s - changed) / .38), z = 1 - (1 - mix) ** 3;
+      const pose = CC.pose[id](t, m, lk, act, s - changed, lay), mix = clamp((s - changed) / .38), z = 1 - (1 - mix) ** 3;
       if (from && z < 1) for (const a in pose) { const q = pose[a], f = from[a] || {}; for (const v of ['r', 'x', 'y', 'sx', 'sy']) if (q[v] !== undefined || f[v] !== undefined) { const d = v[0] === 's' ? 1 : 0; q[v] = (f[v] ?? d) + ((q[v] ?? d) - (f[v] ?? d)) * z; } }
       cur = pose; pose.fx = { y: 3 * sin(t * 2.6) };
 
@@ -473,6 +503,7 @@ CC.fur = (() => {
         const tx = (M[0] * b[0] + M[2] * b[1] + M[4] - b[0]) * k, ty = (M[1] * b[0] + M[3] * b[1] + M[5] - b[1]) * k;
         r.s.style.transform = `matrix(${M[0].toFixed(4)},${M[1].toFixed(4)},${M[2].toFixed(4)},${M[3].toFixed(4)},${tx.toFixed(2)},${ty.toFixed(2)})`;
       }
+      if (lay) strew(s - changed);
       if (live.shut) { const c2 = bl < .5; live.open.setAttribute('opacity', c2 ? 0 : 1); live.shut.setAttribute('opacity', c2 ? 1 : 0); }
       if (live.pupil.length) { const T = `translate(${(lk.x * 8).toFixed(1)} ${(lk.y * 6).toFixed(1)})`; live.pupil.forEach(q => q.setAttribute('transform', T)); }
       if (c.turn) { const a = lk.x * .5, b = lk.y * .2, key = a.toFixed(2) + b.toFixed(2) + m + p.name; if (key !== turned) { turned = key; const h = c.head(p, m, a, b); live.base.innerHTML = h.base; live.eyes.innerHTML = h.eyes; } }
@@ -482,10 +513,11 @@ CC.fur = (() => {
         live.h.forEach(q => { const a = v.hem[q.dataset.h]; q.setAttribute('cx', CC.n(a[0])); q.setAttribute('cy', CC.n(a[1] - 4)); });
       }
     };
-    const set = (v, things) => { const q = things ? hold(v, things) : things === 0 ? [] : load; if (v === act && JSON.stringify(q) === JSON.stringify(load)) return; from = cur; changed = performance.now() / 1000; act = v; m = CC.faceOf(v); load = q; draw(); rest(); };
+    const set = (v, things) => { const q = things ? hold(v, things) : things === 0 ? [] : load; if (v === act && JSON.stringify(q) === JSON.stringify(load)) return; from = cur; changed = performance.now() / 1000; act = v; m = CC.faceOf(v); load = q; draw(); litter(things); rest(); };
     const rest = () => { // 움직임을 줄인 설정에서는 멈춘 그림
-      const w = el.clientWidth || 300; k = w / B[2]; const W = CC.matrices(c, list, CC.pose[id](CC.stay(act), m, { x: 0, y: act === 'wait' ? -1.1 : 0 }, act, .1), { x: 0, y: act === 'wait' ? -1.1 : 0 }, CC.fit(c));
+      const w = el.clientWidth || 300; k = w / B[2]; const W = CC.matrices(c, list, CC.pose[id](CC.stay(act), m, { x: 0, y: act === 'wait' ? -1.1 : 0 }, act, act === 'tear' ? 0 : .1), { x: 0, y: act === 'wait' ? -1.1 : 0 }, CC.fit(c));
       for (const l of list) { const { s, b } = L.get(l.id), M = l.ground ? CC.ID : W[l.id]; s.style.transform = `matrix(${M.slice(0, 4).map(v => v.toFixed(4))},${((M[0] * b[0] + M[2] * b[1] + M[4] - b[0]) * k).toFixed(2)},${((M[1] * b[0] + M[3] * b[1] + M[5] - b[1]) * k).toFixed(2)})`; }
+      if (lay) strew(still.matches ? 99 : performance.now() / 1000 - changed); // 멈춘 그림에서는 다 뜯은 뒤의 모습
     };
     const me = {
       el, id, frame, rest, on: false,
@@ -508,4 +540,5 @@ CC.fur = (() => {
   addEventListener('resize', wake); still.addEventListener?.('change', wake);
 }
 
+export const rips = n => CC.rips(n);
 export const dog = (el, act, thing, palette = 0) => CC.mount(el, 'dog', { act, thing, palette });

@@ -1,4 +1,4 @@
-// 덥수의 더미. 물건이 덥수 위로 모두 쏟아지고, 덥수가 몸을 털면 첫 화면에서 고른 것만 남는다. 할인 딱지는 딱지가 붙은 것들이 쏟아져 진짜 할인만, 나머지는 AI가 추천한 물건이 모두 쏟아져 그 칸의 것만.
+// 덥수의 더미. 물건이 덥수 위로 모두 쏟아지고, 덥수가 몸을 털면 첫 화면에서 고른 것만 남는다. 할인 스티커는 스티커가 붙은 것들이 쏟아져 진짜 할인만, 나머지는 AI가 추천한 물건이 모두 쏟아져 그 칸의 것만.
 // 저절로 털지 않는다. 손님이 털어야 보이고, 화면을 벗어났다 오면 다시 쏟아져서 또 털어야 한다. 날짜 막대를 누르면 그날의 것만 다시 쌓인다. 물건은 저마다 공 하나로 셈하고, 다 멈추면 계산도 멈춘다
 import { dog } from './dog.js';
 import { bars } from './core.js';
@@ -9,7 +9,7 @@ const rnd = (a, b) => a + random() * (b - a);
 /** open(id, 할인): 물건을 눌렀을 때 갈 주소. still: 움직임을 줄인 설정. follow(f): 첫 화면에서 고른 묶음이 바뀔 때마다 f(이름) */
 export function heap(box, { open, still, fur, born, follow }) {
   const $ = s => box.querySelector(s), st = $('#st'), row = $('.bars'), range = $('#wr');
-  // 칸마다 a 지금의 말, b 지난 날의 말, c 막대 위의 말, e 마지막 막대의 이름, f 맨 아래 설명 셋, d [날, 날의 이름, 물건들, 막대의 개수, 그날의 첫 줄], p 쏟을 물건(없으면 AI가 추천한 것 모두), t 할인 딱지를 붙일지
+  // 칸마다 a 지금의 말, b 지난 날의 말, c 막대 위의 말, e 마지막 막대의 이름, f 맨 아래 설명 셋, d [날, 날의 이름, 물건들, 막대의 개수, 그날의 첫 줄], p 쏟을 물건(없으면 AI가 추천한 것 모두), t 할인 스티커를 붙일지
   const { k: kinds, g: goods, n: total, s: sets } = JSON.parse(document.querySelector('#lit').textContent); let set = sets[box.dataset.set], days, last, now;
   const load = () => { days = set.d; last = days.length - 1; now = new Set(days[last][2]); }; load();
   const cv = box.appendChild(document.createElement('canvas')), c2 = cv.getContext('2d'), layer = box.appendChild(document.createElement('div')), sheet = new Image();
@@ -67,7 +67,7 @@ export function heap(box, { open, still, fur, born, follow }) {
   function draw() {
     const off = all.every(b => b.el); if (off !== cv.hidden) cv.hidden = off; c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, cv.width, cv.height);
     for (const b of all) {
-      if (b.el) { b.el.style.transform = `translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px) rotate(${b.a.toFixed(3)}rad) scale(${(b.r / b.R0).toFixed(3)})`; b.el.classList.toggle('l', b.x > W - b.r * 1.55); continue; } // 오른쪽 끝에서는 딱지를 왼쪽에 붙여 잘리지 않게
+      if (b.el) { b.el.style.transform = `translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px) rotate(${b.a.toFixed(3)}rad) scale(${(b.r / b.R0).toFixed(3)})`; b.el.classList.toggle('l', b.x > W - b.r * 1.55); continue; } // 오른쪽 끝에서는 스티커를 왼쪽에 붙여 잘리지 않게
       if (!sheet.naturalWidth) continue; const s = sin(b.a) * dpr, c = cos(b.a) * dpr, q = b.r * 1.2; c2.setTransform(c, s, -s, c, b.x * dpr, b.y * dpr); c2.drawImage(sheet, goods[b.i][1] * CELL, 0, CELL, CELL, -q, -q, q * 2, q * 2);
     }
   }

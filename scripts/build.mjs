@@ -1,8 +1,8 @@
 // site/data.json 과 web/ 로 정적 페이지를 만든다. 첫 HTML에 답과 목록이 그대로 들어 있어 스크립트 없이도 읽힌다.
-//   첫 화면, 오늘의 문제, 찾아보기, 장보기 목록, 할인 딱지 1년 기록, 상품별 g/<번호>.html, 질문별 q/<슬러그>.html, 404, sitemap.xml, robots.txt
+//   첫 화면, 오늘의 문제, 찾아보기, 장보기 목록, 할인 스티커 1년 기록, 상품별 g/<번호>.html, 질문별 q/<슬러그>.html, 404, sitemap.xml, robots.txt
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from 'node:fs';
-import { answer, survey, reasonOf, deals, dealRows, feed, says, eul, useDays, holdAll, waits, bars, word, gauge, skin, md, tally, homeSale, homeWait, lights, rowAi, aiHtml, lists, answers, moved, row, audit, auditList, questionList, kinds, verdict, Q, C, esc, day, martName, won, mi, barks, each, apart, gaps, nick } from '../web/core.js';
+import { answer, survey, reasonOf, deals, dealRows, risen, risenRows, ago, feed, says, eul, eun, useDays, holdAll, waits, bars, word, gauge, skin, md, tally, homeSale, homeWait, lights, rowAi, aiHtml, lists, answers, moved, row, audit, auditList, questionList, kinds, verdict, Q, C, esc, day, martName, won, mi, barks, each, apart, gaps, nick, nameTag } from '../web/core.js';
 import { ask, martFor } from '../web/ask.js';
 import { pic, icon, help, setBase, KIND, PROPS, MORE, art, tint } from '../web/art.js';
 const NAME = '덥수야', FULL = '덥수야, 사도 돼?'; // 부르는 말이 곧 이름이다. 덥수룩한 삽살개, 덥석 사기 전에 부르는 개
@@ -15,13 +15,15 @@ const ver = createHash('sha1'); for (const f of [...FILES.map(f => `web/${f}`), 
 const V = ver.digest('hex').slice(0, 8), stamp = t => t.replace(/\b(dog\.js|heap\.js|core\.js|art\.js|ask\.js|call\.js|app\.js|bark\.mp3|style\.css|data\.json|[a-z-]+\.woff2)(?=["'`)])/g, `$1?v=${V}`);
 for (const f of FILES) if (/woff2|mp3/.test(f)) copyFileSync(`web/${f}`, `site/${f}`); else writeFileSync(`site/${f}`, stamp(readFileSync(`web/${f}`, 'utf8')));
 for (const k of [...KIND.map(k => `goods/${k[0]}`), ...MORE.map(k => `goods/${k}`), ...PROPS.map(k => `goods/${k}`)]) copyFileSync(`web/img/${k}.webp`, `site/img/${k}.webp`);
-copyFileSync('web/img/icon.png', 'site/icon.png'); copyFileSync('web/img/dog/tilt.webp', 'site/img/lost.webp'); copyFileSync('web/img/dog/face.webp', 'site/img/face.webp');
+copyFileSync('web/img/icon.png', 'site/icon.png'); copyFileSync('web/img/torn.svg', 'site/img/torn.svg'); copyFileSync('web/img/dog/tilt.webp', 'site/img/lost.webp'); copyFileSync('web/img/dog/face.webp', 'site/img/face.webp');
 // 마트마다 공개가 늦을 수 있다. 다른 마트보다 뒤처진 곳은 언제 값인지 밝힌다
 const lag = Object.entries(Object.groupBy(D.marts.map(([k, n]) => [n, D.goods.reduce((a, g) => g.m[k]?.d > a ? g.m[k].d : a, '')]).filter(x => x[1] && x[1] < D.days.at(-1)), x => x[1]))
   .map(([d, a]) => `${a.map(x => x[0]).join(', ')}: ${day(d)} 조사까지 나왔어요.`).join(' ');
 const A = audit(D);
-// 할인 딱지: 지난 1년 동안 AI가 추천한 물건에 붙은 때를 모두 센 것과, 마지막 조사에 붙어 있던 것
+// 할인 스티커: 지난 1년 동안 AI가 추천한 물건에 붙은 때를 모두 센 것과, 마지막 조사에 붙어 있던 것
 const N = n => n.toLocaleString('ko-KR'), rate = ([n, k]) => Math.round(k / Math.max(n, 1) * 100), R0 = D.deal, OFF = deals(D), NO = R0.same + R0.up, HIT = OFF.filter(x => x.t === 'real'), OFFM = R0.m.map(m => martName(D, m)).join(', '), OFFD = OFF[0]?.v.j.d || '', span = R0.days.length ? `${day(R0.days[0][0]).replace(/ \d+일$/, '')}부터 ${day(R0.days.at(-1)[0]).replace(/ \d+일$/, '')}까지` : '';
+// 할인 중인데 오른 물건: 그때도 지금도 조사에 할인이라고 적혀 있는데 값은 오른 것
+const UP = risen(D), whole = g => `${g.n} ${g.z}`.trim(), topic1 = g => `${g.n}${g.z ? `(${g.z})` : ''}${eun(g.n).slice(-1)}`, UP0 = UP[0] && { g: UP[0].g, n: whole(UP[0].g), when: ago(UP[0].A.y.n), was: UP[0].A.y.p, now: UP[0].v.P };
 const dull = a => { const x = a.filter(y => /same|up/.test(y.t)).length; return x ? `나머지 ${x}개는 평소 값${a.some(y => y.t === 'up') ? '이거나 더 비싸요' : '이에요'}` : '모두 평소보다 싸요'; };
 // 지난 주마다 새로 추천된 물건이 몇 개였나. 매주 다시 볼 것이 있는지를 기록으로 말한다
 const NEWS = D.moved.each, weekly = NEWS.length > 3 ? `지난 ${NEWS.length}주에는 매주 ${[...new Set([Math.min(...NEWS), Math.max(...NEWS)])].join('~')}개였어요.` : '';
@@ -46,8 +48,9 @@ const head = ({ up, goods, title, desc, path, og, v, ot = title, od = desc }) =>
 const FAQ = [
   [`‘${FULL}’는 무엇을 알려 주나요?`, 'AI에게 물으면 나오는 생필품을 지금 이 값에 사도 되는지, 기다릴지, 다른 마트가 싼지 알려 줍니다. 마트 가격표에 적힌 값을 넣으면 14개월 가격 기록과 비교해 답합니다.'],
   ['덥수를 부르면 어떻게 답하나요?', '“덥수야, 신라면 사도 돼?”처럼 말하거나 적으면 삽살개 덥수가 달려와, 사도 되면 한 번 짖고 아직이면 두 번 짖습니다. 다른 마트가 더 싸도 두 번 짖습니다. 본 값, 1+1, 마트 이름을 함께 말해도 알아듣습니다. 말소리는 브라우저의 받아쓰기가 글자로 바꾸고, 앱은 저장하지 않습니다.'],
-  ...(R0.n ? [['할인 딱지가 붙어 있으면 정말 싼가요?', `열에 ${['영', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][Math.round(NO / Math.max(R0.n, 1) * 10)]}은 아니었습니다. ${span} ${OFFM} 조사에서 AI가 추천한 물건에 할인 딱지가 붙은 때는 ${N(R0.n)}번이고, 그중 ${N(NO)}번은 평소 값 그대로이거나 더 비쌌습니다. 8% 넘게 쌌던 때는 ${N(R0.real)}번입니다. 오래 붙은 딱지일수록 그랬습니다. 처음 보인 조사에서는 ${rate(R0.age[0])}%가 정말 쌌지만, 석 달 넘게 붙어 있던 딱지는 ${rate(R0.age.at(-1))}%뿐입니다. 딱지만 봐서는 언제 붙었는지 알 수 없습니다. 덥수는 그 마트의 기록을 보고 진짜면 한 번, 아니면 두 번 짖습니다.`]] : []),
-  ['언제 다시 열면 되나요?', `첫 화면의 세 칸에 적혀 있습니다. 할인 딱지와 싼 것은 새 마트 값이 나오는 2주마다, AI 새 추천은 매주 바뀝니다. “아직”이라고 답한 물건은 싸진 뒤에 다시 열면 덥수가 물고 있습니다.${weekly ? ` AI 새 추천은 ${weekly.replace('였어요', '였습니다')}` : ''}`],
+  ...(R0.n ? [['할인 스티커가 붙어 있으면 정말 싼가요?', `열에 ${['영', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][Math.round(NO / Math.max(R0.n, 1) * 10)]}은 아니었습니다. ${span} ${OFFM} 조사에서 AI가 추천한 물건에 할인 스티커가 붙은 때는 ${N(R0.n)}번이고, 그중 ${N(NO)}번은 평소 값 그대로이거나 더 비쌌습니다. 8% 넘게 쌌던 때는 ${N(R0.real)}번입니다. 오래 붙은 스티커일수록 그랬습니다. 처음 보인 조사에서는 ${rate(R0.age[0])}%가 정말 쌌지만, 석 달 넘게 붙어 있던 스티커는 ${rate(R0.age.at(-1))}%뿐입니다. 스티커만 봐서는 언제 붙었는지 알 수 없습니다. 덥수는 그 마트의 기록을 보고 진짜면 한 번, 아니면 두 번 짖습니다.`]] : []),
+  ...(UP0 ? [['할인 중인데 값이 오른 물건도 있나요?', `있습니다. ${md(OFFD)} 조사에서 할인 스티커가 붙어 있던 AI 추천 물건 ${OFF.length}개 중 ${UP.length}개입니다. ${topic1(UP0.g)} ${UP0.when}에도 할인 중이었고 그때 값은 ${won(UP0.was)}인데, 지금은 할인해서 ${won(UP0.now)}입니다. 덥수가 스티커를 한 장씩 뜯으면 그 전 조사 때의 할인 값이 차례로 나옵니다.`]] : []),
+  ['언제 다시 열면 되나요?', `첫 화면의 세 칸에 적혀 있습니다. 할인 스티커와 싼 것은 새 마트 값이 나오는 2주마다, AI 새 추천은 매주 바뀝니다. “아직”이라고 답한 물건은 싸진 뒤에 다시 열면 덥수가 물고 있습니다.${weekly ? ` AI 새 추천은 ${weekly.replace('였어요', '였습니다')}` : ''}`],
   ['기다리라고 한 물건이 싸지면 어떻게 아나요?', '새 값이 나온 뒤 앱을 다시 열면 덥수가 “찾던 도브, 싸졌어요!”라며 그 물건을 물고 있습니다. 물건은 그 휴대폰에만 적어 두고 알림은 보내지 않습니다.'],
   ['AI 답은 어디에서 가져오나요?', `GenRank.com이 매주 AI ${D.ais.length}개에 같은 질문을 하고 모은 답입니다. 질문 ${D.nq}개, 답 ${D.na}편을 읽어 물건 이름이 나온 것만 셉니다.`],
   ['가격은 실시간인가요?', `아닙니다. 한국소비자원이 약 2주마다 조사해 공개하는 값이고, 가장 새 조사는 ${day(D.days.at(-1))}입니다. 그래서 매장에서 본 값을 직접 넣어 비교하게 했습니다.`],
@@ -55,7 +58,7 @@ const FAQ = [
   ['어느 마트를 볼 수 있나요?', `${D.marts.map(m => m[1]).join(', ')}입니다. 노브랜드 같은 마트 자체 상품과 온라인 몰은 조사에 없습니다.`],
 ];
 const LDQ = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
-const LD = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: FULL, alternateName: NAME, url: SITE, applicationCategory: 'ShoppingApplication', operatingSystem: 'Web', inLanguage: 'ko', isAccessibleForFree: true, description: 'AI에게 물으면 나오는 물건을 마트 가격 기록과 비교해 지금 사도 될지, 할인 딱지가 진짜인지 짖어서 알려 주는 웹앱', isBasedOn: ['https://www.genrank.com/ko-kr', 'https://www.data.go.kr/data/15083256/fileData.do'] });
+const LD = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: FULL, alternateName: NAME, url: SITE, applicationCategory: 'ShoppingApplication', operatingSystem: 'Web', inLanguage: 'ko', isAccessibleForFree: true, description: '할인 스티커를 뜯으면 1년 전 할인 값이 나오고, AI에게 물으면 나오는 물건을 지금 사도 될지 짖어서 알려 주는 웹앱', isBasedOn: ['https://www.genrank.com/ko-kr', 'https://www.data.go.kr/data/15083256/fileData.do'] });
 const from = `<a class="from" href="${C('products')}" title="GenRank 제품 분류">출처 GenRank.com</a>`;
 const top = (up, k, t) => `<header>${t ? `<a class="back" href="${up}index.html" aria-label="처음으로">${icon('back')}</a><h1>${t}</h1>` : from}${help(k, '이 화면')}</header>`;
 /** 이름표. 첫 화면에서는 제목이 이름이고, 다른 화면에서는 바닥줄에 붙인다. 친구가 보낸 화면에서는 위에도 보인다 */
@@ -65,9 +68,9 @@ const say = `<div class="msg"><p id="wait" role="status" hidden>가격 기록을
 const seek = `<label class="seek">${icon('find')}<span class="sr">물건 이름</span><input id="seek" type="search" enterkeyhint="go" placeholder="물건 이름을 적어 보세요" autocomplete="off"></label>`;
 // 물음표를 눌러야 나오는 설명. 첫 HTML에 들어 있어 검색에서도 읽힌다
 const HELP = {
-  home: ['이렇게 써요', `<p>1. “덥수야, 신라면 사도 돼?” 하고 부르거나, 이름을 적으세요.</p><p>2. 한 번 짖으면 사도 돼요, 두 번 짖으면 아직이에요. 다른 마트가 더 싸도 두 번 짖어요.</p><p>3. “신라면 4,380원인데”, “도브 1+1에”, “투게더 할인해서 8,000원인데”처럼 본 값과 행사까지 말하면 그 값으로 답해요.</p><p>말소리는 휴대폰의 받아쓰기가 글자로 바꿔요. 그동안 소리가 브라우저 회사(크롬은 구글)로 갈 수 있어요. 덥수는 글자만 보고, 어디에도 저장하지 않아요.</p><h3>제목 아래 세 칸</h3>${OFF.length ? `<p><b>할인 딱지</b>: ${OFFM}의 ${md(OFFD)} 조사에 “할인”이라고 적힌 물건이에요. 평소 값보다 8% 넘게 싸면 “진짜 할인이에요” 하고 한 번, 평소 값 그대로면 두 번 짖어요. 할인을 꾸준히 적는 마트가 여기뿐이라 이곳만 봐요. 1+1을 할인이라고 적은 것일 수 있는 값은 뺐어요.</p>` : ''}<p><b>싼 것</b>: 두 주마다 나오는 새 마트 값에서 평소보다 싼 물건이에요.</p><p><b>AI 새 추천</b>: 지난주 답에는 없다가 이번 주 답에 나온 물건이에요. 두 주 모두 답이 있는 질문끼리만 비교했어요. ${weekly}</p><p>양옆 화살표를 누르거나 옆으로 밀면 다음 물건이 나와요. 여기서 고른 것이 아래 “다시 털어!”에도 이어져요.</p><p>“아직”이라고 답한 물건은 이 휴대폰에만 적어 둬요. 알림은 보내지 않아요. 싸진 뒤 다시 열면 덥수가 물고 있어요.</p><h3>아래 물건들</h3><p>GenRank가 매주 AI ${D.ais.length}곳(${D.ais.join(', ')})에 “좋은 화장지 추천해 줘” 같은 질문을 해요. 그 답에 이름이 나온 물건만 모아 마트 가격 기록과 맞춰 봤어요. “AI ${D.ais.length}곳이 추천”은 추천해 달라는 질문의 답에 이름이 나왔다는 뜻이고, 품질이나 판매 순위는 아니에요.</p><p><b>평소보다 싼 것</b>: ${md(D.days.at(-1))} 값이 평소보다 8% 넘게 싸요. 평소 값은 최근 열 번 조사에서 가장 자주 나온 값이에요.</p><p><b>기다리면 싸지는 것</b>: 할인이 넉 달에 한 번보다 잦아요. 지난 기록에서 이런 물건은 ${D.bt.n}번 중 ${D.bt.ok}번이 두 달 안에 할인 값까지 내렸어요. 앞날은 다를 수 있어요.</p>`],
+  home: ['이렇게 써요', `<p>1. “덥수야, 신라면 사도 돼?” 하고 부르거나, 이름을 적으세요.</p><p>2. 한 번 짖으면 사도 돼요, 두 번 짖으면 아직이에요. 다른 마트가 더 싸도 두 번 짖어요.</p><p>3. “신라면 4,380원인데”, “도브 1+1에”, “투게더 할인해서 8,000원인데”처럼 본 값과 행사까지 말하면 그 값으로 답해요.</p><p>말소리는 휴대폰의 받아쓰기가 글자로 바꿔요. 그동안 소리가 브라우저 회사(크롬은 구글)로 갈 수 있어요. 덥수는 글자만 보고, 어디에도 저장하지 않아요.</p><h3>제목 아래 세 칸</h3>${OFF.length ? `<p><b>할인 스티커</b>: ${OFFM}의 ${md(OFFD)} 조사에 “할인”이라고 적힌 물건이에요. 평소 값보다 8% 넘게 싸면 “진짜 할인이에요” 하고 한 번 짖어요. 평소 값 그대로면 스티커를 뜯어요. 한 장 뜯을 때마다 그 전 조사에서도 할인이던 때의 값이 나오고, 할인이 끊긴 때에서 멈춰요. 할인을 꾸준히 적는 마트가 여기뿐이라 이곳만 봐요. 1+1을 할인이라고 적은 것일 수 있는 값은 뺐어요.</p>` : ''}<p><b>싼 것</b>: 두 주마다 나오는 새 마트 값에서 평소보다 싼 물건이에요.</p><p><b>AI 새 추천</b>: 지난주 답에는 없다가 이번 주 답에 나온 물건이에요. 두 주 모두 답이 있는 질문끼리만 비교했어요. ${weekly}</p><p>양옆 화살표를 누르거나 옆으로 밀면 다음 물건이 나와요. 여기서 고른 것이 아래 “다시 털어!”에도 이어져요.</p><p>“아직”이라고 답한 물건은 이 휴대폰에만 적어 둬요. 알림은 보내지 않아요. 싸진 뒤 다시 열면 덥수가 물고 있어요.</p><h3>아래 물건들</h3><p>GenRank가 매주 AI ${D.ais.length}곳(${D.ais.join(', ')})에 “좋은 화장지 추천해 줘” 같은 질문을 해요. 그 답에 이름이 나온 물건만 모아 마트 가격 기록과 맞춰 봤어요. “AI ${D.ais.length}곳이 추천”은 추천해 달라는 질문의 답에 이름이 나왔다는 뜻이고, 품질이나 판매 순위는 아니에요.</p><p><b>평소보다 싼 것</b>: ${md(D.days.at(-1))} 값이 평소보다 8% 넘게 싸요. 평소 값은 최근 열 번 조사에서 가장 자주 나온 값이에요.</p><p><b>기다리면 싸지는 것</b>: 할인이 넉 달에 한 번보다 잦아요. 지난 기록에서 이런 물건은 ${D.bt.n}번 중 ${D.bt.ok}번이 두 달 안에 할인 값까지 내렸어요. 앞날은 다를 수 있어요.</p>`],
   find: ['찾기', `<p>종류를 누르거나 이름을 적으면 물건이 나와요.</p><p>AI에게 한 질문은 GenRank가 매주 AI ${D.ais.length}곳에 하는 질문이에요. 새로 나온 것과 빠진 것은 지난주와 이번 주에 모두 답이 있는 질문끼리만 비교했어요.</p>`],
-  deal: ['할인 딱지', `<p>한국소비자원의 마트 가격 조사에는 지점마다 “할인”인지가 적혀 있어요. 꾸준히 적는 곳은 ${OFFM}뿐이라 그곳만 셌고, 지점 절반 넘게 할인이라고 적은 때를 딱지가 붙은 것으로 봤어요.</p><p>평소 값은 그날까지 최근 열 번 조사에서 가장 자주 나온 값이에요. 그보다 8% 넘게 싸면 정말 쌌던 때, 2% 안이면 평소 값 그대로예요.</p><p>같은 값에 1+1이라고 적은 지점이 있던 때는 1+1을 할인이라고 적은 것일 수 있어 뺐어요. 여러 개를 사야 할인인지는 조사에 없어요.</p><p>유통기한은 딱지가 처음 보인 조사부터 지난 날로 나눴어요. 첫 조사부터 붙어 있어 언제 붙었는지 모르는 것은 석 달이 넘은 뒤에만 셌어요.</p>`],
+  deal: ['할인 스티커', `<p>한국소비자원의 마트 가격 조사에는 지점마다 “할인”인지가 적혀 있어요. 꾸준히 적는 곳은 ${OFFM}뿐이라 그곳만 셌고, 지점 절반 넘게 할인이라고 적은 때를 스티커가 붙은 것으로 봤어요.</p><p>평소 값은 그날까지 최근 열 번 조사에서 가장 자주 나온 값이에요. 그보다 8% 넘게 싸면 정말 쌌던 때, 2% 안이면 평소 값 그대로예요.</p><p>할인 중인데 오른 물건은 마지막 조사까지 끊이지 않고 할인이었고, 1년 전 할인 값보다 2% 넘게 오른 것이에요. 할인이 이어진 지 1년이 안 됐으면 처음 붙은 때와 비교했어요.</p><p>같은 값에 1+1이라고 적은 지점이 있던 때는 1+1을 할인이라고 적은 것일 수 있어 뺐어요. 여러 개를 사야 할인인지는 조사에 없어요.</p><p>유통기한은 스티커가 처음 보인 조사부터 지난 날로 나눴어요. 첫 조사부터 붙어 있어 언제 붙었는지 모르는 것은 석 달이 넘은 뒤에만 셌어요.</p>`],
   value: ['가장 싼 곳', `<p>AI가 “가성비”라고 한 물건이 그 마트에서 같은 양으로 따져 가장 싸면 체크, 가장 싼 것과 10% 안이면 “비슷”이에요. 마지막 조사 값으로 봤어요.</p><p>값만 비교한 것이라 AI의 말이 맞다 틀리다는 뜻은 아니에요. AI가 다른 맛이나 용량을 말한 물건 ${A.other}개, 비교할 제품이 모자란 물건 ${A.few}개는 뺐어요.</p>`],
   quiz: ['퀴즈', '<p>실제 마트 가격으로 만든 다섯 문제예요. 날마다 바뀌고, 같은 날이면 누구에게나 같아요.</p><p>그 뒤 네 번 조사 안에 12% 넘게 싸졌으면 기다린 쪽이, 모두 8% 넘게 비쌌으면 사 둔 쪽이 맞아요.</p>'],
   list: ['내 목록', '<p>마트 가격표를 노란 값과 비교해 보세요. 산 물건은 동그라미를 누르세요. 목록은 이 휴대폰에만 저장돼요.</p>'],
@@ -88,7 +91,7 @@ function tool(g, mart, o) {
   return shell({ ...o, g, goods: true, v: a.k }, `data-page="price" data-g="${g.id}" data-m="${mart}"`, `
 <header class="it"><a class="back" href="${o.up}index.html" aria-label="처음으로">${icon('back')}</a><h1 id="name">${esc(g.n)} <small>${esc(g.z)}</small></h1><button type="button" id="keep" aria-pressed="false">목록에 담기</button>${mark(o.up, ' hd')}</header>${say}
 <div id="duo"></div>
-<section class="ans" id="ans" data-k="${a.k}"><div class="stg"><i id="dog" data-act="${a.act}" aria-hidden="true"></i></div><button type="button" id="aiN"${g.ai ? '' : ' hidden'}>${a.lead}</button><p id="say" aria-live="polite"${a.w.length > 6 ? ' class="long"' : ''}>${a.w}</p><p id="sub">${esc(a.s).replace('\n', '<br>')}</p><div id="gauge">${gauge(g, v)}</div>
+<section class="ans" id="ans" data-k="${a.k}"><div class="stg"><i id="dog" data-act="${a.act === 'tear' ? 'hold' : a.act}" aria-hidden="true"></i></div><button type="button" id="aiN"${g.ai ? '' : ' hidden'}>${a.lead}</button><p id="say" aria-live="polite"${a.w.length > 6 ? ' class="long"' : ''}>${a.w}</p><p id="sub">${esc(a.s).replace('\n', '<br>')}</p><div id="gauge">${gauge(g, v)}</div>
 <div class="bt"><button type="button" id="price"><span id="lab"><b>${mart}</b>${md(j.d)} ${a.deal ? '할인 값' : '값'}</span><span id="val"><b>${won(v.P)}</b>눌러서 고치기</span></button>
 <p class="lks"><button type="button" class="lnk" id="other">다른 마트 값</button><button type="button" class="lnk" id="ask">친구에게 묻기</button><a class="lnk" id="cal" target="_blank" rel="noopener" hidden>달력에 적기</a></p></div></section>`, '');
 }
@@ -107,15 +110,15 @@ setBase('');
 const month = d => `${+d.slice(5, 7)}월 ${+d.slice(8) < 11 ? '초' : +d.slice(8) < 21 ? '중순' : '말'}`;
 const NEXT = new Date(Date.parse(D.days.at(-1)) + 26 * 864e5).toISOString().slice(0, 10); // 가격 조사는 두 주에 한 번이고, 한두 주 뒤에 공개된다
 const again1 = `새 값은 ${month(NEXT)}쯤 나와요. 다시 열면, 찾던 물건 중 싸진 것을 물고 있을게요`;
-// ===== 첫 화면의 세 칸. 무엇을 묻는지, 언제 바뀌는지를 단추에 적는다. 할인 딱지가 하나도 없으면 싸지는 것이 셋째 칸이 된다 =====
-const FEED = feed(D), TABS = [['deal', '진짜일까?', `할인 딱지 ${FEED.deal.length}개`], ['now', '2주마다 바뀌는', `싼 것 ${FEED.now.length}개`], ['new', '매주 바뀌는', `AI 새 추천 ${FEED.new.length}개`], ['wait', '기다리면', `싸지는 것 ${FEED.wait.length}개`]].filter(([k]) => FEED[k].length).slice(0, 3), HOT = TABS[0][0], X0 = FEED[HOT][0], to0 = `g/${X0.g}.html#m${X0.m}`;
+// ===== 첫 화면의 세 칸. 무엇을 묻는지, 언제 바뀌는지를 단추에 적는다. 할인 스티커가 하나도 없으면 싸지는 것이 셋째 칸이 된다 =====
+const FEED = feed(D), TABS = [['deal', '2주마다 새로', `할인 스티커 ${FEED.deal.length}개`], ['now', `마트 ${D.marts.length}곳에서`, `싼 것 ${FEED.now.length}개`], ['new', '매주 바뀌는', `AI 새 추천 ${FEED.new.length}개`], ['wait', '기다리면', `싸지는 것 ${FEED.wait.length}개`]].filter(([k]) => FEED[k].length).slice(0, 3), HOT = TABS[0][0], X0 = FEED[HOT][0], to0 = `g/${X0.g}.html#m${X0.m}`;
 // 덥수의 더미: 쏟아지는 물건과, 첫 화면에서 고른 칸마다 날짜별로 남는 것
 const LIT = lights(D, JSON.parse(readFileSync('.cache/past.json', 'utf8'))), ROW = D.goods.filter(g => g.ai), ALL = [...ROW], face = g => `${art(g)}:${tint(g)}`;
 /** 더미에서의 번호. 지난주들에만 새로 나왔던 물건은 뒤에 붙인다. 157개를 쏟을 때는 쓰지 않는다 */
 const seat = id => { let i = ALL.findIndex(g => g.id === id); if (i < 0) i = ALL.push(D.goods.find(g => g.id === id)) - 1; return i; };
 const WAITS = waits(D), low = (x, d) => { const p = x.v.j.p[D.days.indexOf(d)]; return p && p <= x.v.j.t * 1.04; }; // 그날 할인 값이던 것
 const asOf = `AI 답 ${md(D.week)} 주, 마트 값 ${md(D.days.at(-1))}.`, mine = `AI가 추천한 ${ROW.length}개 중`, SETS = {
-  deal: { t: 1, p: OFF.map(x => seat(x.g.id)), a: [`할인 딱지 ${OFF.length}개 중`, '진짜 할인은', HIT.length * 2 <= OFF.length ? '뿐' : ''], b: ['', '엔', ''], c: '그때는 몇 개였을까?', e: OFFD && md(OFFD), f: [`석 달 넘게 붙은 딱지는 ${N(R0.age.at(-1)[0])}번 중 ${N(R0.age.at(-1)[1])}번만 진짜였어요`, `평소보다 8% 넘게 싼 것만 남겼어요. ${dull(OFF)}.`, `AI 답 ${md(D.week)} 주, ${OFFM} 값 ${OFFD && md(OFFD)}.`], d: OFF.length ? R0.days.slice(-15).map(([d, a, of]) => [d, md(d), a.map(seat), null, `할인 딱지 ${of.length}개 중`]) : [] },
+  deal: { t: 1, p: OFF.map(x => seat(x.g.id)), a: [`할인 스티커 ${OFF.length}개 중`, '진짜 할인은', HIT.length * 2 <= OFF.length ? '뿐' : ''], b: ['', '엔', ''], c: '그때는 몇 개였을까?', e: OFFD && md(OFFD), f: [`석 달 넘게 붙은 스티커는 ${N(R0.age.at(-1)[0])}번 중 ${N(R0.age.at(-1)[1])}번만 진짜였어요`, `평소보다 8% 넘게 싼 것만 남겼어요. ${dull(OFF)}.`, `AI 답 ${md(D.week)} 주, ${OFFM} 값 ${OFFD && md(OFFD)}.`], d: OFF.length ? R0.days.slice(-15).map(([d, a, of]) => [d, md(d), a.map(seat), null, `할인 스티커 ${of.length}개 중`]) : [] },
   now: { a: [mine, '지금 싼 건', LIT.at(-1)[1].length <= ROW.length / 10 ? '뿐' : ''], b: [mine, '엔', ''], c: '그때는 몇 개였을까?', e: '지금', f: [again1, '평소보다 8% 넘게 싼 것만 남겼어요.', asOf], d: LIT.map(([d, a]) => [d, md(d), a.map(seat)]) },
   new: { a: [mine, '이번 주 새 추천은', ''], b: ['AI가 새로 추천한 건', ' 주에', ''], c: '그때는 몇 개였을까?', e: '이번 주', f: ['AI의 새 추천은 매주 바뀌어요', '지난주 답에는 없다가 이번 주 답에 나온 물건만 남겼어요.', asOf], d: D.moved.new.length ? [...D.moved.weeks, [D.week, D.moved.new.map(x => x[0])]].map(([d, a]) => [d, md(d), a.map(seat)]) : [] },
   wait: { a: [mine, '기다리면 싸지는 건', ''], b: [`기다리면 싸지는 ${WAITS.length}개 중`, '엔', ' 할인'], c: '그때는 몇 개가 할인했을까?', e: '지금', f: [again1, `자주 할인하는데 지금은 아닌 것만 남겼어요. 이런 물건은 지난 기록 ${D.bt.n}번 중 ${D.bt.ok}번이 두 달 안에 할인 값까지 내렸어요.`, asOf], d: WAITS.length ? LIT.map(([d], i) => i < LIT.length - 1 ? [d, md(d), WAITS.filter(x => low(x, d)).map(x => seat(x.g.id))] : [d, md(d), WAITS.map(x => seat(x.g.id)), 0]) : [] },
@@ -124,7 +127,7 @@ for (const k of Object.keys(SETS)) if (k !== 'now' && (!SETS[k].d.length || !TAB
 const CELL = [...new Set(ALL.map(face))]; writeFileSync('.cache/heap.json', JSON.stringify(CELL));
 const PILE = JSON.stringify({ k: CELL.map(c => c.split(':').map((x, i) => i ? +x : x)), g: ALL.map(g => [g.id, CELL.indexOf(face(g))]), n: ROW.length, s: SETS });
 const tabs = `<div class="tabs" id="tabs" role="group" aria-label="덥수가 물어 올 것">${TABS.map(([k, a, b]) => `<button type="button" data-tab="${k}" aria-pressed="${k === HOT}"><small>${a}</small><b>${b}</b></button>`).join('')}</div>`;
-const stage = `${tabs}<a id="got" href="${to0}" tabindex="-1" aria-hidden="true"><span id="run"><i id="dog" data-act="${HOT === 'wait' ? 'wait' : 'fetch'}" aria-hidden="true"></i></span></a><div id="tell" aria-live="polite"><p id="says">${X0.b}</p><a id="what" href="${to0}"><b>${esc(X0.n)}${icon('go')}</b><strong>${won(X0.p)}<em>${esc(X0.e)}</em></strong></a><p class="gm"><span id="whatS">${esc(X0.s)}</span><a class="gr" id="gotQ"${X0.a ? ` href="${Q(X0.q[0])}" title="GenRank 질문: ${esc(X0.q[1])}"` : ' hidden'}>${X0.a}</a></p><p class="ord" id="turn"${FEED[HOT].length > 1 ? '' : ' hidden'}><button type="button" id="prev" aria-label="앞 물건">${icon('go')}</button><b id="nth">1/${FEED[HOT].length}</b><button type="button" id="more" aria-label="다음 물건">${icon('go')}</button></p></div>`;
+const stage = `${tabs}<a id="got" href="${to0}" tabindex="-1" aria-hidden="true"><span id="run"><i id="dog" data-act="${HOT === 'wait' ? 'wait' : 'fetch'}" aria-hidden="true"></i></span></a><div id="tell" aria-live="polite"><p id="says"${/할인 중/.test(X0.b) ? ' class="two"' : ''}>${X0.b}</p><a id="what" href="${to0}">${nameTag(X0.n, icon('go'))}<strong>${won(X0.p)}<em>${esc(X0.e)}</em></strong></a><p class="gm"><span id="whatS">${esc(X0.s)}</span><a class="gr" id="gotQ"${X0.a ? ` href="${Q(X0.q[0])}" title="GenRank 질문: ${esc(X0.q[1])}"` : ' hidden'}>${X0.a}</a></p><p class="ord" id="turn"${FEED[HOT].length > 1 ? '' : ' hidden'}><button type="button" id="prev" aria-label="앞 물건">${icon('go')}</button><b id="nth">1/${FEED[HOT].length}</b><button type="button" id="more" aria-label="다음 물건">${icon('go')}</button></p></div>`;
 // ===== 덥수 부르기 =====
 /** 말해 볼 보기. 그 말로 정말 그 물건을 알아듣고, 하려는 답이 나오는 것만 쓴다 */
 const brief = g => [g.ai.line, g.n.split(' ').slice(1).join(' '), g.n.split(' ').slice(0, 2).join(' '), g.n].find(t => t && t.length < 9 && ask(D, t).pick?.id === g.id), sure = (t, n, w) => { const a = ask(D, t), g = a.pick, m = g && martFor(g, a.mart, null, a.price), v = g && verdict(g, m, each({ p: a.price || g.m[m].l, k: a.k }), a.k); return v && barks(v) === n && (!w || word(v) === w); };
@@ -156,7 +159,7 @@ const TRY = (() => {
   const used = new Set([art(T.now[0]?.g || T.same[0].g)]), short = g => [...new Set([g.ai.line, g.n.split(' ')[0]])].filter(t => t.length < 6 && !/[\d%]/.test(t) && !CALL.startsWith(t) && ask(D, t).pick?.id === g.id).sort((a, b) => a.length - b.length)[0];
   const one = (a, f, say = () => '') => firstOf([...a].sort(fame), x => { const t = short(x.g); if (!t || used.has(art(x.g))) return; const q = `${say(x)}${t} 사도 돼?`, y = told(q); return y?.g === x.g && f(y.v) && used.add(art(x.g)) && [t, x.g, q]; }), at = x => `${x.m.replace('더프레시', '')}에서 `, home = /생수|즉석밥|우유|화장지|라면|두부|계란|김치/, bath = /워시|샴푸|치약|세제|유연제|티슈|시리얼|콜라|과자|커피믹스/;
   const daily = [...T.now, ...T.wait, ...T.same].filter(x => home.test(x.g.c)), yes = v => skin(v) === 'stock' && barks(v) === 1;
-  return [one(T.now.filter(x => home.test(x.g.c) || bath.test(x.g.c)), yes) || one([...T.now, ...T.wait, ...T.same], yes), one(T.wait, v => word(v) === '기다리세요', at) || one(T.wait, v => barks(v) === 2, at), one(daily, v => skin(v) === 'need' && barks(v) === 1) || one(T.same, v => barks(v) === 1)].filter(Boolean);
+  return [one(T.now.filter(x => home.test(x.g.c) || bath.test(x.g.c)), yes) || one([...T.now, ...T.wait, ...T.same], yes), one(T.wait, v => word(v) === '기다리세요', at) || one(T.wait, v => barks(v) === 2, at), one(daily, v => skin(v) === 'need' && barks(v) === 1) || one(T.same, v => barks(v) === 1), one(T.same, barks), one(T.same, barks)].filter(Boolean).slice(0, 3); // 싼 것도 기다릴 것도 없는 날에는 남은 물건으로 셋을 채운다
 })();
 const tries = `<ul class="try" id="try">${TRY.map(([t, g, q]) => `<li><button type="button" data-ex="${q}">${pic(g)}<span>${t}?</span></button></li>`).join('')}</ul>`;
 const rule = '<p class="rule"><span><b>멍!</b> 사도 돼요</span><span><b>멍멍!</b> 아직이에요</span></p>';
@@ -176,7 +179,7 @@ const times = (a, b) => `${(b / a).toFixed(1).replace('.0', '')}배`, tagOf = (x
 const mute = D.tip[0] - D.tip[1], SIX = D.goods.filter(g => g.ai?.m.length === D.ais.length), sixNow = T.now.filter(x => SIX.includes(x.g));
 const ALLSIX = SIX.length ? `<li><b>${sixNow.length ? `${sixNow.length}개` : '없음'}</b><span>AI ${D.ais.length}곳이 모두 추천한 ${SIX.length}개 중 지금 싼 물건${sixNow.length === 1 ? `, ${esc(nick(sixNow[0].g))}` : ''}</span></li>` : '';
 const gap1 = GAPS.length ? (x => `<section class="sec rest gap" id="gap"><div class="th"><h2>같은 날, 다른 값</h2><button type="button" class="lnk" id="flip" hidden>다른 물건</button></div><p class="cap"><a class="gr" href="${Q(x[10])}">AI ${x[9]}곳이 추천한</a> <span>${esc(x[1])}, ${x[8]}</span></p><div class="tags">${tagOf(x, 0)}${tagOf(x, 1)}<i class="times">${times(x[5], x[7])}</i></div><button type="button" class="lnk" data-gap>친구에게 보내기</button></section>`)(GAPS[0]) : '';
-const know = `<ul class="know">${R0.n ? `<li><b>${N(NO)}번</b><span>${OFFM} 할인 딱지 ${N(R0.n)}번 중 평소 값이거나 더 비쌌던 때<br><a href="deal.html">1년 기록 보기</a></span></li>` : ''}${ALLSIX}<li><b>${WIDE}개</b><span>AI가 추천한 ${T.all}개 중 같은 날 1.5배 넘게 벌어진 적이 있는 물건</span></li><li><b>${mute}편</b><span>이런 물건을 말한 AI 답 ${D.tip[0]}편 중 할인이나 행사 이야기가 없는 답</span></li></ul>`;
+const know = `<ul class="know">${UP0 ? `<li><b>${UP.length}개</b><span>${OFFM} 할인 스티커 ${OFF.length}개 중, 할인 중인데 값이 오른 물건<br><a href="deal.html">어떤 물건인지 보기</a></span></li>` : ''}${R0.n ? `<li><b>${N(NO)}번</b><span>${OFFM} 할인 스티커 ${N(R0.n)}번 중 평소 값이거나 더 비쌌던 때<br><a href="deal.html">1년 기록 보기</a></span></li>` : ''}${UP0 ? '' : ALLSIX}<li><b>${WIDE}개</b><span>AI가 추천한 ${T.all}개 중 같은 날 1.5배 넘게 벌어진 적이 있는 물건</span></li><li><b>${mute}편</b><span>이런 물건을 말한 AI 답 ${D.tip[0]}편 중 할인이나 행사 이야기가 없는 답</span></li></ul>`;
 /** 그때 물었다면 두 번 짖었고, 다음 조사에서 정말 싸져 한 번 짖는 실제 기록 하나. 그날까지의 값만 보고 답을 다시 냈다. 그날 다른 마트가 더 싸지 않았던 것 가운데 AI가 많이 추천하고, 가장 새것이고, 2,000원 넘게 내린 비율이 큰 것 */
 const REC = (() => {
   const past = [...JSON.parse(readFileSync('.cache/past.json', 'utf8')), { days: D.days, m: Object.fromEntries(D.goods.map(g => [g.id, g.m])) }], out = [];
@@ -193,8 +196,8 @@ const REC = (() => {
 })();
 const S0 = SETS[HOT] ? HOT : 'now', P0 = SETS[S0], K0 = P0.d.map(x => x[3] ?? x[2].length); // 첫 HTML에 그려 두는 더미는 첫 칸의 것
 const sale = homeSale(D, toG), later = homeWait(D, toG), link1 = (h, p, t, b) => `<li><a href="${h}">${pic({ p })}<span><b>${t}</b>${b ? `<small>${b}</small>` : ''}</span>${icon('go')}</a></li>`;
-writeFileSync('site/index.html', shell({ up: '', path: '', og: 'og/home.jpg', v: 'stock', title: `${FULL} 할인 딱지가 진짜인지 짖어서 답하는 삽살개`, od: OFF.length ? `마트 할인 딱지 ${OFF.length}개 중 진짜는 ${HIT.length}개. 부르면 덥수가 달려와 짖어서 알려 줘요.` : `“덥수야, ${CALL}” 사도 되면 한 번, 아직이면 두 번 짖어요.`, desc: `“덥수야, ${CALL}” 마트에서 부르면 삽살개가 달려와 사도 되면 한 번, 아직이면 두 번 짖습니다. AI가 추천한 물건 ${T.all}개를 14개월 마트 가격 기록과 맞춰, 할인 딱지${OFF.length ? ` ${OFF.length}개` : ''}가 진짜인지도 답합니다. 싼 것 ${T.now.length}개는 2주마다, AI 새 추천 ${FEED.new.length}개는 매주 바뀝니다.` }, 'data-page="home"', `
-<div class="hero${HOT === 'wait' ? ' lift' : ''}" data-k="${X0.k}">${top('', 'home')}<p class="when">할인, 1+1 앞에서 덥석 사기 전에, 덥수를 부르세요</p><h1>${FULL}</h1><div class="rest" id="stage">${stage}</div>
+writeFileSync('site/index.html', shell({ up: '', path: '', og: 'og/home.jpg', v: 'stock', title: `${FULL} 할인 스티커를 뜯어 1년 전 값을 찾아 주는 삽살개`, od: OFF.length ? `할인 스티커 ${OFF.length}개를 뜯어 보니 진짜는 ${HIT.length}개${UP.length ? `, 할인 중인데 오른 것이 ${UP.length}개` : ''}. 부르면 덥수가 짖어서 알려 줘요.` : `“덥수야, ${CALL}” 사도 되면 한 번, 아직이면 두 번 짖어요.`, desc: `${OFF.length ? '할인 스티커를 뜯으면 1년 전 할인 값이 나옵니다. ' : ''}마트에서 “덥수야, ${CALL}” 하고 부르면 삽살개가 달려와 사도 되면 한 번, 아직이면 두 번 짖습니다. AI가 추천한 물건 ${T.all}개를 14개월 마트 가격 기록과 맞췄습니다.${OFF.length ? ` 할인 스티커 ${OFF.length}개 중 진짜는 ${HIT.length}개입니다.` : ''} 싼 것 ${T.now.length}개는 2주마다, AI 새 추천 ${FEED.new.length}개는 매주 바뀝니다.` }, 'data-page="home"', `
+<div class="hero${HOT === 'wait' ? ' lift' : ''}" data-k="${X0.k}">${top('', 'home')}<p class="when">${OFF.length ? '할인 스티커, 덥석 사기 전에 덥수가 뜯어 봐요' : '할인, 1+1 앞에서 덥석 사기 전에, 덥수를 부르세요'}</p><h1>${FULL}</h1><div class="rest" id="stage">${stage}</div>
 <div class="rest bell"><button type="button" id="callme"><i>${icon('mic')}</i><span><small>눌러서 말해 보세요</small>“<span class="cn">덥수야</span>, ${CALL}”</span></button>${tries}</div>${seek}</div>${say}<section class="sec" id="found"></section>${none}
 <section class="heap rest" id="heap" data-set="${S0}" data-sheet="img/heap.webp?v=${V}"><h2><span id="f0">${P0.a[0]}</span> <br><span id="fw">${P0.a[1]}</span> <mark id="fn">${K0.at(-1) ? `${K0.at(-1)}개` : '없어요'}</mark><span id="fe">${K0.at(-1) ? P0.a[2] : ''}</span></h2>
 <div class="st" id="st"><i id="dog2" aria-hidden="true"></i></div>
@@ -213,12 +216,12 @@ ogs.push({ f: 'quiz', k: 'need', tilt: 1, a: '오늘의 퀴즈', b: '그날 그 
 const M = moved(D), mr = a => a.map(x => rowAi(x, toG, won(x.p))), mv = (M.up.length ? `<h2>이번 주 AI 추천에 새로 나온 것</h2>${lists(mr(M.up), 4)}` : '') + (M.gone.length ? `<h2>이번 주에는 빠진 것</h2>${lists(mr(M.gone), 4)}` : '');
 writeFileSync('site/find.html', shell({ up: '', path: 'find.html', og: 'og/find.jpg', v: 'need', title: `물건 찾기: AI에게 물으면 나오는 물건 ${T.all}개. ${NAME}`, desc: `물건 ${D.goods.length}개를 종류와 이름으로 찾습니다. AI에게 한 질문 ${D.qs.length}개마다 답에 나온 물건을 지금 사도 되는지 볼 수 있습니다.` }, 'data-page="find"', `
 ${top('', 'find', '찾기')}${say}<div class="pad0">${seek}</div><section class="sec" id="found"></section>${none}<section class="sec rest">${kinds(D)}<h2>AI에게 이렇게 물었어요</h2>${questionList(D, '')}${mv}
-<ul class="rows pl">${R0.n ? link1('deal.html', 'tag', '마트 할인 딱지, 진짜일까?', `${N(R0.n)}번 중 ${N(R0.real)}번만 정말 쌌어요`) : ''}${link1('value.html', 'coins', 'AI가 말한 가성비, 정말일까?', `${A.n}번 비교해 ${A.ok}번 가장 쌌어요`)}</ul></section>${bell}`, 'find'));
+<ul class="rows pl">${R0.n ? link1('deal.html', 'tag', '할인 스티커 1년 기록', UP.length ? `할인 중인데 오른 물건 ${UP.length}개` : `${N(R0.n)}번 중 ${N(R0.real)}번만 정말 쌌어요`) : ''}${link1('value.html', 'coins', 'AI가 말한 가성비, 정말일까?', `${A.n}번 비교해 ${A.ok}번 가장 쌌어요`)}</ul></section>${bell}`, 'find'));
 ogs.push({ f: 'find', k: 'need', pile: 1, a: `AI가 추천한 ${T.all}개 중`, b: T.now.length ? `지금 싼 건 ${T.now.length}개${T.now.length <= T.all / 10 ? '뿐' : ''}` : '지금 싼 건 없어요' });
 writeFileSync('site/list.html', shell({ up: '', path: 'list.html', og: 'og/list.jpg', v: 'need', title: `장보기 목록: 얼마일 때 살지. ${NAME}`, desc: '물건마다 얼마일 때 사면 좋은지 적어 두고, 마트에서 가격표와 비교해 보는 목록입니다.' }, 'data-page="list"', `
 ${top('', 'list', '<span id="head">내 목록</span>')}${say}<div id="list"></div><section class="sec" id="putBox"><button type="button" class="soft" id="put" hidden>휴대폰 홈 화면에 두기</button></section>`, 'list'));
 const called = ask(D, CALL).pick || first.g;
-ogs.push({ f: 'home', k: OFF.length ? X0.k : 'stock', bark: 1, ...(OFF.length ? { dc: 1, i: X0.i, h: X0.h, a: '할인 딱지, 진짜일까?', c: '진짜면 한 번, 아니면 두 번 짖어요' } : { i: art(called), h: tint(called), a: '1+1 앞에서 덥석 사기 전에', c: '사도 되면 한 번, 아직이면 두 번 짖어요' }), b: FULL }, { f: 'list', k: 'need', i: 'note', a: '장보기 목록', b: '얼마일 때 살까?', c: '물건마다 사기 좋은 값' });
+ogs.push({ f: 'home', k: OFF.length ? X0.k : 'stock', ...(OFF.length ? { torn: 1, i: X0.i, h: X0.h, a: '할인 스티커, 뜯어 볼까?', c: '밑에서 1년 전 값이 나와요' } : { bark: 1, i: art(called), h: tint(called), a: '1+1 앞에서 덥석 사기 전에', c: '사도 되면 한 번, 아직이면 두 번 짖어요' }), b: FULL }, { f: 'list', k: 'need', i: 'note', a: '장보기 목록', b: '얼마일 때 살까?', c: '물건마다 사기 좋은 값' });
 /** 공유 글: 종류와 값의 폭. 맛만 달라 글이 같아지는 물건은 이름을 쓴다 */
 const card0 = new Set(), card1 = (g, all) => { const f = w => `${w}, ${all}. 매장에서 본 값을 넣으면 덥수가 짖어서 답해요.`, t = [g.c, g.n, `${g.n} ${g.z}`].map(f).find(x => !card0.has(x)) || f(g.n); card0.add(t); return t; };
 for (const g of D.goods) {
@@ -240,18 +243,18 @@ writeFileSync('site/value.html', shell({ up: '', path: 'value.html', og: 'og/val
 ${top('', 'value', 'AI가 말한 가성비, 정말일까?')}${say}<section class="sec"><h2>${A.n}번 비교해 ${A.ok}번 가장 쌌어요</h2>${auditList(D, toG)}</section>`, 'find'));
 ogs.push({ f: 'value', k: 'need', i: 'coins', a: 'AI가 말한 가성비, 정말일까', b: `${A.n}번 중 ${A.ok}번 가장 쌌어요`, c: '같은 양의 값으로 비교했어요' });
 urls.push('value.html');
-// 할인 딱지 1년 기록: 모두 센 수와, 거의 늘 할인 중인 물건
+// 할인 스티커 1년 기록: 모두 센 수와, 거의 늘 할인 중인 물건
 const bar3 = (a, full) => `<ul class="race">${a.map(([t, n, c, u]) => `<li><p class="rw"><b>${t}</b><span class="bar ${c}" style="--w:${(n / full * 100).toFixed(1)}%"></span><strong>${N(n)}${u}</strong></p></li>`).join('')}</ul>`, LONG = dealRows(D, toG);
-writeFileSync('site/deal.html', shell({ up: '', path: 'deal.html', og: 'og/deal.jpg', v: 'need', title: `마트 할인 딱지, 진짜일까?${R0.n ? ` ${N(R0.n)}번 세어 보니.` : ''} ${NAME}`, desc: `AI가 추천한 물건에 할인 딱지가 붙은 ${N(R0.n)}번 중 ${N(NO)}번은 평소 값 그대로이거나 더 비쌌습니다. 딱지가 처음 보인 날은 ${rate(R0.age[0])}%가 정말 쌌지만, 석 달 넘게 붙어 있으면 ${rate(R0.age.at(-1))}%뿐입니다. 거의 늘 할인 중인 물건도 보여 줍니다.`, od: `할인 딱지 ${N(R0.n)}번 중 ${N(NO)}번은 평소 값이거나 더 비쌌어요.` }, 'data-page="deal"', `
-${top('', 'deal', '할인 딱지 1년 기록')}${say}<section class="sec">${R0.n ? `<h2>할인 딱지 ${N(R0.n)}번 중 ${N(NO)}번은<br>평소 값이거나 더 비쌌어요</h2>
+const tell = `<button type="button" class="go" data-fact="${esc(JSON.stringify([R0.n, NO, ...(UP0 ? [UP0.n, UP0.when, UP0.was, UP0.now] : [])]))}">친구에게 보내기</button>`;
+writeFileSync('site/deal.html', shell({ up: '', path: 'deal.html', og: 'og/deal.jpg', v: 'need', title: `할인 스티커 1년 기록${UP.length ? `: 할인 중인데 오른 물건 ${UP.length}개` : ''}. ${NAME}`, desc: `${UP0 ? `${topic1(UP0.g)} ${UP0.when}에도 지금도 할인 중인데 ${won(UP0.was)}에서 ${won(UP0.now)}으로 올랐습니다. ` : ''}AI가 추천한 물건에 할인 스티커가 붙은 ${N(R0.n)}번 중 ${N(NO)}번은 평소 값 그대로이거나 더 비쌌습니다. 스티커가 처음 보인 날은 ${rate(R0.age[0])}%가 정말 쌌지만, 석 달 넘게 붙어 있으면 ${rate(R0.age.at(-1))}%뿐입니다. 거의 늘 할인 중인 물건도 보여 줍니다.`, od: UP0 ? `${UP0.n}, 할인 중인데 ${won(UP0.now - UP0.was)} 올랐어요. ${UP0.when} ${won(UP0.was)}, 지금 ${won(UP0.now)}.` : `할인 스티커 ${N(R0.n)}번 중 ${N(NO)}번은 평소 값이거나 더 비쌌어요.` }, 'data-page="deal"', `
+${top('', 'deal', '할인 스티커 1년 기록')}${say}<section class="sec">${R0.n ? `${UP.length ? `<h2>할인 중인데 오른 물건 ${UP.length}개</h2><p class="cp">그때도 지금도 할인인데, 값은 올랐어요</p><div class="long">${lists(risenRows(UP, toG), 5)}</div><p class="why">할인이 거짓이라는 뜻은 아니에요. 정가는 조사에 없어서 할인 값끼리 비교했어요.</p>${tell}` : ''}<h2>할인 스티커 ${N(R0.n)}번 중 ${N(NO)}번은<br>평소 값이거나 더 비쌌어요</h2>
 ${bar3([['평소 값 그대로', R0.same, 'sky', '번'], ['정말 쌌던 때', R0.real, 'best', '번'], ['더 비쌌던 때', R0.up, 'red', '번'], ['조금 쌌던 때', R0.bit, '', '번']].sort((x, y) => y[1] - x[1]), Math.max(R0.same, R0.real, R0.up, R0.bit, 1))}
-<p class="why">${span}, ${OFFM}에서 AI가 추천한 물건에 딱지가 붙은 때를 모두 셌어요.</p>
-<button type="button" class="go" data-fact="${esc(JSON.stringify([R0.n, NO, ...(LONG.top || [])]))}">친구에게 보내기</button>
-<h2>할인 딱지에도 유통기한이 있어요</h2><p class="cp">붙은 지 오래될수록 정말 싼 때가 줄어요</p>
+<p class="why">${span}, ${OFFM}에서 AI가 추천한 물건에 스티커가 붙은 때를 모두 셌어요.</p>${UP.length ? '' : tell}
+<h2>할인 스티커에도 유통기한이 있어요</h2><p class="cp">붙은 지 오래될수록 정말 싼 때가 줄어요</p>
 ${bar3(['처음 보인 날', '한 달 안', '두 달 안', '석 달 안', '석 달 넘게'].map((t, i, a) => [t, rate(R0.age[i]), i < a.length - 1 ? 'best' : 'sky', '%']), 100)}
-<p class="why">석 달 넘게 붙어 있던 딱지는 ${N(R0.age.at(-1)[0])}번 중 ${N(R0.age.at(-1)[1])}번만 정말 쌌어요. 그 값이 곧 평소 값이 된 거예요. 딱지만 봐서는 언제 붙었는지 알 수 없으니, 덥수가 기록을 보고 짖어 줘요.</p>
-${LONG.list.length ? `<h2>거의 늘 할인 중인 물건 ${LONG.list.length}개</h2><div class="long">${lists(LONG.list, 8)}</div>` : ''}` : '<p class="empty" data-lost>아직 셀 기록이 없어요</p>'}</section>`, 'find'));
-ogs.push({ f: 'deal', k: 'wait', bark: 1, dc: 1, i: LONG.top ? art(LONG.g) : 'tag', h: LONG.top ? tint(LONG.g) : 0, a: '마트 할인 딱지, 진짜일까?', b: `${N(R0.n)}번 중 ${N(R0.real)}번만 진짜`, c: `${N(NO)}번은 평소 값이거나 더 비쌌어요` });
+<p class="why">석 달 넘게 붙어 있던 스티커는 ${N(R0.age.at(-1)[0])}번 중 ${N(R0.age.at(-1)[1])}번만 정말 쌌어요. 그 값이 곧 평소 값이 된 거예요. 스티커만 봐서는 언제 붙었는지 알 수 없으니, 덥수가 기록을 보고 짖어 줘요.</p>
+${LONG.length ? `<h2>거의 늘 할인 중인 물건 ${LONG.length}개</h2><div class="long">${lists(LONG, 8)}</div>` : ''}` : '<p class="empty" data-lost>아직 셀 기록이 없어요</p>'}</section>`, 'find'));
+ogs.push({ f: 'deal', k: 'wait', ...(UP0 ? { torn: 1, i: art(UP0.g), h: tint(UP0.g), a: UP0.g.n, b: `할인 중인데\n${won(UP0.now - UP0.was)} 올랐어요`, c: `${UP0.when} ${won(UP0.was)}, 지금 ${won(UP0.now)}` } : { torn: 1, i: 'tag', h: 0, a: '마트 할인 스티커, 진짜일까?', b: `${N(R0.n)}번 중 ${N(R0.real)}번만 진짜`, c: `${N(NO)}번은 평소 값이거나 더 비쌌어요` }) });
 urls.push('deal.html');
 ogs.push({ f: 'item', k: 'stock', i: art(first.g), h: tint(first.g), a: '물건마다', b: '지금 사도 될까?', c: '14개월 마트 가격으로 답해요' }, { f: 'lost', k: 'need', tilt: 1, a: '없는 주소', b: '덥수도 못 찾았어요', c: '물건 이름으로 다시 찾아 보세요' });
 setBase(SITE);
@@ -269,10 +272,10 @@ writeFileSync('site/llms.txt', `# ${FULL}
 
 ## 화면
 
-- [처음](${SITE}): 열면 덥수가 ${eul(X0.n)} 물고 “${X0.b.replace('\n', ' ')}”라고 답하고 있음. “덥수야, ${CALL}”처럼 말하거나 적으면 사도 되면 한 번, 아직이면 두 번 짖어 답함. AI 추천에 나온 물건 ${T.all}개 중 할인 딱지가 붙은 것 ${OFF.length}개(진짜 할인은 ${HIT.length}개), 2주마다 바뀌는 싼 것 ${T.now.length}개(${md(D.days.at(-1))} 조사), 매주 바뀌는 AI 새 추천 ${FEED.new.length}개(${md(D.week)} 주), 기다리면 싸지는 것 ${FEED.wait.length}개(물건마다 할인 값). “아직”이라고 답한 물건은 싸진 뒤 다시 열면 덥수가 물고 있음
+- [처음](${SITE}): 열면 덥수가 ${X0.l?.length ? `${X0.n}의 할인 스티커를 한 장씩 뜯고(${X0.e}), ` : `${eul(X0.n)} 물고 `}“${X0.b.replace('\n', ' ')}”라고 답하고 있음. “덥수야, ${CALL}”처럼 말하거나 적으면 사도 되면 한 번, 아직이면 두 번 짖어 답함. AI 추천에 나온 물건 ${T.all}개 중 할인 스티커가 붙은 것 ${OFF.length}개(진짜 할인은 ${HIT.length}개), 2주마다 바뀌는 싼 것 ${T.now.length}개(${md(D.days.at(-1))} 조사), 매주 바뀌는 AI 새 추천 ${FEED.new.length}개(${md(D.week)} 주), 기다리면 싸지는 것 ${FEED.wait.length}개(물건마다 할인 값). “아직”이라고 답한 물건은 싸진 뒤 다시 열면 덥수가 물고 있음
 - 물건 화면(예: ${SITE}g/${first.g.id}.html): 매장에서 본 값을 넣으면 사세요, 기다리세요 가운데 하나로 답하고 까닭을 한 줄로 적음
 - [찾기](${SITE}find.html): 종류, AI에게 한 질문, 지난주와 달라진 답
-${R0.n ? `- [할인 딱지 1년 기록](${SITE}deal.html): AI가 추천한 물건에 할인 딱지가 붙은 ${N(R0.n)}번 중 ${N(NO)}번은 평소 값이거나 더 비쌌고, 정말 쌌던 때는 ${N(R0.real)}번. 딱지가 처음 보인 조사에서는 ${rate(R0.age[0])}%, 석 달 넘게 붙어 있으면 ${rate(R0.age.at(-1))}%만 정말 쌈
+${R0.n ? `- [할인 스티커 1년 기록](${SITE}deal.html): ${UP.length ? `할인 중인데 오른 물건 ${UP.length}개(${UP.map(x => `${whole(x.g)} ${ago(x.A.y.n)} ${won(x.A.y.p)}, 지금 ${won(x.v.P)}`).join('; ')}). ` : ''}AI가 추천한 물건에 할인 스티커가 붙은 ${N(R0.n)}번 중 ${N(NO)}번은 평소 값이거나 더 비쌌고, 정말 쌌던 때는 ${N(R0.real)}번. 스티커가 처음 보인 조사에서는 ${rate(R0.age[0])}%, 석 달 넘게 붙어 있으면 ${rate(R0.age.at(-1))}%만 정말 쌈
 ` : ''}- [가성비](${SITE}value.html): AI가 가성비라고 한 물건을 같은 양의 값으로 ${A.n}번 비교해 ${A.ok}번 가장 쌈
 - [퀴즈](${SITE}quiz.html): 그날 그 가격에 샀어야 했는지 맞히는 다섯 문제
 
@@ -285,10 +288,10 @@ ${FAQ.map(([q, a]) => `- ${q} ${a}`).join('\n')}
 ${D.qs.map(q => `- [${q.t}](${SITE}q/${q.s}.html)`).join('\n')}
 `);
 writeFileSync('site/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${D.week > D.days.at(-1) ? D.week : D.days.at(-1)}</lastmod></url>`).join('')}</urlset>\n`);
-writeFileSync('site/app.webmanifest', JSON.stringify({ name: FULL, short_name: NAME, description: '할인 딱지가 진짜인지 짖어서 답하는 삽살개', lang: 'ko', start_url: './index.html', scope: './', display: 'standalone', background_color: '#FFFFFF', theme_color: '#FFFFFF',
+writeFileSync('site/app.webmanifest', JSON.stringify({ name: FULL, short_name: NAME, description: '할인 스티커를 뜯어 1년 전 값을 찾아 주는 삽살개', lang: 'ko', start_url: './index.html', scope: './', display: 'standalone', background_color: '#FFFFFF', theme_color: '#FFFFFF',
   icons: [192, 512].map(s => ({ src: `app${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose: 'any maskable' })) }));
 for (const s of [192, 512]) copyFileSync(`web/img/app${s}.png`, `site/app${s}.png`);
-writeFileSync('site/sw.js', readFileSync('web/sw.js', 'utf8').replace('__V__', V).replace('__IMG__', JSON.stringify([...new Set(['face', 'lost', 'goods/coins', 'goods/tag', ...KIND.map(k => `goods/${k[0]}`), ...MORE.map(k => `goods/${k}`)])].map(k => `img/${k}.webp`))));
+writeFileSync('site/sw.js', readFileSync('web/sw.js', 'utf8').replace('__V__', V).replace('__IMG__', JSON.stringify([...new Set(['face', 'lost', 'goods/coins', 'goods/tag', ...KIND.map(k => `goods/${k[0]}`), ...MORE.map(k => `goods/${k}`)])].map(k => `img/${k}.webp`).concat('img/torn.svg'))));
 // 카카오톡은 그림을 주소로 기억한다. 그림이 달라지면 파일 이름도 달라지게 해서 옛 그림이 나오지 않게 한다
 const look = readFileSync('scripts/og.py', 'utf8');
 for (const o of ogs) o.n = `${o.f}-${createHash('sha1').update(look + JSON.stringify(o)).digest('hex').slice(0, 6)}`;

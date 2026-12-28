@@ -23,9 +23,9 @@ MIN_DAYS = 14     # 조사 14번(약 7개월)은 있어야 판정한다
 
 
 def load_prices():
-    """조사일마다 상품과 마트별 가운데 값, 그리고 할인 딱지: 조사에 "할인"이라고 적힌 지점이 절반 넘는 상품.
+    """조사일마다 상품과 마트별 가운데 값, 그리고 할인 스티커: 조사에 "할인"이라고 적힌 지점이 절반 넘는 상품.
 
-    할인 딱지는 꾸준히 적는 마트(스무 개 넘는 상품에 적힌 조사가 열 번 넘는 곳)의 것만 쓴다. 지금은 GS더프레시 한 곳이다.
+    할인 스티커는 꾸준히 적는 마트(스무 개 넘는 상품에 적힌 조사가 열 번 넘는 곳)의 것만 쓴다. 지금은 GS더프레시 한 곳이다.
     deal[마트][조사일][상품] 은 1, 같은 값에 1+1이라고 적은 지점이 한 번이라도 있으면 1+1을 할인으로 적은 것일 수 있어 0.
     """
     chain = {}
@@ -140,26 +140,38 @@ def back_test(days, hist):
 
 
 def deal_kind(p):
-    """할인 딱지가 붙은 날의 값(p의 마지막)이 그날까지의 평소 값과 견줘 어떤지. web/core.js 의 dealKind 와 같은 자를 쓴다"""
+    """할인 스티커가 붙은 날의 값(p의 마지막)이 그날까지의 평소 값과 견줘 어떤지. web/core.js 의 dealKind 와 같은 자를 쓴다"""
     u, x = usual(p), p[-1]
     return "up" if x > u * 1.02 else "same" if x >= u * .98 else "bit" if x > u * SALE else "real"
 
 
-AGE = (0, 31, 61, 92)  # 딱지가 처음 보인 날, 한 달, 두 달, 석 달 안. 다섯째는 석 달 넘게
+AGE = (0, 31, 61, 92)  # 스티커가 처음 보인 날, 한 달, 두 달, 석 달 안. 다섯째는 석 달 넘게
+
+
+def old(h, on, i):
+    """마지막 스티커가 처음 보인 날부터 지난 날. 스티커를 적지 않은 조사일은 건너뛴다"""
+    a = [d for d in sorted(h) if d in on]
+    k = max((n for n, d in enumerate(a) if on[d].get(i)), default=None)
+    if k is None:
+        return 0
+    n = k
+    while n and i in on[a[n - 1]]:
+        n -= 1
+    return (date.fromisoformat(a[k]) - date.fromisoformat(a[n])).days
 
 
 def deal_record(days, hist, deal, ids):
-    """AI가 추천한 물건(ids)에 할인 딱지가 붙은 때를 모두 센다. 그날까지의 값만 보고, 값이 다섯 번은 쌓인 때부터.
+    """AI가 추천한 물건(ids)에 할인 스티커가 붙은 때를 모두 센다. 그날까지의 값만 보고, 값이 다섯 번은 쌓인 때부터.
 
     n 붙은 때, real 정말 쌌던 때, bit 조금 쌌던 때, same 평소 값 그대로, up 평소보다 비쌌던 때, days [날, 정말 쌌던 물건, 붙은 물건].
-    age 는 딱지가 처음 보인 뒤 지난 날로 나눈 [붙은 때, 정말 쌌던 때] 다섯. 첫 조사부터 붙어 있어 언제 붙었는지 모르는 것은 석 달이 넘은 뒤에만 센다.
+    age 는 스티커가 처음 보인 뒤 지난 날로 나눈 [붙은 때, 정말 쌌던 때] 다섯. 첫 조사부터 붙어 있어 언제 붙었는지 모르는 것은 석 달이 넘은 뒤에만 센다.
     """
     n, by, age = collections.Counter(), {}, [[0, 0] for _ in range(len(AGE) + 1)]
     for c, on in deal.items():
         for i in sorted(ids):  # 차례가 돌릴 때마다 달라지지 않게
             h = hist.get((i, c), {})
             seen = [d for d in days if d in h]
-            asked = [d for d in seen if d in on]  # 딱지를 적지 않은 조사일은 건너뛴다
+            asked = [d for d in seen if d in on]  # 스티커를 적지 않은 조사일은 건너뛴다
             for d in seen[4:]:
                 if not on.get(d, {}).get(i):
                     continue
@@ -177,7 +189,7 @@ def deal_record(days, hist, deal, ids):
                 if j or at == len(AGE):
                     age[at][0] += 1
                     age[at][1] += k == "real"
-    return {"m": list(deal), "n": sum(n.values()), **{k: n[k] for k in ("real", "bit", "same", "up")}, "age": age, "days": [by[d] for d in sorted(by)]}
+    return {"m": list(deal), "on": {c: sorted(a) for c, a in deal.items()}, "n": sum(n.values()), **{k: n[k] for k in ("real", "bit", "same", "up")}, "age": age, "days": [by[d] for d in sorted(by)]}
 
 
 def mentions(goods, kind):
@@ -264,7 +276,7 @@ def build():
             if j:
                 j["p"] = [hist[i, c].get(d, 0) for d in days]
                 if on := sum(i in x for x in deal.get(c, {}).values()):
-                    j["s"] = [on, deal[c].get(newest[c], {}).get(i, 0) if j["d"] == newest[c] else 0]  # 할인 딱지가 붙었던 조사 수, 그 마트의 마지막 조사에도 붙어 있는지
+                    j["s"] = [on, deal[c].get(newest[c], {}).get(i, 0) if j["d"] == newest[c] else 0, old(hist[i, c], deal[c], i)]  # 할인 스티커가 붙었던 조사 수, 그 마트의 마지막 조사에도 붙어 있는지
                 m[c] = j
         if not m:
             continue
@@ -321,4 +333,4 @@ if __name__ == "__main__":
     (ROOT / "site").mkdir(exist_ok=True)
     (ROOT / "site/data.json").write_text(json.dumps(x, ensure_ascii=False, separators=(",", ":")))
     c = collections.Counter(j["k"] for g in x["goods"] for j in g["m"].values())
-    print(len(x["goods"]), "상품", c, x["days"][-1], x["week"], "AI 언급 상품", sum(bool(g["ai"]) for g in x["goods"]), "기다리기 되짚기", x["bt"], "할인 딱지", {k: v for k, v in x["deal"].items() if k != "days"}, [len(a) for a in x["deal"]["days"][-1][1:]] if x["deal"]["days"] else "")
+    print(len(x["goods"]), "상품", c, x["days"][-1], x["week"], "AI 언급 상품", sum(bool(g["ai"]) for g in x["goods"]), "기다리기 되짚기", x["bt"], "할인 스티커", {k: v for k, v in x["deal"].items() if k != "days"}, [len(a) for a in x["deal"]["days"][-1][1:]] if x["deal"]["days"] else "")

@@ -39,7 +39,7 @@ export const dress = (i, g) => { i.src = file(g); i.style.filter = tint(g) ? `hu
 
 /** 물건 그림의 위, 아래 여백(%). 덥수가 물고 얹는 자리를 맞춘다 */
 const SEAT = { bowl: 14, curry: 14, bread: 18, calendar: 14, cheese: 9, medi: 12, packet: 20, soap: 21, tin: 8, tissue: 15, tofu: 33, tray: 12, tub: 33, wrap: 26, roll: 6, butter: 16, packet2: 14, packet3: 14, rice: 12, cutlet: 29, pie: 7, fish: 24, capsule: 21, kimchi: 20, wipe: 41 };
-export const thing = (src, hue) => ({ src, hue: +hue || 0, top: SEAT[src.match(/(\w+)\.webp/)?.[1]] ?? 4, low: 1 });
+export const thing = (src, hue) => ({ src, hue: +hue || 0, top: SEAT[src.match(/(\w+)\.webp/)?.[1]] ?? 4, low: 1, torn: `${base}img/torn.svg` });
 export const toy = g => thing(file(g), tint(g));
 
 const I = { index: '<path d="M4 11l8-7 8 7v9H4z"/>', back: '<path d="M14 5l-7 7 7 7"/>', quiz: '<path d="M7 4v3M17 4v3M4 6h16v14H4z"/><path d="M9 14l2 2 4-4"/>', find: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>', list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', keep: '<path d="M6 4h12v16l-6-4-6 4z"/>',

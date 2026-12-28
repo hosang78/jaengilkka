@@ -1,6 +1,6 @@
-import { answer, best, biteNow, C, barks, calUrl, labelled, many, useDays, verdict, gauge, reasonOf, marts, aiHtml, pack, unpack, each, dealText, askForm, duoAsk, duoDone, tally, match, found, noteRow, oneStop, daily, chart, eun, won, esc, day, md, martName, mi, gUrl, Q, FUR, petName, packDog, readDog, ya, ga } from './core.js';
+import { answer, best, biteNow, C, barks, calUrl, labelled, many, useDays, verdict, gauge, reasonOf, marts, aiHtml, pack, unpack, each, dealText, askForm, duoAsk, duoDone, tally, match, found, noteRow, oneStop, daily, chart, eun, won, esc, day, md, martName, mi, gUrl, Q, FUR, petName, packDog, readDog, ya, ga, wasAt, ago, nameTag } from './core.js';
 import { setBase, pic, dress, thing, toy, icon, kind, KIND } from './art.js';
-import { dog } from './dog.js';
+import { dog, rips } from './dog.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = s => document.querySelectorAll(s), root = document.documentElement, main = $('main'), { up, site, page } = main.dataset;
 // 저장이 막힌 브라우저에서도 화면은 그대로 쓸 수 있다
 const mem = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 이번 방문에만 쓴다 */ } } };
@@ -20,7 +20,7 @@ addEventListener('pageshow', e => { if (e.persisted) groom(); });
 let blue; const lost = () => { const q = [...$$('[data-lost]')].find(x => x.offsetParent); if (!q) return; if (!blue) { blue = document.createElement('i'); blue.className = 'blue'; blue.setAttribute('aria-hidden', 'true'); q.prepend(blue); kept(dog(blue, q.id === 'fail' ? 'sad' : 'tilt', null, mine().f)); } else if (blue.parentNode !== q) q.prepend(blue); };
 const today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), stamp = d => d.slice(5).replace('-', '');
 // ===== 덥수의 더미: 첫 화면에서만 불러온다 =====
-const heapUp = () => $('#heap') && import('./heap.js').then(m => m.heap($('#heap'), { still: calm, follow: f => { addEventListener('tab', e => f(e.detail)); if (stage) f(stage.on()); }, fur: () => host().f, born: d => guest || kept(d), open: (id, sale) => { // 싼 까닭이 된 마트의 답으로 간다. 할인 딱지는 그 딱지를 붙인 마트로
+const heapUp = () => $('#heap') && import('./heap.js').then(m => m.heap($('#heap'), { still: calm, follow: f => { addEventListener('tab', e => f(e.detail)); if (stage) f(stage.on()); }, fur: () => host().f, born: d => guest || kept(d), open: (id, sale) => { // 싼 까닭이 된 마트의 답으로 간다. 할인 스티커는 그 스티커를 붙인 마트로
   const x = D && good(id); return x ? to(x, (sale && D.deal.m.find(m => x.m[m])) || best(D, x).m) : `g/${id}.html`;
 } }));
 // ===== 첫 화면의 세 칸: 고른 칸의 물건을 덥수가 하나씩 물어 온다. 양옆 화살표를 누르거나 옆으로 밀어 넘기고, 물어 온 것을 누르면 그 물건 화면으로 간다 =====
@@ -29,20 +29,31 @@ function yard() {
   const src = $('#feed'); if (!src || !pet) return;
   const F = JSON.parse(src.textContent), { day: d, week: w } = src.dataset, hero = $('.hero'), run = $('#run'), box = $('#stage'), tabs = [...$$('#tabs button')], order = tabs.map(b => b.dataset.tab), at = Object.fromEntries(Object.keys(F).map(k => [k, 0]));
   let on = order[0], busy = false, want = '', move = 0, later = 0, slid = false;
-  const near = k => (k % F[on].length + F[on].length) % F[on].length, x = () => F[on][at[on]] || F[on][0], held = () => on === 'wait', it = () => ({ ...thing(`${up}img/goods/${x().i}.webp`, x().h), tag: !!x().t });
+  const near = k => (k % F[on].length + F[on].length) % F[on].length, x = () => F[on][at[on]] || F[on][0], held = () => on === 'wait', it = () => ({ ...thing(`${up}img/goods/${x().i}.webp`, x().h), tag: !!x().t, lay: x().l ? x().l.length + 1 : 0 });
   /** 몇 번째인지. 찾던 물건이 이 묶음에 없는 것이면 세지 않고 앞에 둔다 */
   const count = i => { const a = F[on], own = a.filter(y => y.own).length; $('#nth').textContent = i < own ? '찾던 물건' : `${i - own + 1}/${a.length - own}`; };
   /** 이름, 값, 한마디. 바탕은 답의 색이다 */
   const tell = () => {
     const y = x(), q = $('#gotQ'); hero.dataset.k = y.k; $('#got').href = $('#what').href = `${up}g/${y.g}.html#m${y.m}`;
-    $('#says').textContent = y.b; $('#what').innerHTML = `<b>${esc(y.n)}${icon('go')}</b><strong>${won(y.p)}<em>${esc(y.e)}</em></strong>`; $('#whatS').textContent = y.s;
+    $('#says').textContent = y.b; $('#says').classList.toggle('two', /할인 중/.test(y.b)); $('#what').innerHTML = `${nameTag(y.n, icon('go'))}<strong>${won(y.p)}<em>${esc(y.e)}</em></strong>`; $('#whatS').textContent = y.s;
     q.hidden = !y.a; if (y.a) { q.textContent = y.a; q.href = Q(y.q[0]); q.title = `GenRank 질문: ${y.q[1]}`; }
     $('#turn').hidden = F[on].length < 2; count(at[on]); again($('#what'), 'pop'); history.replaceState({ ...history.state, at: [on, at[on], Date.now()] }, '');
+  };
+  /** 스티커를 한 장씩 뜯을 때마다 값 옆의 때가 한 조사씩 거슬러 올라간다. 한 해 전에서 멈춘다 */
+  let rolling = 0; const roll = y => {
+    cancelAnimationFrame(rolling); const e = $('#what em'), t = $('#tell'); e.style.visibility = ''; if (calm || !y.l?.length) return;
+    const R = rips(y.l.length + 1), t0 = performance.now(); let was = -1; t.setAttribute('aria-busy', 'true');
+    const tick = now => { const s = (now - t0) / 1000, i = min(R.filter(r => r <= s).length, y.o || y.l.length); if (i !== was) { was = i; e.textContent = !i || i === (y.o || y.l.length) ? y.e : wasAt(...y.l[i - 1], y.p); e.style.visibility = i ? '' : 'hidden'; if (i && e.textContent === y.e) again(e, 'stop'); } if (s < R.at(-1) && x() === y) rolling = requestAnimationFrame(tick); else { if (x() === y) e.textContent = y.e; t.removeAttribute('aria-busy'); } };
+    rolling = requestAnimationFrame(tick);
   };
   /** 기다릴 것은 머리에 얹고 꼼짝 않고, 나머지는 문다. 새 추천은 고개로 답하고 나서 문다 */
   const sit = () => {
     clearTimeout(later); again($('#says'), 'say1'); const y = x(), u = it(); if (held()) { pet.do('wait', u).hop(20); return; }
-    pet.do('fetch', u).hop(34); if (on === 'new' && !calm) later = setTimeout(() => { pet.do(/^멍멍/.test(y.b) ? 'no' : 'yes', u); later = setTimeout(() => pet.do('fetch', u), 1100); }, 420);
+    if (y.t && !calm) { // 할인 스티커가 붙은 것은 먼저 맡아 본다. 진짜면 물고, 늘 붙어 있던 것이면 뜯는다
+      const s = $('#says'), two = s.classList.contains('two'); s.textContent = '킁킁…'; s.classList.remove('two'); $('#tell').setAttribute('aria-busy', 'true'); pet.do('tear', u); roll(y);
+      later = setTimeout(() => { s.textContent = y.b; s.classList.toggle('two', two); again(s, 'say1'); if (!y.l?.length) $('#tell').removeAttribute('aria-busy'); if (!y.l) pet.do('fetch', u).hop(34); }, 1000); return;
+    }
+    pet.do(y.l ? 'tear' : 'fetch', u).hop(34); if (on === 'new' && !calm) later = setTimeout(() => { pet.do(/^멍멍/.test(y.b) ? 'no' : 'yes', u); later = setTimeout(() => pet.do('fetch', u), 1100); }, 420);
   };
   // 누른 쪽 화면 밖으로 달려 나가 반대쪽에서 물고 들어온다. 컴퓨터에서는 제목 앞을 가로지른다
   const dash = (a, b, ms, ease) => run.animate([{ transform: `translateX(${a}px)` }, { transform: `translateX(${b}px)` }], { duration: ms, easing: ease, fill: 'forwards' }).finished, side = k => { const r = $('#got').getBoundingClientRect(); return k > 0 ? innerWidth - r.left + 20 : -r.right - 20; };
@@ -69,7 +80,7 @@ function yard() {
   if (was?.d !== d || was?.w !== w || was?.l !== offs) mem.set('sale', { d, w, i: ids, l: offs });
   // 물건 화면에 갔다 바로 돌아오면 보던 것부터. 새로 열거나 오래 지났으면 처음부터
   const [seen, i, t] = (performance.getEntriesByType('navigation')[0]?.type === 'back_forward' && history.state?.at) || []; stage = { F, at, x, tell, sit, pick, on: () => on, first: order.includes('now') ? 'now' : order[0], back: Date.now() - t < 18e5 && F[seen]?.[i] };
-  if (stage.back) { pick(seen); at[seen] = i; hero.classList.toggle('lift', held()); sit(); tell(); } else if (fresh && !cheap && !deal && !guest) { pick('new'); sit(); tell(); } else pet.do(held() ? 'wait' : 'fetch', it());
+  if (stage.back) { pick(seen); at[seen] = i; hero.classList.toggle('lift', held()); sit(); tell(); } else if (fresh && !cheap && !deal && !guest) { pick('new'); sit(); tell(); } else { pet.do(held() ? 'wait' : x().l ? 'tear' : 'fetch', it()); roll(x()); }
 }
 const good = (id, m) => D.goods.find(x => x.id === id && (!m || x.m[m]));
 const to = (x, m) => gUrl(D, up, x, m);
@@ -82,11 +93,11 @@ const edit = f => { read(); f(note); mem.set('note', note); read(); };
 addEventListener('storage', e => { if (e.key === 'note' && D) { read(); if (page === 'list') list(); if (page === 'price') keepText(); } });
 
 // ===== 물건 화면: 답 하나 =====
-const sureOf = v => !/^(none|odd)$/.test(v.kind), said = () => answer(g, mart, one(), k1, off); // off: 할인 딱지가 붙은 값
+const sureOf = v => !/^(none|odd)$/.test(v.kind), said = () => answer(g, mart, one(), k1, off); // off: 할인 스티커가 붙은 값
 function show() {
   const P = one(), A = said(), { v, w } = A, a = $('#ans');
   a.dataset.k = root.dataset.v = A.k; $('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(a).backgroundColor);
-  $('#say').textContent = w; $('#say').classList.toggle('long', w.length > 6); $('#aiN').textContent = A.lead; $('#aiN').hidden = !g.ai; $('#sub').innerHTML = lines(A.s); $('#gauge').innerHTML = gauge(g, v); pet?.do(A.act, { ...toy(g), tag: A.deal, n: many(A) }); plan(v);
+  $('#say').textContent = w; $('#say').classList.toggle('long', w.length > 6); $('#aiN').textContent = A.lead; $('#aiN').hidden = !g.ai; $('#sub').innerHTML = lines(A.s); $('#gauge').innerHTML = gauge(g, v); pet?.do(A.act, { ...toy(g), tag: A.deal, n: many(A), lay: A.lay?.length || +(A.act === 'tear') }); plan(v);
   $('#lab').innerHTML = `<b>${mart}</b>${own ? off ? '내가 본 할인 값' : '내가 본 값' : `${md(g.m[mart].d)} ${off ? '할인 값' : '값'}`}`;
   $('#val').innerHTML = `<b>${won(P)}</b>${k1 > 1 ? dealText({ p: tag, k: k1 }) : '눌러서 고치기'}`;
   again($('#say'), 'pop');
@@ -112,8 +123,9 @@ function doneDuo() { duo(duoDone(D, g, friend, me, pal, mine()), 'done'); for (c
 function solo() { delete root.dataset.duo; $('#duo').innerHTML = ''; const x = me; friend = me = null; history.replaceState(null, '', location.pathname); item(g.id, x ? x.m : mart, x); }
 const link = h => `${site}g/${g.id}.html${h}`, name = () => `${g.n} ${g.z}`;
 function tell() {
+  const { y } = said(), dug = !y ? '' : y.up ? ` 할인 중인데 ${ago(y.n)}보다 ${won(one() - y.p)} 올랐대.` : ` ${y.t}이었대.`; // 스티커 밑에서 나온 것도 함께 알린다
   const x = { m: mart, p: tag, k: k1, t: stamp(own ? today() : g.m[mart].d), ...(own ? {} : { s: 1 }) }, w = martName(D, mart);
-  send(`${ga(mine().n)} ${name()} 물고 갔어!\n${own ? `여기 ${eun(w)}` : `${w} ${md(g.m[mart].d)} 조사 값은`} ${k1 > 1 ? '하나에 ' : ''}${won(one())}${dealText(x) ? ` (${dealText(x)})` : ''}. 거기는 얼마야?`, link(pack(D, x, null, mine())));
+  send(`${ga(mine().n)} ${name()} 물고 갔어!\n${own ? `여기 ${eun(w)}` : `${w} ${md(g.m[mart].d)} 조사 값은`} ${k1 > 1 ? '하나에 ' : ''}${won(one())}${dealText(x) ? ` (${dealText(x)})` : ''}.${dug} 거기는 얼마야?`, link(pack(D, x, null, mine())));
 }
 function reply() {
   const d = each(me) - each(friend);
@@ -232,7 +244,7 @@ document.addEventListener('click', e => {
   else if ('today' in d) { history.replaceState(null, '', location.pathname); openQuiz(today()); scrollTo(0, 0); }
   else if ('dare' in d) { const ok = oks(), n = ok.filter(Boolean).length; send(`마트 가격 문제 다섯 개 중 ${n}개 맞혔어. 너는?\n${ok.map(x => x ? '●' : '○').join('')}`, `${site}quiz.html#d${quiz.date.replaceAll('-', '')}s${n}`); }
   else if ('gap' in d) { const x = JSON.parse($('#gaps').textContent)[+$('#gap').dataset.i || 0]; send(`${x[8]}에 똑같은 ${x[1]}, ${x[4]} ${won(x[5])}인데 ${x[6]} ${won(x[7])}이었대!`, `${site}g/${x[0]}.html#m${x[11]}`); }
-  else if (d.fact) { const [n, no, name, on, of, p, m, q] = JSON.parse(d.fact); send(`마트 할인 딱지 ${n}번을 세어 보니 ${no}번은 평소 값이거나 더 비쌌대!${name ? `\n${eun(name)} ${of}번 중 ${on}번 할인인데 늘 ${won(p)}${m ? `. ${eun(m)} ${won(q)}` : ''}` : ''}`, `${site}deal.html`); }
+  else if (d.fact) { const [n, no, name, when, was, now] = JSON.parse(d.fact); send(name ? `덥수가 할인 스티커를 뜯어 봤더니 ${name}, 할인 중인데 ${won(now - was)} 올랐대!\n${when} ${won(was)}, 지금 ${won(now)}` : `마트 할인 스티커 ${n}번을 세어 보니 ${no}번은 평소 값이거나 더 비쌌대!`, `${site}deal.html`); }
   else if ('week' in d) { const a = tally(D).now; send(`${md(D.days.at(-1))} 조사에서 평소보다 싼 것\n${a.slice(0, 5).map(x => `${x.g.n} ${won(x.v.P)}(${x.m}), ${won(x.v.j.u - x.v.P)} 싸요`).join('\n')}`, `${site}#${packDog(mine())}`); }
   else if ('send' in d) { const a = read(); send(`장보기 목록 ${a.length}개\n${a.slice(0, 5).map(x => good(x.g)?.n).filter(Boolean).join(', ')}${a.length > 5 ? ' 등' : ''}`, `${site}list.html#l${code(a)}`); }
   else if ('take' in d) { edit(a => sent.forEach(x => { if (!a.some(y => y.g === x.g && y.m === x.m)) a.push({ ...x, p: good(x.g).m[x.m].l, d: good(x.g).m[x.m].d }); })); sent = null; history.replaceState(null, '', location.pathname); list(); scrollTo(0, 0); }

@@ -1,7 +1,7 @@
 """앞으로 올 가격 조사와 AI 답을 흉내 내, 사람이 없어도 자동 갱신이 멈추지 않는지 본다.
 
 다음 조사 한 번부터 여덟 번(약 넉 달)까지를 여섯 가지 방법으로 지어내 임시 폴더에서 계산, 페이지 만들기, 검사를 모두 돌린다. 저장소는 건드리지 않는다.
-할인 딱지도 함께 지어낸다: 예전 조사와 같음, 지난번 그대로, 아무 데나, 하나도 안 적힘, 모두 붙음. 마지막 하나는 딱지 기록이 통째로 없을 때.
+할인 스티커도 함께 지어낸다: 예전 조사와 같음, 지난번 그대로, 아무 데나, 하나도 안 적힘, 모두 붙음. 마지막 하나는 스티커 기록이 통째로 없을 때.
 다음 주 AI 답도 일곱 가지로 지어낸다: 물건이 빠짐, 말한 AI가 바뀜, 지난주와 같음(새 추천 없음), 모두 새 추천, AI 하나가 답하지 않음, 물건이 거의 없음, 가성비 이야기가 없음.
 python3 test/future.py      (서른두 가지, 두 개씩 돌려 약 6분)
 python3 test/future.py 100  (다른 우연으로 한 번 더)
@@ -33,7 +33,7 @@ NEXT = {
     "모두 가장 비쌌던 값": lambda p, day, r: max(p),
     "모두 가장 쌌던 값": lambda p, day, r: min(p),
 }
-LABEL = {  # 그날 할인 딱지가 붙은 상품. has 조사된 상품, back 예전 조사의 딱지, last 지난번 딱지
+LABEL = {  # 그날 할인 스티커가 붙은 상품. has 조사된 상품, back 예전 조사의 스티커, last 지난번 스티커
     "예전 조사 하나가 되풀이됨": lambda has, back, last, r: back,
     "지난 반년 값 가운데 아무 값": lambda has, back, last, r: {i: int(r.random() < .95) for i in has if r.random() < .3},
     "마지막 값에서 40% 싸거나 20% 비싸게": lambda has, back, last, r: {i: 1 for i in has if r.random() < .6},
@@ -41,7 +41,7 @@ LABEL = {  # 그날 할인 딱지가 붙은 상품. has 조사된 상품, back �
     "모두 가장 비쌌던 값": lambda has, back, last, r: {},
     "모두 가장 쌌던 값": lambda has, back, last, r: dict.fromkeys(has, 1),
 }
-NONE = "할인 딱지 기록이 없음"
+NONE = "할인 스티커 기록이 없음"
 PLAN = [(k, i, n) for k in NEXT for i, n in enumerate((1, 1, 2, 8))] + [(NONE, 0, 0)]
 
 
@@ -87,7 +87,7 @@ def run(job):
         for c, a in deal.items():
             has = {i for (i, m), h in hist.items() if m == c and days[-1] in h}
             x = {i: v for i, v in LABEL[kind](has, DEAL[c].get(back, {}), a[max(a)], r).items() if i in has}
-            if x:  # 하나도 안 적힌 조사일은 딱지를 적지 않은 날로 본다
+            if x:  # 하나도 안 적힌 조사일은 스티커를 적지 않은 날로 본다
                 a[days[-1]] = x
     calc.load_prices = lambda: (list(days), hist, deal)
     with tempfile.TemporaryDirectory() as t:

@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "web/img/dog"
 PAGE = """<!doctype html><body style="margin:0;background:transparent"><i id="d" style="display:block;width:880px;margin:160px 0 0 60px"></i>
-<script type="module">import { dog } from './web/dog.js'; const q = new URLSearchParams(location.search), d = document.querySelector('#d'); dog(d, q.get('a'));
+<script type="module">import { dog } from './web/dog.js'; const q = new URLSearchParams(location.search), d = document.querySelector('#d'); const p = dog(d, q.get('a')); if (q.get('n')) p.do('tear', { src: 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==', hue: 0, top: 4, low: 1, torn: './web/img/torn.svg', lay: +q.get('n') });
 const e = [...d.children].slice(1), cut = e.findIndex(x => x.tagName === 'DIV'); e.forEach((x, i) => { if (q.get('p') && (i < cut) !== (q.get('p') === 'back')) x.style.visibility = 'hidden'; }); document.title = 'ok';</script>"""
 
 
@@ -42,14 +42,19 @@ def main():
         b = p.chromium.launch(channel="chrome")
         g = b.new_context(viewport={"width": 1000, "height": 1120}, reduced_motion="reduce").new_page()
 
-        def shot(act, part=""):
-            g.goto(f"http://127.0.0.1:{srv.server_port}/dog?a={act}&p={part}")
+        def shot(act, part="", torn=0):
+            g.goto(f"http://127.0.0.1:{srv.server_port}/dog?a={act}&p={part}&n={torn or ''}")
             g.wait_for_function("document.title === 'ok'")
             g.wait_for_timeout(300)
             return Image.open(io.BytesIO(g.screenshot(omit_background=True))).convert("RGBA")
 
         for name, act, part in (("back", "fetch", "back"), ("front", "fetch", "front"), ("tilt", "tilt", ""), ("wait", "wait", ""), ("bark", "no", "")):
             shot(act, part).resize((500, 560), Image.LANCZOS).save(OUT / f"{name}.webp", quality=90)
+        # 스티커를 다 뜯은 덥수. 더미가 왼쪽으로 나가므로 그만큼 넓게 찍는다. 물건은 og.py가 오른쪽에 놓는다
+        g.set_viewport_size({"width": 1200, "height": 1120})
+        g.add_init_script("addEventListener('DOMContentLoaded', () => { document.querySelector('#d').style.marginLeft = '160px'; })")
+        shot("hold", torn=27).resize((600, 560), Image.LANCZOS).save(OUT / "torn.webp", quality=90)
+        g = b.new_context(viewport={"width": 1000, "height": 1120}, reduced_motion="reduce").new_page()
         face = shot("fetch")
         # 첫 화면의 공유 그림: 앱의 더미를 넓게 펼쳐 찍는다(site/가 있어야 한다)
         if (ROOT / "site/heap.js").exists():

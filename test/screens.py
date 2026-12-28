@@ -53,7 +53,8 @@ FIRST = """() => {
   const [tabs, dog, says, what, small, call, seek, nav, prev, next, nth] = ['#tabs', '#dog', '#says', '#what', '.gm', '#callme', '.seek', '.nav', '#prev', '#more', '#nth'].map(s => box($(s))), wide = innerWidth >= 900, body = inner(dog, .17, .1, .13), face = inner(dog, .35, .37, .35, .42); // face: 눈과 코
   if (document.documentElement.scrollWidth > innerWidth) bad.push('가로'); for (const e of document.querySelectorAll('#tabs small,#tabs b,#try span')) if (e.scrollWidth > e.clientWidth) bad.push(`잘림 ${e.textContent}`);
   const toys = [...document.querySelectorAll('#dog img')].filter(e => e.parentNode.style.display !== 'none').map(box).filter(r => r.width);
-  for (const e of document.querySelectorAll('#dog .dc')) if (box(e).width) for (const [n, o] of [['말풍선', says], ['눈과 코', face], ['번호', nth], ['앞 화살표', prev], ['다음 화살표', next], ['이름', what]]) if (hit(inner(box(e), .1, .1), o)) bad.push(`할인 딱지와 ${n}`);
+  for (const e of document.querySelectorAll('#dog .dc')) if (box(e).width && getComputedStyle(e).opacity > .1) for (const [n, o] of [['말풍선', says], ['눈과 코', face], ['번호', nth], ['앞 화살표', prev], ['다음 화살표', next], ['이름', what]]) if (hit(inner(box(e), .1, .1), o)) bad.push(`할인 스티커와 ${n}`);
+  for (const e of document.querySelectorAll('#dog .rip')) if (getComputedStyle(e).opacity > .5) { const r = inner(box(e), .16, .16, .16, .16); if (r.left < 0 || r.right > innerWidth) bad.push('뜯은 스티커가 화면 밖'); for (const [n, o] of [['말풍선', says], ['눈과 코', face], ['번호', nth], ['앞 화살표', prev], ['다음 화살표', next], ['이름', what], ['작은 글', small]]) if (hit(r, o)) bad.push(`뜯은 스티커와 ${n}`); }
   for (const [n, r] of [['앞 화살표', prev], ['다음 화살표', next], ['번호', nth]]) { if (r.right > innerWidth - 8 || r.left < 8) bad.push(`${n} 밖`); for (const [m, o] of [['이름', what], ['작은 글', small], ['덥수', body], ...toys.map(t => ['물건', inner(t, .12, .06)])]) if (hit(r, o)) bad.push(`${n}와 ${m}`); }
   for (const [n, o] of [['칸', tabs], ['눈과 코', face], ['이름', what], ['작은 글', small], ['앞 화살표', prev], ['다음 화살표', next], ['번호', nth], ['부르기', call], ...toys.map(t => ['물건', inner(t, .15, .1)])]) if (hit(says, o)) bad.push(`말풍선과 ${n}`);
   if (says.left < 6 || says.right > innerWidth - 6 || $('#says').scrollWidth > $('#says').clientWidth + 1) bad.push('말풍선 넘침'); for (const t of toys) if (hit(inner(t, 0, .04), tabs)) bad.push('물건과 칸');
@@ -136,7 +137,8 @@ def main():
             g.evaluate("document.querySelector('#heap').scrollIntoView()")
             g.wait_for_timeout(500)
             for t, s in sets.items():
-                g.evaluate("t => document.querySelector(`[data-tab=${t}]`)?.click()", t)
+                if not g.evaluate("t => { const b = document.querySelector(`[data-tab=${t}]`); b?.click(); return !!b; }", t):
+                    continue  # 하나도 없어서 뺀 칸
                 g.wait_for_timeout(200)
                 n, last = g.evaluate("document.querySelectorAll('.its a').length"), len(s["d"][-1][2])
                 note("털고 난 모습", size, f"{t} 지금", [] if n == last else [f"쌓인 물건 {n}, 자료는 {last}"])
@@ -159,7 +161,7 @@ def main():
                     g.wait_for_timeout(350)
                 if step == "부르기":
                     g.wait_for_timeout(900)
-                    g.evaluate("document.querySelector('#try li:nth-child(2) button').click()")
+                    g.evaluate("[...document.querySelectorAll('#try button')].slice(0, 2).at(-1)?.click()")
                     g.wait_for_timeout(500)
                 for k in {"답": ["[data-say]"], "결과": ["[data-next]", "[data-say]"] * 4 + ["[data-next]"]}.get(step, []):
                     g.evaluate("s => document.querySelector(s).click()", k)
