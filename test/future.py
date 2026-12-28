@@ -1,11 +1,13 @@
-"""앞으로 올 가격 조사를 흉내 내, 사람이 없어도 자동 갱신이 멈추지 않는지 본다.
+"""앞으로 올 가격 조사와 AI 답을 흉내 내, 사람이 없어도 자동 갱신이 멈추지 않는지 본다.
 
 다음 조사 한 번부터 여덟 번(약 넉 달)까지를 여섯 가지 방법으로 지어내 임시 폴더에서 계산, 페이지 만들기, 검사를 모두 돌린다. 저장소는 건드리지 않는다.
 할인 딱지도 함께 지어낸다: 예전 조사와 같음, 지난번 그대로, 아무 데나, 하나도 안 적힘, 모두 붙음. 마지막 하나는 딱지 기록이 통째로 없을 때.
-python3 test/future.py      (스물다섯 가지, 두 개씩 돌려 약 4분)
+다음 주 AI 답도 일곱 가지로 지어낸다: 물건이 빠짐, 말한 AI가 바뀜, 지난주와 같음(새 추천 없음), 모두 새 추천, AI 하나가 답하지 않음, 물건이 거의 없음, 가성비 이야기가 없음.
+python3 test/future.py      (서른두 가지, 두 개씩 돌려 약 6분)
 python3 test/future.py 100  (다른 우연으로 한 번 더)
 """
 import concurrent.futures as cf
+import itertools
 import json
 import random
 import shutil
@@ -18,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import calc  # noqa: E402
+from mention import AIS  # noqa: E402
 
 DAYS, HIST, DEAL = calc.load_prices()
 SEED = int(sys.argv[1]) if len(sys.argv) > 1 else 0
@@ -40,6 +43,34 @@ LABEL = {  # 그날 할인 딱지가 붙은 상품. has 조사된 상품, back �
 }
 NONE = "할인 딱지 기록이 없음"
 PLAN = [(k, i, n) for k in NEXT for i, n in enumerate((1, 1, 2, 8))] + [(NONE, 0, 0)]
+
+
+def each(W, f):
+    """질문마다 물건을 말한 AI의 번호를 바꾼다"""
+    for x in W.values():
+        x["say"] = {k: a for k, v in x["say"].items() if (a := f(k, v, x["on"]))}
+
+
+def quiet(W, i):
+    for x in W.values():
+        x["on"] = [j for j in x["on"] if j != i]
+    each(W, lambda k, v, on: [j for j in v if j != i])
+
+
+def fewer(W, r, share):
+    keep = {k for x in W.values() for k in x["say"] if r.random() < share}
+    each(W, lambda k, v, on: v if k in keep else [])
+
+
+ANSWER = {  # 다음 주에 AI가 말한 것. W 질문마다 답한 AI와 물건을 말한 AI, P 지난주, A data/ai.json
+    "AI 답: 물건 열에 셋이 빠짐": lambda W, P, A, r: fewer(W, r, .7),
+    "AI 답: 말한 AI가 아무렇게나 바뀜": lambda W, P, A, r: each(W, lambda k, v, on: [j for j in on if r.random() < .3]),
+    "AI 답: 지난주와 똑같음": lambda W, P, A, r: None,
+    "AI 답: 모두 새 추천": lambda W, P, A, r: each(P, lambda k, v, on: []),
+    "AI 답: AI 하나가 답하지 않음": lambda W, P, A, r: quiet(W, 5),
+    "AI 답: 물건이 거의 없음": lambda W, P, A, r: fewer(W, r, .15),
+    "AI 답: 가성비 이야기가 없음": lambda W, P, A, r: [x.pop("v", 0) for v in A["lines"].values() for x in v.values()],
+}
 
 
 def run(job):
@@ -73,11 +104,48 @@ def run(job):
     return o.returncode, f"{kind}, 다음 조사 {n}번", why
 
 
+def run_answer(kind):
+    r = random.Random(f"{kind}{SEED}")
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        for d in ("data", "scripts", "test", "web"):
+            shutil.copytree(ROOT / d, t / d)
+        A = json.loads((t / "data/ai.json").read_text())
+        past, now = (t / f"data/weeks/{w}.json" for w in (A["week"], (date.fromisoformat(A["week"]) + timedelta(days=7)).isoformat()))
+        P, W = json.loads(past.read_text()), json.loads(past.read_text())
+        ANSWER[kind](W, P, A, r)
+        # 말한 AI에 맞춰 ai.json의 물건과 질문도 고친다
+        who = {}
+        for s, x in W.items():
+            for k, v in x["say"].items():
+                who.setdefault(k, {})[s] = len(v)
+        said = {k: [n for i, (_, n) in enumerate(AIS) if any(i in x["say"].get(k, []) for x in W.values())] for k in who}
+        A["lines"] = {k: v for k, v in A["lines"].items() if k in who}
+        for k, v in A["lines"].items():
+            for x in v.values():
+                x["m"] = said[k]
+                x["q"] = [[s, q, who[k][s]] for s, q, _ in x["q"] if s in who[k]] or x["q"]
+                if "v" in x and not (kept := [q for q in x["v"] if q[0] in said[k]]):
+                    del x["v"]
+                elif "v" in x:
+                    x["v"] = kept
+        for q in A["qs"]:
+            q["i"] = [i for i in q["i"] if i["line"] in A["lines"]]
+        A["ais"] = [n for i, (_, n) in enumerate(AIS) if any(i in x["on"] for x in W.values())]
+        A["week"] = now.stem
+        past.write_text(json.dumps(P, ensure_ascii=False))
+        now.write_text(json.dumps(W, ensure_ascii=False))
+        (t / "data/ai.json").write_text(json.dumps(A, ensure_ascii=False))
+        o = subprocess.run("python3 scripts/calc.py && node scripts/build.mjs && node --test test/*.test.mjs && python3 test/test_calc.py", shell=True, cwd=t, capture_output=True, text=True)
+    why = [s.strip()[:300] for s in (o.stdout + o.stderr).splitlines() if s.startswith(("not ok", "FAIL")) or "rror:" in s]
+    return o.returncode, kind, why
+
+
 if __name__ == "__main__":
     bad = 0
     with cf.ProcessPoolExecutor(2) as pool:
-        for code, name, why in pool.map(run, PLAN):
+        for code, name, why in itertools.chain(pool.map(run_answer, ANSWER), pool.map(run, PLAN)):
             bad += bool(code)
             print("멈춤" if code else "통과", name, *why, sep="\n  " if code else " ", flush=True)
-    print(f"{len(PLAN)}가지 가운데 {len(PLAN) - bad}가지 통과")
+    print(f"{len(PLAN) + len(ANSWER)}가지 가운데 {len(PLAN) + len(ANSWER) - bad}가지 통과")
     sys.exit(bool(bad))

@@ -171,7 +171,7 @@ export function calUrl(D, g, m, v, site) {
   return `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: `${g.n} 싸졌는지 보기`, dates: `${f(at)}/${f(new Date(+at + 864e5))}`, details: `할인하면 ${won(j.t)}쯤이었어요. 평균 ${j.g}주에 한 번 할인했어요.\n${site}g/${g.id}.html#m${mi(D, m)}` })}`;
 }
 /** 부르기 쉬운 짧은 이름. "해찬들 장류"는 해찬들 고추장, "도브"는 도브 바디워시 */
-export const nick = g => { const n = g.ai.line.replace(/화장지·티슈|장류/, g.c).split('·')[0], c = g.c.replace(/\(.*/, '').replace(/^냉동|^종이/, '').replace('빙과류', '아이스크림'); return n.length > 4 || n.endsWith(c.slice(-2)) ? n : `${n} ${c}`; };
+export const nick = g => { const n = g.ai.line.replace(/화장지·티슈|장류/, g.c).split('·')[0], c = g.c.replace(/\(.*/, '').replace(/^냉동|^종이/, '').replace('빙과류', '아이스크림').replace(/^스낵과자|^초코파이류/, '과자').replace('혼합조미료', '조미료'); return n.length > 4 || n.at(-1) === c.at(-1) || g.c.startsWith(n) ? n : `${n} ${c}`; };
 /** 얼마나 싼지 한마디. 평소의 절반이면 값과 헷갈리지 않게 반값이라고 한다 */
 export const cut = v => v.P * 2 <= v.j.u * 1.01 ? '반값이에요' : `${won(v.j.u - v.P)} 싸요`;
 /** 물고 온 물건 옆에 쓰는 말: 평소보다 3,910원 싸요, 평소의 반값이에요 */

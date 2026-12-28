@@ -62,7 +62,7 @@ jobs:
           exit 1
       # 자료가 오래 멈춰 있거나 만들다 실패하면 이슈를 하나 연다. GitHub이 저장소 주인에게 메일로 알린다. 다시 되면 닫는다
       - name: 자료가 멈췄으면 알리기
-        if: always() && github.event_name == 'schedule'
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') # 손으로 다시 돌려 되면 알림도 닫는다
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}

@@ -19,7 +19,7 @@ export const kind = c => (KIND.find(k => k[2].test(c)) || ['tag'])[0];
 export const picUrl = k => `${base}img/${k}.webp`;
 // 갈래 그림보다 더 꼭 맞는 그림이 있는 물건. [그림, 종류, 이름이나 용량(없으면 모두)]. 앞에 있는 것부터 견준다
 const OWN = [
-  ['cola', /^콜라/, /코카/], ['pepsi', /^콜라/], ['packet', /^라면/, /신라면|틈새|열라면/], ['packet2', /^라면/, /삼양|안성|너구리|매운/], ['packet3', /^라면/], ['cupbap', /컵밥/], ['curry', /덮밥|카레/], ['rice', /즉석밥/], ['soup', /국\.탕|마라탕/], ['nugget', /너겟/], ['cutlet', /돈가스/], ['hotdog', /핫도그/],
+  ['cola', /^콜라/, /코카/], ['pepsi', /^콜라/], ['packet', /^라면/, /신라면|틈새|열라면/], ['packet2', /^라면/, /삼양|안성|너구리|매운/], ['packet3', /^라면/], ['cupbap', /컵밥/], ['curry', /덮밥|카레/], ['rice', /즉석밥|즉석죽/], ['soup', /국\.탕|마라탕/], ['nugget', /너겟/], ['cutlet', /돈가스/], ['hotdog', /핫도그/],
   ['water', /생수/, /2L/], ['spark', /탄산수/], ['ion', /이온/], ['cider', /사이다/], ['juice', /주스/], ['energy', /에너지음료/], ['vita', /비타민음료/], ['protein', /단백질/], ['cancoffee', /캔커피/], ['coffeebox', /커피믹스|코코아/], ['capsule', /캡슐/], ['soy', /두유/], ['yogurt', /발효유/, /떠먹|요거트|요플레/],
   ['chip', /스낵/, /칩/], ['pie', /초코파이/], ['jelly', /젤리/], ['nutbar', /에너지바/], ['icetub', /아이스크림/, /투게더/], ['fish', /아이스크림/, /붕어/], ['cone', /아이스크림/, /콘/],
   ['ssam', /쌈장/], ['doen', /된장|청국장/], ['kimchi', /포기김치/], ['soysauce', /간장/], ['season', /조미료/], ['butter', /버터/],
