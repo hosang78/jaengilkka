@@ -107,13 +107,13 @@ def quote(t, name, at):
     n = min(re.finditer(name, t), key=lambda m: abs(m.start() - w.start()))
     lo, hi = min(n.start(), w.start()), max(n.end(), w.end())
 
-    def cut(i, j):
+    def cut(i, j, keep):
         i = 0 if i <= 3 else (t.rfind(" ", 0, i) + 1)
-        j = len(t) if j >= len(t) - 3 else max(t.rfind(" ", 0, j), hi)
+        j = len(t) if j >= len(t) - 3 else max(t.rfind(" ", 0, j), keep)
         return ("…" if i else "") + t[i:j].strip(" ,·") + ("…" if j < len(t) else "")
     if hi - lo <= 40:
-        return cut(lo, lo + 52)
-    return t[n.start():n.end()] + "… " + cut(w.start(), w.start() + 32).lstrip("…")
+        return cut(lo, lo + 52, hi)[:80]
+    return (t[n.start():n.end()] + "… " + cut(w.start(), w.start() + 32, w.end()).lstrip("…"))[:80]  # 이름이 한참 뒤에 나와도 그 사이를 다 옮기지 않는다
 
 
 def claims(said, name, pat):

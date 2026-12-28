@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import calc  # noqa: E402
+import mention  # noqa: E402
 import collect_price as cp  # noqa: E402
 from alarm import problems  # noqa: E402
 from calc import judge  # noqa: E402
@@ -78,6 +79,15 @@ class Deal(unittest.TestCase):
 
 
 class Mention(unittest.TestCase):
+    def test_quote(self):
+        """이름이 "가성비"보다 한참 뒤에 나와도 한마디는 짧다"""
+        t = "가성비를 먼저 본다면 " + "용량이 넉넉하고 향이 무난한 제품이 좋은데, " * 6 + "대표로는 투게더를 꼽습니다."
+        for x in (t, t[::-1].replace("더게투", "투게더").replace("비성가", "가성비")):
+            q = mention.quote(x, "투게더", mention.CHEAP)
+            self.assertLessEqual(len(q), 80)
+            self.assertIn("투게더", q)
+            self.assertIn("가성비", q)
+
     def test_words(self):
         goods = [{"goodId": "1", "goodName": "맥심 티오피 마스터 라떼(275ml)", "goodSmlclsCode": "a"}]
         say = lambda t: [{"question": {"slug": "s", "text": "컵커피 추천"}, "week_start": "2026-12-20", "responses": [{"model_id": "m", "response_text": t}]}]  # noqa: E731
