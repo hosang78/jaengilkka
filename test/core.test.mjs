@@ -284,3 +284,10 @@ test('앱을 이루는 코드는 모두 신호 없이도 열리게 저장한다'
   for (const f of ['app.js', 'dog.js', 'heap.js', 'core.js', 'art.js', 'style.css']) { assert.ok(sw.includes(`'${f}'`), f); assert.ok(existsSync(`site/${f}`), f); }
   for (const f of ['app.js', 'heap.js']) for (const [, u] of readFileSync(`site/${f}`, 'utf8').matchAll(/(?:from|import\() ?'(\.\/[^']+)'/g)) assert.match(u, /\?v=[0-9a-f]{8}$/, `${f}: ${u}`);
 });
+test('설명서의 그림과 파일 링크가 모두 있고, 물결표 사이의 글에 줄이 그어지지 않는다', { skip: !existsSync('README.md') }, () => {
+  for (const f of ['README.md', 'docs/how.md', 'docs/more.md', 'docs/phone.md']) {
+    const s = readFileSync(f, 'utf8'), at = f.includes('/') ? 'docs/' : '';
+    for (const [, u] of s.matchAll(/\]\((?!https?:|#)([^)\s]+)\)/g)) assert.ok(existsSync(at + u.split('#')[0]), `${f}: ${u}`);
+    for (const l of s.replace(/```[\s\S]*?```/g, '').split('\n')) assert.ok(l.replace(/`[^`]*`/g, '').split('~').length < 3, `${f}: ${l.slice(0, 60)}`); // GitHub는 한 문단의 물결표 둘 사이를 지운 글로 본다
+  }
+});
