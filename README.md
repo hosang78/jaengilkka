@@ -3,7 +3,7 @@
 **할인 스티커를 뜯으면 1년 전 할인 값이 나옵니다.** 삽살개 덥수가 스티커를 킁킁 맡고 한 장씩 뜯어 내려가면, 1개월 전, 4개월 전, 1년 전의 할인 값이 차례로 나옵니다. 진짜 할인이면 뜯지 않고 한 번 짖습니다. 집에서 장을 맡은 사람이 마트의 할인 스티커 앞에서 덥석 사기 전에 여는 웹앱입니다.
 
 - 열기: https://hosang78.github.io/jaengilkka/ (설치와 로그인 없음)
-- 시연 영상: https://youtu.be/hQUHMiDZzyE (12월 26일 판. 스티커 뜯기는 그 뒤에 더했습니다)
+- 시연 영상(36초): https://youtu.be/fsDe3-cPWro
 - 자료: [GenRank.com](https://www.genrank.com/ko-kr)이 AI 여섯에게 물은 질문 142개의 답 852편(2026년 12월 27일 주), [한국소비자원 마트 가격 조사](https://www.data.go.kr/data/15083256/fileData.do) 29번(14개월, 마지막 2026년 12월 18일)
 
 ## 열면 바로 답이 보입니다
@@ -18,13 +18,13 @@
 
 AI의 답에는 지금 이 마트의 값이 없고, 가격 조사에는 AI가 무엇을 추천했는지가 없습니다. 둘을 이으니, AI가 추천한 166개 가운데 12월 4일 GS더프레시 조사에 "할인"이라고 적힌 것이 27개였습니다. 진짜 할인은 7개뿐이고, **5개는 할인 중인데 오히려 올랐습니다.**
 
-| 그때도 지금도 할인 중 | 그때 할인 값 | 지금 할인 값 | 추천한 AI |
+| 그때도 지금도 할인 중 | 그때 할인 값 | 지금 할인 값 | 추천한 AI(누르면 GenRank의 그 질문) |
 |---|---|---|---|
-| 오뚜기밥 6개입 | 1년 전 6,980원 | 7,600원 | 여섯 모두 |
-| 동원 양반 전복죽 287.5g | 1년 전 2,980원 | 3,980원 | 하나 |
-| 게토레이 레몬 600ml | 1년 전 1,300원 | 1,600원 | 넷 |
-| 햇반 3개입 | 3개월 전 5,980원 | 6,180원 | 여섯 모두 |
-| 미닛메이드 오렌지 1.5L | 1년 전 3,800원 | 3,980원 | 둘 |
+| 오뚜기밥 6개입 | 1년 전 6,980원 | 7,600원 | [여섯 모두](https://www.genrank.com/ko-kr/q/food-instant-best-instant-rice) |
+| 동원 양반 전복죽 287.5g | 1년 전 2,980원 | 3,980원 | [하나](https://www.genrank.com/ko-kr/q/instant-meals-offer-value-money-ko) |
+| 게토레이 레몬 600ml | 1년 전 1,300원 | 1,600원 | [넷](https://www.genrank.com/ko-kr/q/sports-drinks-hydration-during-workouts-ko) |
+| 햇반 3개입 | 3개월 전 5,980원 | 6,180원 | [여섯 모두](https://www.genrank.com/ko-kr/q/food-instant-best-instant-rice) |
+| 미닛메이드 오렌지 1.5L | 1년 전 3,800원 | 3,980원 | [둘](https://www.genrank.com/ko-kr/q/soft-drinks-juices-ko) |
 
 오래 붙은 스티커일수록 진짜가 드뭅니다. AI가 추천한 물건에 1년 동안 붙은 643번을 모두 세면 **465번은 평소 값 그대로(412번)이거나 더 비쌌고(53번)**, 정말 쌌던 때는 153번입니다.
 
@@ -99,7 +99,7 @@ python3 -m http.server -d site 8000   # http://localhost:8000
 | `GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko&week=…` | "AI 새 추천"과 주마다의 막대 |
 | `GET https://apis.data.go.kr/B551919/ProductPriceInfoService/getProductPriceInfoSvc` | 마트 값, 할인 스티커와 그 밑의 값 |
 
-"ChatGPT 등 AI 6곳 추천"을 누르면 그 질문의 GenRank 페이지로 갑니다(질문 62개, 모두 첫 HTML에 있음). 값에는 AI 답의 주와 조사일을 적습니다. 603쪽은 제목, 설명, 공유 글, 공유 그림이 모두 다르고(예: "오뚜기밥 6개입, 지금 사도 될까? 마트 3곳 7,600~9,980원") 배포할 때마다 시험으로 확인합니다.
+앱에서도 값 바로 아래가 GenRank 링크입니다. 오뚜기밥 7,600원 아래의 [ChatGPT 등 AI 6곳 추천](https://www.genrank.com/ko-kr/q/food-instant-best-instant-rice)을 누르면 "즉석밥 브랜드 중에 어디가 제일 맛있어?"의 답이 열립니다(질문 62개, 모두 첫 HTML에 있음). 값에는 AI 답의 주와 조사일을 적습니다. 603쪽은 제목, 설명, 공유 글, 공유 그림이 모두 다르고(예: "오뚜기밥 6개입, 지금 사도 될까? 마트 3곳 7,600~9,980원") 배포할 때마다 시험으로 확인합니다.
 
 [`update.yml`](.github/workflows/update.yml)이 월요일과 목요일 아침에 새 자료를 받아 계산하고, 검사를 통과해야 배포합니다. 걸리면 이슈로 알리고 앱은 지난 자료로 열립니다. 키(`GENRANK_API_KEY`, `DATA_GO_KR_KEY`)는 GitHub Secrets에만 있고, 브라우저는 키도 API도 부르지 않습니다.
 
